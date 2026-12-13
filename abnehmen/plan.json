@@ -1,0 +1,885 @@
+{
+ "id": "2026-12-14-beispiel",
+ "titel": "KW 51 · 14.–20. Dezember",
+ "start": "2026-12-14",
+ "kcalZiel": null,
+ "hinweis": "Beispielplan: ausgewogen und sättigend. Nährwerte sind Schätzwerte pro Portion. Ich passe alles an, sobald ich dein Kalorienziel kenne.",
+ "gerichte": {
+  "skyr_banane": {
+   "name": "Skyr mit Banane und Haferflocken",
+   "kcal": 345,
+   "eiweiss": 27,
+   "kh": 53,
+   "fett": 3,
+   "zutaten": [
+    {
+     "name": "Skyr natur",
+     "menge": "200 g"
+    },
+    {
+     "name": "Banane",
+     "menge": "1 Stück"
+    },
+    {
+     "name": "Haferflocken",
+     "menge": "30 g"
+    }
+   ]
+  },
+  "oats": {
+   "name": "Overnight Oats mit Beeren",
+   "kcal": 365,
+   "eiweiss": 24,
+   "kh": 50,
+   "fett": 6,
+   "zutaten": [
+    {
+     "name": "Haferflocken",
+     "menge": "50 g"
+    },
+    {
+     "name": "Milch 1,5 % oder Haferdrink",
+     "menge": "150 ml"
+    },
+    {
+     "name": "Skyr natur",
+     "menge": "100 g"
+    },
+    {
+     "name": "Beeren (TK)",
+     "menge": "100 g"
+    }
+   ],
+   "info": "aus dem Mealprep",
+   "prep": true
+  },
+  "skyr_mandeln": {
+   "name": "Skyr mit Beeren und Mandeln",
+   "kcal": 260,
+   "eiweiss": 26,
+   "kh": 18,
+   "fett": 9,
+   "zutaten": [
+    {
+     "name": "Skyr natur",
+     "menge": "200 g"
+    },
+    {
+     "name": "Beeren (TK)",
+     "menge": "100 g"
+    },
+    {
+     "name": "Mandeln",
+     "menge": "15 g"
+    }
+   ]
+  },
+  "ruehrei": {
+   "name": "Rührei mit Vollkornbrot und Tomate",
+   "kcal": 330,
+   "eiweiss": 18,
+   "kh": 25,
+   "fett": 17,
+   "zutaten": [
+    {
+     "name": "Eier",
+     "menge": "2 Stück"
+    },
+    {
+     "name": "Vollkornbrot",
+     "menge": "1 Scheibe"
+    },
+    {
+     "name": "Tomate",
+     "menge": "1 Stück"
+    },
+    {
+     "name": "Öl",
+     "menge": "1 TL"
+    }
+   ]
+  },
+  "brot": {
+   "name": "Vollkornbrot mit Frischkäse, Ei und Gemüse-Sticks",
+   "kcal": 395,
+   "eiweiss": 20,
+   "kh": 50,
+   "fett": 11,
+   "zutaten": [
+    {
+     "name": "Vollkornbrot",
+     "menge": "2 Scheiben"
+    },
+    {
+     "name": "Frischkäse leicht",
+     "menge": "40 g"
+    },
+    {
+     "name": "Ei, gekocht",
+     "menge": "1 Stück"
+    },
+    {
+     "name": "Möhre und Gurke",
+     "menge": "150 g"
+    }
+   ]
+  },
+  "lachs": {
+   "name": "Lachs mit Ofenkartoffeln und Brokkoli",
+   "kcal": 525,
+   "eiweiss": 35,
+   "kh": 39,
+   "fett": 23,
+   "zutaten": [
+    {
+     "name": "Lachsfilet",
+     "menge": "125 g"
+    },
+    {
+     "name": "Kartoffeln",
+     "menge": "200 g"
+    },
+    {
+     "name": "Brokkoli",
+     "menge": "200 g"
+    },
+    {
+     "name": "Öl",
+     "menge": "1 TL"
+    },
+    {
+     "name": "Zitrone, Salz, Pfeffer",
+     "menge": "etwas"
+    }
+   ]
+  },
+  "bowl": {
+   "name": "Hähnchen-Gemüse-Reis-Bowl",
+   "kcal": 465,
+   "eiweiss": 42,
+   "kh": 55,
+   "fett": 8,
+   "zutaten": [
+    {
+     "name": "Reis (roh)",
+     "menge": "60 g"
+    },
+    {
+     "name": "Hähnchenbrust",
+     "menge": "150 g"
+    },
+    {
+     "name": "Paprika",
+     "menge": "100 g"
+    },
+    {
+     "name": "Zucchini",
+     "menge": "100 g"
+    },
+    {
+     "name": "Öl",
+     "menge": "1 TL"
+    },
+    {
+     "name": "Paprikapulver, Kreuzkümmel",
+     "menge": "etwas"
+    }
+   ],
+   "info": "aus dem Mealprep",
+   "prep": true
+  },
+  "omelett": {
+   "name": "Gemüse-Omelett mit Salat",
+   "kcal": 420,
+   "eiweiss": 26,
+   "kh": 28,
+   "fett": 23,
+   "zutaten": [
+    {
+     "name": "Eier",
+     "menge": "3 Stück"
+    },
+    {
+     "name": "Tomate oder Paprika",
+     "menge": "100 g"
+    },
+    {
+     "name": "Salat",
+     "menge": "50 g"
+    },
+    {
+     "name": "Vollkornbrot",
+     "menge": "1 Scheibe"
+    },
+    {
+     "name": "Öl",
+     "menge": "1 TL"
+    }
+   ]
+  },
+  "suppe": {
+   "name": "Rote Linsensuppe mit Vollkornbrot",
+   "kcal": 475,
+   "eiweiss": 23,
+   "kh": 70,
+   "fett": 7,
+   "zutaten": [
+    {
+     "name": "Rote Linsen (roh)",
+     "menge": "70 g"
+    },
+    {
+     "name": "Möhre",
+     "menge": "100 g"
+    },
+    {
+     "name": "Zwiebel",
+     "menge": "½ Stück"
+    },
+    {
+     "name": "Gehackte Tomaten",
+     "menge": "100 g"
+    },
+    {
+     "name": "Gemüsebrühe",
+     "menge": "300 ml"
+    },
+    {
+     "name": "Öl",
+     "menge": "1 TL"
+    },
+    {
+     "name": "Vollkornbrot",
+     "menge": "1 Scheibe"
+    }
+   ],
+   "info": "aus dem Mealprep",
+   "prep": true
+  },
+  "pute": {
+   "name": "Putenhack-Zucchini-Pfanne mit Reis",
+   "kcal": 500,
+   "eiweiss": 37,
+   "kh": 48,
+   "fett": 17,
+   "zutaten": [
+    {
+     "name": "Putenhack",
+     "menge": "150 g"
+    },
+    {
+     "name": "Zucchini",
+     "menge": "200 g"
+    },
+    {
+     "name": "Reis (roh)",
+     "menge": "50 g"
+    },
+    {
+     "name": "Zwiebel",
+     "menge": "½ Stück"
+    },
+    {
+     "name": "Öl",
+     "menge": "1 TL"
+    }
+   ]
+  },
+  "bulgur": {
+   "name": "Bulgur-Salat mit Kichererbsen und Feta",
+   "kcal": 455,
+   "eiweiss": 19,
+   "kh": 58,
+   "fett": 15,
+   "zutaten": [
+    {
+     "name": "Bulgur (roh)",
+     "menge": "60 g"
+    },
+    {
+     "name": "Kichererbsen (abgetropft)",
+     "menge": "80 g"
+    },
+    {
+     "name": "Feta",
+     "menge": "30 g"
+    },
+    {
+     "name": "Gurke und Cherrytomaten",
+     "menge": "150 g"
+    },
+    {
+     "name": "Petersilie, Frühlingszwiebel",
+     "menge": "etwas"
+    },
+    {
+     "name": "Olivenöl",
+     "menge": "1 TL"
+    },
+    {
+     "name": "Zitronensaft",
+     "menge": "etwas"
+    }
+   ],
+   "info": "aus dem Mealprep",
+   "prep": true
+  },
+  "pasta": {
+   "name": "Vollkornpasta mit Tomaten-Thunfisch-Soße",
+   "kcal": 455,
+   "eiweiss": 31,
+   "kh": 60,
+   "fett": 8,
+   "zutaten": [
+    {
+     "name": "Vollkornpasta (roh)",
+     "menge": "75 g"
+    },
+    {
+     "name": "Thunfisch im eigenen Saft",
+     "menge": "½ Dose"
+    },
+    {
+     "name": "Gehackte Tomaten",
+     "menge": "200 g"
+    },
+    {
+     "name": "Zwiebel",
+     "menge": "½ Stück"
+    },
+    {
+     "name": "Olivenöl",
+     "menge": "1 TL"
+    }
+   ]
+  },
+  "fajita": {
+   "name": "Hähnchen-Fajita-Wrap",
+   "kcal": 445,
+   "eiweiss": 39,
+   "kh": 44,
+   "fett": 11,
+   "zutaten": [
+    {
+     "name": "Vollkornwrap",
+     "menge": "1 Stück"
+    },
+    {
+     "name": "Hähnchenbrust",
+     "menge": "125 g"
+    },
+    {
+     "name": "Paprika",
+     "menge": "150 g"
+    },
+    {
+     "name": "Zwiebel",
+     "menge": "½ Stück"
+    },
+    {
+     "name": "Skyr als Dip",
+     "menge": "30 g"
+    },
+    {
+     "name": "Öl",
+     "menge": "1 TL"
+    }
+   ]
+  },
+  "halloumi": {
+   "name": "Ofengemüse mit Halloumi",
+   "kcal": 430,
+   "eiweiss": 18,
+   "kh": 44,
+   "fett": 21,
+   "zutaten": [
+    {
+     "name": "Halloumi",
+     "menge": "60 g"
+    },
+    {
+     "name": "Süßkartoffel",
+     "menge": "150 g"
+    },
+    {
+     "name": "Zucchini",
+     "menge": "100 g"
+    },
+    {
+     "name": "Paprika",
+     "menge": "100 g"
+    },
+    {
+     "name": "Zwiebel",
+     "menge": "½ Stück"
+    },
+    {
+     "name": "Olivenöl",
+     "menge": "1 TL"
+    }
+   ]
+  },
+  "curry": {
+   "name": "Blumenkohl-Kichererbsen-Curry mit Reis",
+   "kcal": 415,
+   "eiweiss": 16,
+   "kh": 62,
+   "fett": 9,
+   "zutaten": [
+    {
+     "name": "Blumenkohl",
+     "menge": "200 g"
+    },
+    {
+     "name": "Kichererbsen (abgetropft)",
+     "menge": "80 g"
+    },
+    {
+     "name": "Kokosmilch light",
+     "menge": "100 ml"
+    },
+    {
+     "name": "Gehackte Tomaten",
+     "menge": "100 g"
+    },
+    {
+     "name": "Reis (roh)",
+     "menge": "50 g"
+    },
+    {
+     "name": "Currypulver",
+     "menge": "1 TL"
+    }
+   ]
+  },
+  "apfel_mandeln": {
+   "name": "Apfel und Mandeln",
+   "kcal": 170,
+   "eiweiss": 3,
+   "kh": 18,
+   "fett": 8,
+   "zutaten": [
+    {
+     "name": "Apfel",
+     "menge": "1 Stück"
+    },
+    {
+     "name": "Mandeln",
+     "menge": "15 g"
+    }
+   ]
+  },
+  "hummus": {
+   "name": "Gemüse-Sticks mit Hummus",
+   "kcal": 190,
+   "eiweiss": 5,
+   "kh": 15,
+   "fett": 11,
+   "zutaten": [
+    {
+     "name": "Möhre und Gurke",
+     "menge": "150 g"
+    },
+    {
+     "name": "Hummus",
+     "menge": "50 g"
+    }
+   ]
+  },
+  "apfel": {
+   "name": "Apfel",
+   "kcal": 80,
+   "eiweiss": 0,
+   "kh": 17,
+   "fett": 0,
+   "zutaten": [
+    {
+     "name": "Apfel",
+     "menge": "1 Stück"
+    }
+   ]
+  },
+  "banane": {
+   "name": "Banane",
+   "kcal": 105,
+   "eiweiss": 1,
+   "kh": 27,
+   "fett": 0,
+   "zutaten": [
+    {
+     "name": "Banane",
+     "menge": "1 Stück"
+    }
+   ]
+  },
+  "skyr_beeren": {
+   "name": "Skyr mit Beeren",
+   "kcal": 140,
+   "eiweiss": 18,
+   "kh": 15,
+   "fett": 1,
+   "zutaten": [
+    {
+     "name": "Skyr natur",
+     "menge": "150 g"
+    },
+    {
+     "name": "Beeren (TK)",
+     "menge": "100 g"
+    }
+   ]
+  }
+ },
+ "tage": [
+  {
+   "tag": "Montag",
+   "fruehstueck": "skyr_banane",
+   "mittag": "brot",
+   "snack": "apfel_mandeln",
+   "abend": "lachs"
+  },
+  {
+   "tag": "Dienstag",
+   "fruehstueck": "oats",
+   "mittag": "bowl",
+   "snack": "hummus",
+   "abend": "omelett"
+  },
+  {
+   "tag": "Mittwoch",
+   "fruehstueck": "skyr_mandeln",
+   "mittag": "bowl",
+   "snack": "apfel_mandeln",
+   "abend": "suppe"
+  },
+  {
+   "tag": "Donnerstag",
+   "fruehstueck": "oats",
+   "mittag": "suppe",
+   "snack": "hummus",
+   "abend": "pute"
+  },
+  {
+   "tag": "Freitag",
+   "fruehstueck": "skyr_banane",
+   "mittag": "bulgur",
+   "snack": "banane",
+   "abend": "pasta"
+  },
+  {
+   "tag": "Samstag",
+   "fruehstueck": "ruehrei",
+   "mittag": "bulgur",
+   "snack": "skyr_beeren",
+   "abend": "fajita"
+  },
+  {
+   "tag": "Sonntag",
+   "fruehstueck": "brot",
+   "mittag": "halloumi",
+   "snack": "apfel_mandeln",
+   "abend": "curry"
+  }
+ ],
+ "einkauf": [
+  {
+   "datum": "2026-12-14",
+   "fuer": "für Montag bis Mittwoch und das Mealprep am Montagabend",
+   "artikel": [
+    {
+     "kat": "Obst & Gemüse",
+     "name": "Brokkoli",
+     "menge": "1 Kopf"
+    },
+    {
+     "kat": "Obst & Gemüse",
+     "name": "Kartoffeln",
+     "menge": "500 g"
+    },
+    {
+     "kat": "Obst & Gemüse",
+     "name": "Paprika",
+     "menge": "2 Stück"
+    },
+    {
+     "kat": "Obst & Gemüse",
+     "name": "Zucchini",
+     "menge": "1 Stück"
+    },
+    {
+     "kat": "Obst & Gemüse",
+     "name": "Möhren",
+     "menge": "1 kg"
+    },
+    {
+     "kat": "Obst & Gemüse",
+     "name": "Zwiebeln",
+     "menge": "1 Netz"
+    },
+    {
+     "kat": "Obst & Gemüse",
+     "name": "Knoblauch",
+     "menge": "1 Knolle"
+    },
+    {
+     "kat": "Obst & Gemüse",
+     "name": "Gurke",
+     "menge": "2 Stück"
+    },
+    {
+     "kat": "Obst & Gemüse",
+     "name": "Salat",
+     "menge": "1 Kopf"
+    },
+    {
+     "kat": "Obst & Gemüse",
+     "name": "Tomaten",
+     "menge": "4 Stück"
+    },
+    {
+     "kat": "Obst & Gemüse",
+     "name": "Äpfel",
+     "menge": "4 Stück"
+    },
+    {
+     "kat": "Obst & Gemüse",
+     "name": "Bananen",
+     "menge": "2 Stück"
+    },
+    {
+     "kat": "Kühlregal",
+     "name": "Skyr natur",
+     "menge": "2 × 500 g"
+    },
+    {
+     "kat": "Kühlregal",
+     "name": "Eier",
+     "menge": "10 Stück"
+    },
+    {
+     "kat": "Kühlregal",
+     "name": "Frischkäse leicht",
+     "menge": "1 Becher"
+    },
+    {
+     "kat": "Kühlregal",
+     "name": "Milch oder Haferdrink",
+     "menge": "1 Liter"
+    },
+    {
+     "kat": "Kühlregal",
+     "name": "Hummus",
+     "menge": "1 Becher"
+    },
+    {
+     "kat": "Fleisch & Fisch",
+     "name": "Hähnchenbrust",
+     "menge": "ca. 300 g"
+    },
+    {
+     "kat": "Fleisch & Fisch",
+     "name": "Lachsfilet",
+     "menge": "1 Stück"
+    },
+    {
+     "kat": "Tiefkühl",
+     "name": "Beeren",
+     "menge": "1 Beutel"
+    },
+    {
+     "kat": "Vorrat",
+     "name": "Haferflocken",
+     "menge": "500 g"
+    },
+    {
+     "kat": "Vorrat",
+     "name": "Reis",
+     "menge": "1 kg"
+    },
+    {
+     "kat": "Vorrat",
+     "name": "Rote Linsen",
+     "menge": "500 g"
+    },
+    {
+     "kat": "Vorrat",
+     "name": "Gehackte Tomaten",
+     "menge": "1 Dose"
+    },
+    {
+     "kat": "Vorrat",
+     "name": "Gemüsebrühe",
+     "menge": "1 Glas"
+    },
+    {
+     "kat": "Vorrat",
+     "name": "Vollkornbrot",
+     "menge": "1 Laib"
+    },
+    {
+     "kat": "Vorrat",
+     "name": "Mandeln",
+     "menge": "200 g"
+    },
+    {
+     "kat": "Vorrat",
+     "name": "Gewürze: Paprika, Kreuzkümmel, Curry",
+     "menge": "falls nicht da"
+    }
+   ]
+  },
+  {
+   "datum": "2026-12-17",
+   "fuer": "für Donnerstag bis Sonntag und das Mealprep am Donnerstagabend",
+   "artikel": [
+    {
+     "kat": "Obst & Gemüse",
+     "name": "Zucchini",
+     "menge": "3 Stück"
+    },
+    {
+     "kat": "Obst & Gemüse",
+     "name": "Paprika",
+     "menge": "3 Stück"
+    },
+    {
+     "kat": "Obst & Gemüse",
+     "name": "Süßkartoffel",
+     "menge": "1 Stück"
+    },
+    {
+     "kat": "Obst & Gemüse",
+     "name": "Blumenkohl",
+     "menge": "1 Kopf"
+    },
+    {
+     "kat": "Obst & Gemüse",
+     "name": "Cherrytomaten",
+     "menge": "250 g"
+    },
+    {
+     "kat": "Obst & Gemüse",
+     "name": "Gurke",
+     "menge": "1 Stück"
+    },
+    {
+     "kat": "Obst & Gemüse",
+     "name": "Petersilie",
+     "menge": "1 Bund"
+    },
+    {
+     "kat": "Obst & Gemüse",
+     "name": "Frühlingszwiebeln",
+     "menge": "1 Bund"
+    },
+    {
+     "kat": "Obst & Gemüse",
+     "name": "Zitrone",
+     "menge": "1 Stück"
+    },
+    {
+     "kat": "Obst & Gemüse",
+     "name": "Äpfel",
+     "menge": "3 Stück"
+    },
+    {
+     "kat": "Obst & Gemüse",
+     "name": "Bananen",
+     "menge": "2 Stück"
+    },
+    {
+     "kat": "Kühlregal",
+     "name": "Feta",
+     "menge": "1 Packung"
+    },
+    {
+     "kat": "Kühlregal",
+     "name": "Halloumi",
+     "menge": "1 Packung"
+    },
+    {
+     "kat": "Kühlregal",
+     "name": "Skyr natur",
+     "menge": "1 × 500 g"
+    },
+    {
+     "kat": "Fleisch & Fisch",
+     "name": "Putenhack",
+     "menge": "ca. 300 g"
+    },
+    {
+     "kat": "Fleisch & Fisch",
+     "name": "Hähnchenbrust",
+     "menge": "ca. 250 g"
+    },
+    {
+     "kat": "Vorrat",
+     "name": "Bulgur",
+     "menge": "500 g"
+    },
+    {
+     "kat": "Vorrat",
+     "name": "Kichererbsen",
+     "menge": "2 Dosen"
+    },
+    {
+     "kat": "Vorrat",
+     "name": "Vollkornpasta",
+     "menge": "500 g"
+    },
+    {
+     "kat": "Vorrat",
+     "name": "Thunfisch im eigenen Saft",
+     "menge": "1 Dose"
+    },
+    {
+     "kat": "Vorrat",
+     "name": "Gehackte Tomaten",
+     "menge": "1 Dose"
+    },
+    {
+     "kat": "Vorrat",
+     "name": "Kokosmilch light",
+     "menge": "1 Dose"
+    },
+    {
+     "kat": "Vorrat",
+     "name": "Vollkornwraps",
+     "menge": "1 Packung"
+    }
+   ]
+  }
+ ],
+ "mealprep": [
+  {
+   "datum": "2026-12-14",
+   "zeit": "Montagabend",
+   "dauer": "ca. 75 Minuten",
+   "ergebnis": "2 × Bowl, 2 × Linsensuppe, 2 × Overnight Oats",
+   "schritte": [
+    "Reis kochen (ca. 1,5 Tassen roh)",
+    "Hähnchenbrust würzen und mit Paprika und Zucchini im Ofen garen (200 °C, ca. 25 Min)",
+    "2 Bowls in Dosen füllen: Reis, Hähnchen, Gemüse",
+    "Rote Linsensuppe kochen: Zwiebel, Möhren, Linsen, gehackte Tomaten, Brühe (ca. 25 Min)",
+    "Suppe in 2 Dosen aufteilen",
+    "2 Gläser Overnight Oats: Haferflocken, Milch, Skyr, Beeren",
+    "Möhren und Gurke für die Snacks in Sticks schneiden",
+    "Alles beschriften und in den Kühlschrank stellen"
+   ]
+  },
+  {
+   "datum": "2026-12-17",
+   "zeit": "Donnerstagabend",
+   "dauer": "ca. 30 Minuten",
+   "ergebnis": "2 × Bulgur-Salat",
+   "schritte": [
+    "Bulgur mit heißer Brühe übergießen und 10 Min quellen lassen",
+    "Gurke, Cherrytomaten, Frühlingszwiebeln und Petersilie schneiden",
+    "1 Dose Kichererbsen abspülen, alles mit Zitrone und etwas Olivenöl mischen",
+    "In 2 Dosen füllen, Feta erst am Tag selbst darüber bröseln",
+    "Paprika und Zucchini fürs Wochenende schon schneiden"
+   ]
+  }
+ ],
+ "angebote": []
+}
