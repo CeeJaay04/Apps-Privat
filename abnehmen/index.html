@@ -82,7 +82,7 @@ svg.i{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.5;stro
 .nut b{display:block;font:300 30px/1 Jost,sans-serif;margin-top:6px}.nut b small{font-size:15px;margin-left:4px;opacity:.7}
 .nut span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.65;font-weight:500}
 .zl{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-top:1px solid var(--line);font-size:17px}
-.zl:first-child{border-top:0}.zl span{color:var(--soft);white-space:nowrap}
+.zl:first-child{border-top:0}.zl span{color:var(--soft);text-align:right;flex:none;max-width:45%}
 .list-h{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin:30px 0 4px}
 .list-h h2{font-size:26px;font-weight:300}
 .state{font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
@@ -90,7 +90,7 @@ svg.i{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.5;stro
 .bar{height:3px;background:var(--line);border-radius:3px;margin:0 0 14px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ink);transition:width .3s}
 .kat{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);padding:16px 0 4px;font-weight:500}
 .item{display:flex;align-items:center;gap:14px;width:100%;padding:12px 0;border-top:1px solid var(--line);border-radius:0;font-weight:400;min-height:56px}
-.kat+.item{border-top:0}
+.kat+.item,.card>.item:first-child{border-top:0}
 .box{flex:none;width:26px;height:26px;border:1.5px solid var(--ink);border-radius:50%;display:grid;place-items:center;transition:background .15s}
 .box svg{width:14px;height:14px;stroke:var(--bg);stroke-width:2.5;fill:none;opacity:0}
 .item.on .box{background:var(--ink)}.item.on .box svg{opacity:1}
@@ -116,7 +116,11 @@ input:focus{border-bottom-color:var(--ink);outline:0}
 .mini span{font-size:11px;color:var(--soft);letter-spacing:.08em;text-transform:uppercase}
 #chart{width:100%;height:120px;display:block;margin-top:14px}
 .wl{display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line);font-size:16px}.wl:first-child{border-top:0}
-.wl span{color:var(--soft)}.wl button{min-height:0;padding:0 0 0 12px;color:var(--soft);font-weight:400}
+.wl span{color:var(--soft)}
+.wk{display:flex;align-items:center;justify-content:space-between;text-align:center;margin-bottom:6px}
+.wk button{font-size:26px;font-weight:300;min-width:46px;padding:0;text-align:center}.wk b{display:block;font-weight:500}.wk span{font-size:13px;color:var(--soft)}
+.sr{display:flex;align-items:center;justify-content:space-between;gap:14px;border-top:1px solid var(--line);padding:2px 0}.sr:first-child{border-top:0}
+.sr label{font-size:16px;flex:1}.sr label small{color:var(--soft);margin-left:6px}.sr input{width:120px;text-align:right;border-bottom:0}.sr input:disabled{color:#cfc4b8}.wl button{min-height:0;padding:0 0 0 12px;color:var(--soft);font-weight:400}
 nav{position:fixed;left:0;right:0;bottom:0;background:rgba(251,249,246,.9);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line);
  display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
 nav button{flex:1;max-width:140px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);font-weight:500;padding:6px 0;min-height:52px;position:relative;text-align:center}
@@ -141,11 +145,6 @@ dialog h2{font-size:26px;font-weight:300;margin-bottom:8px}
  <section class="view" id="v-plan"><div class="wrap">
   <div class="sub" id="weekText"></div>
   <h1 class="h1" id="todayText"></h1>
-  <div class="stats">
-   <button class="stat dark" data-go="ich"><div class="k">Geplant</div><b id="sKcal">–</b><span id="sGoal">kcal</span></button>
-   <button class="stat" data-act><div class="k">Schritte</div><b id="sSteps">–</b><span id="sStepsT">eintragen</span></button>
-   <button class="stat" data-act><div class="k">Verbrannt</div><b id="sBurn">–</b><span>kcal aktiv</span></button>
-  </div>
   <div id="tasks"></div>
   <div class="label"><span>Essensplan</span><span id="dayLabel"></span></div>
   <div class="days" id="days"></div>
@@ -176,12 +175,12 @@ dialog h2{font-size:26px;font-weight:300;margin-bottom:8px}
   <div class="card" id="wList"></div>
   <div class="card pad"><div class="fields" style="margin:0"><label>Zielgewicht (kg)<input id="goal" inputmode="decimal" placeholder="optional"></label><label>Kalorien pro Tag<input id="kcalGoal" inputmode="numeric" placeholder="z. B. 1600"></label></div></div>
 
-  <div class="label"><span>Schritte & Kalorien</span></div>
+  <div class="label"><span>Schritte</span></div>
   <div class="card pad">
-   <p class="note" style="margin-top:0">Werte von heute. Der Kurzbefehl „Mein Plan Aktivität“ kopiert Schritte und Aktivkalorien deiner Apple Watch, danach hier auf „Einfügen“ tippen. Eintippen geht auch.</p>
-   <div class="fields"><label>Schritte<input id="aSteps" inputmode="numeric" placeholder="z. B. 8500"></label><label>Aktivkalorien<input id="aKcal" inputmode="numeric" placeholder="z. B. 420"></label></div>
-   <div class="row"><button class="primary" id="aPaste">Einfügen</button><button class="ghost" id="aSave">Speichern</button></div>
-   <p class="msg" id="aMsg" role="status"></p>
+   <div class="wk"><button id="wkPrev" aria-label="Woche zurück">‹</button><div><b id="wkTitle"></b><span id="wkSub"></span></div><button id="wkNext" aria-label="Woche vor">›</button></div>
+   <div id="stepRows"></div>
+   <div class="mini"><div><b id="wkSteps">–</b><span>Schritte</span></div><div><b id="wkKcal">–</b><span>kcal extra</span></div><div><b id="wkKg">–</b><span>kg Fett</span></div></div>
+   <p class="note" id="wkNote" style="margin-bottom:0"></p>
   </div>
 
   <div class="label"><span>Sicherung</span></div>
@@ -249,10 +248,6 @@ function renderPlan(){
   const t=today(),ti=iso(t);if(sel==null)sel=defaultDay();
   $('weekText').textContent=plan.titel;$('todayText').textContent=longD(t);
   const day=plan.tage[sel],tot=dayTotals(day),goal=kcalGoal();
-  $('sKcal').textContent=N(tot.kcal);$('sGoal').textContent=goal?`von ${N(goal)} kcal`:'kcal am Tag';
-  const a=me.akt[ti];
-  $('sSteps').textContent=a?.steps!=null?N(a.steps):'–';$('sStepsT').textContent=a?.steps!=null?'heute':'eintragen';
-  $('sBurn').textContent=a?.kcal!=null?N(a.kcal):'–';
   let h='';
   plan.einkauf.forEach((e,i)=>{const n=diff(e.datum),l=shopLeft(i);if((n===0||n===1)&&l)h+=`<button class="task${n?' light':''}" data-go="einkauf"><span class="ic">${ic('einkauf')}</span><span><b>${n?'Morgen einkaufen':'Heute einkaufen'}</b><span>${l} Artikel offen</span></span><span class="arr">›</span></button>`});
   plan.mealprep.forEach((p,i)=>{const n=diff(p.datum),l=prepLeft(i);if((n===0||n===1)&&l)h+=`<button class="task${n?' light':''}" data-prep="${i}"><span class="ic">${ic('prep')}</span><span><b>${n?'Morgen Mealprep':'Heute Mealprep'}</b><span>${esc(p.zeit||'')} · ${esc(p.dauer||'')}</span></span><span class="arr">›</span></button>`});
@@ -261,12 +256,12 @@ function renderPlan(){
     return `<button class="dbtn${i===sel?' sel':''}${k===ti?' today':''}" data-day="${i}" aria-label="${esc(longD(dt))}"><small>${WD[dt.getDay()].slice(0,2)}</small><b>${dt.getDate()}</b>${mark?'<i></i>':''}</button>`}).join('');
   const sd=iso(dateOf(sel));$('dayLabel').textContent=sd===ti?'Heute':diff(sd)===1?'Morgen':WD[dateOf(sel).getDay()];
   $('tiles').innerHTML=SLOTS.map(([k,lab],i)=>{const g=dish(day[k]);if(!g)return '';
-    return `<button class="tile${TILE[k]||''}" data-dish="${esc(day[k])}"><span class="k"><span>${lab}</span>${g.prep?'<span class="chip">Prep</span>':''}</span>
+    return `<button class="tile${TILE[k]||''}" data-dish="${esc(day[k])}" data-slot="${lab}"><span class="k"><span>${lab}</span>${g.prep?'<span class="chip">Prep</span>':''}</span>
      <span class="n">${esc(g.name)}</span><span class="f"><b>${N(g.kcal)}<small>kcal</small></b><span>${N(g.eiweiss)} g Eiweiß</span></span></button>`}).join('');
   $('sum').innerHTML=`<div><b>${N(tot.kcal)}</b><span>kcal</span></div><div><b>${N(tot.eiweiss)}</b><span>Eiweiß</span></div><div><b>${N(tot.kh)}</b><span>Kohlenh.</span></div><div><b>${N(tot.fett)}</b><span>Fett</span></div>`;
   $('goalbar').hidden=!goal;if(goal)$('goalbar').firstChild.style.width=Math.min(100,tot.kcal/goal*100)+'%';
   $('preps').innerHTML=plan.mealprep.map((p,i)=>{const l=prepLeft(i);return `<button class="task light" data-prep="${i}" style="margin:0 0 12px"><span class="ic">${ic('prep')}</span>
-    <span><b>${esc(p.zeit||longD(pd(p.datum)))}</b><span>${esc(longD(pd(p.datum)))} · ${l?esc(p.dauer||''):'erledigt'}</span></span><span class="arr">›</span></button>`}).join('')||'<p class="msg">Diese Woche kein Mealprep.</p>';
+    <span><b>${esc(p.zeit||WD[pd(p.datum).getDay()])}, ${pd(p.datum).getDate()}. ${MO[pd(p.datum).getMonth()]}</b><span>${esc(rel(p.datum))} · ${l?esc(p.dauer||''):'erledigt'}</span></span><span class="arr">›</span></button>`}).join('')||'<p class="msg">Diese Woche kein Mealprep.</p>';
 }
 
 /* ---------- Detailseiten ---------- */
@@ -274,9 +269,8 @@ function openDetail(html){$('dBody').innerHTML=html;$('detail').scrollTop=0;$('d
 function closeDetail(){$('detail').classList.remove('on');$('detail').setAttribute('aria-hidden','true');render()}
 $('back').onclick=()=>history.back();
 addEventListener('popstate',()=>{if($('detail').classList.contains('on'))closeDetail()});
-function dishPage(id){const g=dish(id);if(!g)return;
-  const when=plan.tage.flatMap((t,i)=>SLOTS.filter(([k])=>t[k]===id).map(([,l])=>`${WD[dateOf(i).getDay()]} ${l}`));
-  openDetail(`<div class="dhero"><div class="sub">${esc(when.join(' · '))}</div><h1>${esc(g.name)}</h1>${g.info?`<p class="msg">${esc(g.info)}</p>`:''}</div>
+function dishPage(id,slot){const g=dish(id);if(!g)return;
+  openDetail(`<div class="dhero"><div class="sub">${esc(slot||'')}</div><h1>${esc(g.name)}</h1>${g.info?`<p class="msg">${esc(g.info)}</p>`:''}</div>
    <div class="label" style="margin-top:0"><span>Nährwerte pro Portion</span></div>
    <div class="nut"><div><span>Kalorien</span><b>${N(g.kcal)}<small>kcal</small></b></div>
     <div><span>Eiweiß</span><b>${N(g.eiweiss)}<small>g</small></b></div><div><span>Kohlenh.</span><b>${N(g.kh)}<small>g</small></b></div>
@@ -295,7 +289,7 @@ const open={};
 function renderShop(){
   const c=ck(),of=plan.angebote||[];
   $('offers').innerHTML=of.length?`<div class="label" style="margin-top:0"><span>Angebote diese Woche</span></div><div class="card">${of.map(o=>`<div class="offer"><b>${esc(o.name)}</b>
-    <span>${esc([o.markt,o.preis,o.bis?'bis '+o.bis:''].filter(Boolean).join(' · '))}</span></div>`).join('')}</div>`:'';
+    <span>${esc([o.markt,o.preis,o.ab?'ab '+o.ab:'',o.bis?'bis '+o.bis:''].filter(Boolean).join(' · '))}</span></div>`).join('')}</div>`:'';
   $('shop').innerHTML=plan.einkauf.map((e,i)=>{
     const items=shopItems(i),left=items.filter(a=>!c[a.key]).length,n=diff(e.datum);
     const st=!left?'Erledigt':rel(e.datum),isOpen=open['e'+i]??(left>0||n>=0),cats=[...new Set(items.map(a=>a.kat))];
@@ -324,9 +318,7 @@ function renderIch(){
     const t0=+pd(w[0].d),t1=Math.max(+pd(w.at(-1).d)-t0,1),X=d=>10+(pd(d)-t0)/t1*280,Y=k=>10+(hi-k)/(hi-lo)*100;
     svg.innerHTML=(goal!=null?`<line x1="0" x2="300" y1="${Y(goal)}" y2="${Y(goal)}" stroke="#d9cfc4" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>`:'')+
      `<polyline points="${w.map(x=>X(x.d).toFixed(1)+','+Y(x.kg).toFixed(1)).join(' ')}" fill="none" stroke="#1f1b18" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`}
-  const a=me.akt[iso(today())]||{};
-  if(document.activeElement!==$('aSteps'))$('aSteps').value=a.steps??'';
-  if(document.activeElement!==$('aKcal'))$('aKcal').value=a.kcal??'';
+  renderSteps();
   $('planInfo').textContent=`Aktueller Plan: ${plan.titel}. ${plan.hinweis||''}`;
   $('bkInfo').textContent=me.lastBackup?'Letzte Sicherung: '+new Date(me.lastBackup).toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'}):'Noch keine Sicherung erstellt.';
 }
@@ -334,16 +326,31 @@ $('wForm').onsubmit=e=>{e.preventDefault();const kg=numKg($('wKg').value),d=$('w
   me.weights=me.weights.filter(x=>x.d!==d);me.weights.push({d,kg:Math.round(kg*10)/10});save();$('wKg').value='';render()};
 $('goal').onchange=()=>{me.goal=$('goal').value.trim();save();render()};
 $('kcalGoal').onchange=()=>{me.kcalGoal=$('kcalGoal').value.trim();save();render()};
-function setAkt(steps,kcal){const k=iso(today()),a=me.akt[k]||{};if(steps!=null)a.steps=Math.round(steps);if(kcal!=null)a.kcal=Math.round(kcal);me.akt[k]=a;
-  const keys=Object.keys(me.akt).sort();while(keys.length>60)delete me.akt[keys.shift()];save();render()}
-$('aSave').onclick=()=>{const s=num($('aSteps').value),k=num($('aKcal').value);if(s==null&&k==null)return;setAkt(s,k);$('aMsg').textContent='Gespeichert.'};
-/* Kurzbefehl kopiert z. B. "schritte=8123;aktiv=430" */
-function parseAkt(txt){const t=String(txt||'').toLowerCase(),g=r=>{const m=t.match(r);return m?num(m[1]):null};
-  return {s:g(/schritte\D{0,3}([\d.,]+)/),k:g(/(?:aktiv|kcal|kalorien)\D{0,3}([\d.,]+)/)}}
-$('aPaste').onclick=async()=>{try{const r=parseAkt(await navigator.clipboard.readText());
-  if(r.s==null&&r.k==null){$('aMsg').textContent='In der Zwischenablage stehen keine Werte. Bitte erst den Kurzbefehl ausführen.';return}
-  setAkt(r.s,r.k);$('aMsg').textContent='Übernommen: '+[r.s!=null?N(r.s)+' Schritte':'',r.k!=null?N(r.k)+' kcal aktiv':''].filter(Boolean).join(', ')}
-  catch(e){$('aMsg').textContent='Einfügen ging nicht. Du kannst die Werte auch eintippen.'}};
+/* Schritte: pro Tag nachtragen, Wochen-Auswertung */
+const KCAL_STEP=0.04; // ca. 40 kcal pro 1.000 Schritte (Schätzung)
+let wkOff=0;
+const monday=d=>addD(d,-((d.getDay()+6)%7));
+function renderSteps(){
+  const mo=addD(monday(today()),7*wkOff),ti=today();let sum=0,n=0;
+  $('wkTitle').textContent=wkOff===0?'Diese Woche':wkOff===-1?'Letzte Woche':`${mo.getDate()}.${mo.getMonth()+1}. – ${addD(mo,6).getDate()}.${addD(mo,6).getMonth()+1}.`;
+  $('wkSub').textContent=`${mo.getDate()}. ${MO[mo.getMonth()]} bis ${addD(mo,6).getDate()}. ${MO[addD(mo,6).getMonth()]}`;
+  $('wkNext').disabled=wkOff>=0;$('wkNext').style.opacity=wkOff>=0?.2:1;
+  const rows=[];
+  for(let i=0;i<7;i++){const d=addD(mo,i),k=iso(d),v=me.akt[k]?.steps,fut=d>ti;
+    if(v!=null){sum+=v;n++}
+    rows.push(`<div class="sr"><label for="st-${k}">${WD[d.getDay()]}<small>${d.getDate()}.${d.getMonth()+1}.</small></label>
+     <input id="st-${k}" data-steps="${k}" inputmode="numeric" placeholder="${fut?'':'Schritte'}" ${fut?'disabled':''} value="${v!=null?N(v):''}"></div>`)}
+  if(document.activeElement?.dataset?.steps==null)$('stepRows').innerHTML=rows.join('');
+  const kcal=sum*KCAL_STEP;
+  $('wkSteps').textContent=n?N(sum):'–';$('wkKcal').textContent=n?N(Math.round(kcal/10)*10):'–';$('wkKg').textContent=n?'≈ '+N(Math.round(kcal/7000*10)/10):'–';
+  $('wkNote').textContent=n?`An ${n} von 7 Tagen eingetragen, im Schnitt ${N(Math.round(sum/n))} Schritte am Tag. Das sind ca. ${N(Math.round(kcal/n))} kcal extra pro Tag.`
+    :'Trag die Schritte aus deiner Apple Watch ein, gern auch mehrere Tage auf einmal. Schätzung: ca. 40 kcal pro 1.000 Schritte.';
+}
+$('wkPrev').onclick=()=>{wkOff--;renderSteps()};$('wkNext').onclick=()=>{if(wkOff<0){wkOff++;renderSteps()}};
+$('stepRows').addEventListener('change',e=>{const k=e.target.dataset.steps;if(!k)return;const v=num(e.target.value);
+  if(v==null||e.target.value.trim()===''){if(me.akt[k]){delete me.akt[k].steps}}else{(me.akt[k]||(me.akt[k]={})).steps=Math.max(0,Math.round(v))}
+  save();e.target.blur();renderSteps()});
+$('stepRows').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
 
 /* ---------- Navigation ---------- */
 let cur='plan';
@@ -356,15 +363,14 @@ function render(){if(!plan)return;({plan:renderPlan,einkauf:renderShop,ich:rende
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)};
 
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-go],[data-ck],[data-toggle],[data-reset],[data-clearown],[data-delw],[data-day],[data-dish],[data-prep],[data-act]');if(!t)return;
+  const t=e.target.closest('[data-go],[data-ck],[data-toggle],[data-reset],[data-clearown],[data-delw],[data-day],[data-dish],[data-prep]');if(!t)return;
   const d=t.dataset;
   if(d.ck){const c=ck();if(c[d.ck])delete c[d.ck];else c[d.ck]=1;save();t.classList.toggle('on');navigator.vibrate?.(8);
     if(d.re!=null){const i=+d.re,tot=plan.mealprep[i].schritte.length;$('dBody').querySelector('.bar i').style.width=(tot-prepLeft(i))/tot*100+'%';return}
     clearTimeout(render.t);render.t=setTimeout(render,450);return}
   if(d.go)return show(d.go);
-  if('act' in d){show('ich');setTimeout(()=>$('aSteps').scrollIntoView({block:'center',behavior:'smooth'}),50);return}
   if(d.day){sel=+d.day;return renderPlan()}
-  if(d.dish)return dishPage(d.dish);
+  if(d.dish)return dishPage(d.dish,d.slot);
   if(d.prep)return prepPage(+d.prep);
   if(d.toggle){open[d.toggle]=true;return render()}
   if(d.reset){const c=ck();for(const k in c)if(k.startsWith(`e${d.reset}-`)||k.startsWith(`x${d.reset}-`))delete c[k];save();return render()}
