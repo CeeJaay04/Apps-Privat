@@ -7,13 +7,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Mein Plan">
-<meta name="theme-color" content="#fbf9f6">
+<meta name="theme-color" content="#f7f0dd">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <title>Mein Plan</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,400;1,9..144,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#fbf9f6;--card:#fff;--ink:#1f1b18;--soft:#8f8377;--beige:#f2ebe2;--beige2:#e6dace;--taupe:#a8927b;--line:#eee8e0;
 --shadow:0 22px 46px -30px rgba(90,70,50,.28),0 1px 2px rgba(90,70,50,.05)}
@@ -117,6 +117,7 @@ input:focus{border-bottom-color:var(--ink);outline:0}
 #chart{width:100%;height:120px;display:block;margin-top:14px}
 .wl{display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line);font-size:16px}.wl:first-child{border-top:0}
 .wl span{color:var(--soft)}
+.report{background:var(--bg);border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.55;white-space:pre-wrap;color:var(--ink)}
 .wk{display:flex;align-items:center;justify-content:space-between;text-align:center;margin-bottom:6px}
 .wk button{font-size:26px;font-weight:300;min-width:46px;padding:0;text-align:center}.wk b{display:block;font-weight:500}.wk span{font-size:13px;color:var(--soft)}
 .sr{display:flex;align-items:center;justify-content:space-between;gap:14px;border-top:1px solid var(--line);padding:2px 0}.sr:first-child{border-top:0}
@@ -130,6 +131,34 @@ dialog{border:0;border-radius:20px;padding:24px;width:min(460px,calc(100% - 24px
 dialog::backdrop{background:rgba(250,247,242,.6);backdrop-filter:blur(8px)}
 dialog h2{font-size:26px;font-weight:300;margin-bottom:8px}
 @media(prefers-reduced-motion:reduce){#detail,#detail.on{transition:none}}
+/* ===== Farben „carpe diem“ ===== */
+:root{--bg:#f7f0dd;--card:#fffaf0;--ink:#3b1d36;--soft:#8a7564;--beige:#efe3c6;--beige2:#e2d3b0;--taupe:#c0902e;--line:#ece0c6;
+ --teal:#2f9fa3;--sage:#6c8a69;--pink:#cf4a7e;--gold:#c0902e;--lila:#8560c2;--aub:#5b2153;--cream:#fff8e6;--goldline:rgba(192,144,46,.75);
+ --shadow:0 20px 40px -28px rgba(91,33,83,.35),0 1px 2px rgba(91,33,83,.06)}
+body{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .05' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 .98  0 0 0 0 .9  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E")}
+.h1,.dhero h1,.list-h h2{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:400;color:var(--aub);letter-spacing:-.01em}
+.card,.nut div,.stat{border:1px solid var(--goldline)}
+.tile{border:1.5px solid var(--goldline);color:var(--cream)}
+.tile .k,.tile .f span,.tile .f b small{color:rgba(255,248,230,.78)}
+.tile .chip{background:rgba(255,248,230,.9);color:var(--aub)}
+.tile.t-fruehstueck{background:var(--teal)}.tile.t-mittag{background:var(--sage)}.tile.t-abend{background:var(--aub)}.tile.t-snack{background:var(--pink)}
+.tile .n{font-family:Fraunces,Georgia,serif;font-style:italic}
+.dbtn.sel{background:var(--aub);color:var(--cream)}.dbtn.sel small{color:rgba(255,248,230,.75)}
+.dbtn.today:not(.sel){outline:1.5px solid var(--gold)}.dbtn i{background:var(--pink)}
+.task{background:var(--aub);color:var(--cream);border:1.5px solid var(--goldline)}
+.task.light{background:var(--lila);color:var(--cream)}.task.light .ic{background:rgba(255,248,230,.18)}
+.primary{background:var(--aub);color:var(--cream)}.ghost{border-color:var(--aub);color:var(--aub)}
+.nut div:first-child{background:var(--aub);color:var(--cream)}
+.nut div:nth-child(2){background:var(--teal);color:var(--cream)}.nut div:nth-child(3){background:var(--gold);color:var(--cream)}.nut div:nth-child(4){background:var(--pink);color:var(--cream)}
+.box{border-color:var(--aub)}.item.on .box{background:var(--aub)}.box svg{stroke:var(--cream)}
+.bar i,.goalbar i{background:linear-gradient(90deg,var(--teal),var(--lila),var(--pink))}
+.kat,.label,.sub{color:var(--gold)}
+.item .nm em{color:var(--pink)}.item.on .nm em{color:#cdbfae}
+.mini div:nth-child(1){background:#dcefee}.mini div:nth-child(2){background:#f6dce6}.mini div:nth-child(3){background:#e9e0f5}
+.sum div:nth-child(1) b{color:var(--aub)}.sum div:nth-child(2) b{color:var(--teal)}.sum div:nth-child(3) b{color:var(--gold)}.sum div:nth-child(4) b{color:var(--pink)}
+nav{background:rgba(247,240,221,.92);border-top:1px solid var(--goldline)}nav button[aria-current=page]{color:var(--aub)}nav .dot{background:var(--pink)}
+.report{background:var(--beige)}
+#detail{background-color:var(--bg)}
 </style>
 </head>
 <body>
@@ -181,6 +210,14 @@ dialog h2{font-size:26px;font-weight:300;margin-bottom:8px}
    <div id="stepRows"></div>
    <div class="mini"><div><b id="wkSteps">–</b><span>Schritte</span></div><div><b id="wkKcal">–</b><span>kcal extra</span></div><div><b id="wkKg">–</b><span>kg Fett</span></div></div>
    <p class="note" id="wkNote" style="margin-bottom:0"></p>
+  </div>
+
+  <div class="label"><span>Wochenbilanz für Claude</span></div>
+  <div class="card pad">
+   <p class="note" style="margin-top:0">Kopiert die gewählte Woche als Text. Danach im Claude-Chat einfügen und deine Frage dazuschreiben.</p>
+   <div class="report" id="report"></div>
+   <button class="primary" id="repCopy" style="width:100%;margin-top:14px">Wochenbilanz kopieren</button>
+   <p class="msg" id="repMsg" role="status"></p>
   </div>
 
   <div class="label"><span>Sicherung</span></div>
@@ -256,7 +293,7 @@ function renderPlan(){
     return `<button class="dbtn${i===sel?' sel':''}${k===ti?' today':''}" data-day="${i}" aria-label="${esc(longD(dt))}"><small>${WD[dt.getDay()].slice(0,2)}</small><b>${dt.getDate()}</b>${mark?'<i></i>':''}</button>`}).join('');
   const sd=iso(dateOf(sel));$('dayLabel').textContent=sd===ti?'Heute':diff(sd)===1?'Morgen':WD[dateOf(sel).getDay()];
   $('tiles').innerHTML=SLOTS.map(([k,lab],i)=>{const g=dish(day[k]);if(!g)return '';
-    return `<button class="tile${TILE[k]||''}" data-dish="${esc(day[k])}" data-slot="${lab}"><span class="k"><span>${lab}</span>${g.prep?'<span class="chip">Prep</span>':''}</span>
+    return `<button class="tile t-${k}${TILE[k]||''}" data-dish="${esc(day[k])}" data-slot="${lab}"><span class="k"><span>${lab}</span>${g.prep?'<span class="chip">Prep</span>':''}</span>
      <span class="n">${esc(g.name)}</span><span class="f"><b>${N(g.kcal)}<small>kcal</small></b><span>${N(g.eiweiss)} g Eiweiß</span></span></button>`}).join('');
   $('sum').innerHTML=`<div><b>${N(tot.kcal)}</b><span>kcal</span></div><div><b>${N(tot.eiweiss)}</b><span>Eiweiß</span></div><div><b>${N(tot.kh)}</b><span>Kohlenh.</span></div><div><b>${N(tot.fett)}</b><span>Fett</span></div>`;
   $('goalbar').hidden=!goal;if(goal)$('goalbar').firstChild.style.width=Math.min(100,tot.kcal/goal*100)+'%';
@@ -317,7 +354,7 @@ function renderIch(){
   else{const v=w.map(x=>x.kg).concat(goal!=null?[goal]:[]);let lo=Math.min(...v),hi=Math.max(...v);if(hi-lo<2){lo-=1;hi+=1}
     const t0=+pd(w[0].d),t1=Math.max(+pd(w.at(-1).d)-t0,1),X=d=>10+(pd(d)-t0)/t1*280,Y=k=>10+(hi-k)/(hi-lo)*100;
     svg.innerHTML=(goal!=null?`<line x1="0" x2="300" y1="${Y(goal)}" y2="${Y(goal)}" stroke="#d9cfc4" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>`:'')+
-     `<polyline points="${w.map(x=>X(x.d).toFixed(1)+','+Y(x.kg).toFixed(1)).join(' ')}" fill="none" stroke="#1f1b18" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`}
+     `<polyline points="${w.map(x=>X(x.d).toFixed(1)+','+Y(x.kg).toFixed(1)).join(' ')}" fill="none" stroke="#5b2153" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`}
   renderSteps();
   $('planInfo').textContent=`Aktueller Plan: ${plan.titel}. ${plan.hinweis||''}`;
   $('bkInfo').textContent=me.lastBackup?'Letzte Sicherung: '+new Date(me.lastBackup).toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'}):'Noch keine Sicherung erstellt.';
@@ -343,9 +380,33 @@ function renderSteps(){
   if(document.activeElement?.dataset?.steps==null)$('stepRows').innerHTML=rows.join('');
   const kcal=sum*KCAL_STEP;
   $('wkSteps').textContent=n?N(sum):'–';$('wkKcal').textContent=n?N(Math.round(kcal/10)*10):'–';$('wkKg').textContent=n?'≈ '+N(Math.round(kcal/7000*10)/10):'–';
+  $('report').textContent=weekReport(mo);
   $('wkNote').textContent=n?`An ${n} von 7 Tagen eingetragen, im Schnitt ${N(Math.round(sum/n))} Schritte am Tag. Das sind ca. ${N(Math.round(kcal/n))} kcal extra pro Tag.`
     :'Trag die Schritte aus deiner Apple Watch ein, gern auch mehrere Tage auf einmal. Schätzung: ca. 40 kcal pro 1.000 Schritte.';
 }
+function weekReport(mo){
+  const so=addD(mo,6),ti=today(),f=d=>`${d.getDate()}.${d.getMonth()+1}.`,L=[];
+  L.push(`Wochenbilanz „Mein Plan“: ${f(mo)}–${f(so)}${so.getFullYear()}`);
+  const w=[...me.weights].sort((a,b)=>a.d.localeCompare(b.d)),inW=w.filter(x=>x.d>=iso(mo)&&x.d<=iso(so)),bef=w.filter(x=>x.d<iso(mo));
+  const now=inW.at(-1),prev=bef.at(-1)||(inW.length>1?inW[0]:null);
+  if(now){let t=`Gewicht: ${N(now.kg)} kg (${f(pd(now.d))})`;if(prev&&prev!==now){const dd=Math.round((now.kg-prev.kg)*10)/10;t+=`, vorher ${N(prev.kg)} kg (${f(pd(prev.d))}), Veränderung ${dd>0?'+':''}${N(dd)} kg`}L.push(t)}
+  else L.push('Gewicht: diese Woche nicht eingetragen');
+  if(w.length)L.push(`Start: ${N(w[0].kg)} kg (${f(pd(w[0].d))})${me.goal?`, Ziel: ${me.goal} kg`:''}`);
+  let sum=0,n=0;const days=[];
+  for(let i=0;i<7;i++){const d=addD(mo,i),v=me.akt[iso(d)]?.steps;if(d>ti)continue;if(v!=null){sum+=v;n++}days.push(`${WD[d.getDay()].slice(0,2)} ${v!=null?N(v):'–'}`)}
+  L.push(`Schritte: ${days.join(', ')}`);
+  if(n)L.push(`Schritte gesamt: ${N(sum)} (Ø ${N(Math.round(sum/n))} pro Tag, an ${n} Tagen), ca. ${N(Math.round(sum*KCAL_STEP/10)*10)} kcal extra`);
+  if(plan){const tt=plan.tage.map(dayTotals),a=k=>Math.round(tt.reduce((x,t)=>x+t[k],0)/tt.length);
+    L.push(`Aktueller Essensplan (${plan.titel}): Ø ${N(a('kcal'))} kcal, ${N(a('eiweiss'))} g Eiweiß pro Tag`);
+    const pr=plan.mealprep.filter(p=>p.datum>=iso(mo)&&p.datum<=iso(so));
+    if(pr.length)L.push(`Mealprep: ${pr.filter((p,i)=>!prepLeft(plan.mealprep.indexOf(p))).length} von ${pr.length} erledigt`)}
+  if(kcalGoal())L.push(`Kalorienziel: ${N(kcalGoal())} kcal pro Tag`);
+  return L.join('\n');
+}
+$('repCopy').onclick=async()=>{const t=$('report').textContent;
+  try{await navigator.clipboard.writeText(t);$('repMsg').textContent='Kopiert! Jetzt im Claude-Chat einfügen.'}
+  catch(e){const r=document.createRange();r.selectNodeContents($('report'));const sl=getSelection();sl.removeAllRanges();sl.addRange(r);
+    $('repMsg').textContent='Text ist markiert. Bitte lange drücken und „Kopieren“ wählen.'}};
 $('wkPrev').onclick=()=>{wkOff--;renderSteps()};$('wkNext').onclick=()=>{if(wkOff<0){wkOff++;renderSteps()}};
 $('stepRows').addEventListener('change',e=>{const k=e.target.dataset.steps;if(!k)return;const v=num(e.target.value);
   if(v==null||e.target.value.trim()===''){if(me.akt[k]){delete me.akt[k].steps}}else{(me.akt[k]||(me.akt[k]={})).steps=Math.max(0,Math.round(v))}
