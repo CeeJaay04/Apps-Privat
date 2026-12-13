@@ -45,6 +45,32 @@
    ],
    "info": "Wochenend-Frühstück"
   },
+  "brot": {
+   "name": "Schwarzbrot mit Gouda, Gurke und Tomate",
+   "kcal": 640,
+   "eiweiss": 30,
+   "kh": 80,
+   "fett": 19,
+   "zutaten": [
+    {
+     "name": "Schwarzbrot",
+     "menge": "4 Scheiben (je ca. 50 g)"
+    },
+    {
+     "name": "Gouda",
+     "menge": "3 Scheiben (ca. 60 g)"
+    },
+    {
+     "name": "Gurke",
+     "menge": "½ Stück"
+    },
+    {
+     "name": "Tomate",
+     "menge": "1 Stück"
+    }
+   ],
+   "info": "Mittag ohne Kochen"
+  },
   "bowl": {
    "name": "Hähnchen-Reis-Bowl mit Joghurt-Knoblauch-Soße",
    "kcal": 650,
@@ -123,44 +149,6 @@
    "info": "viel Menge, wenig Kohlenhydrate",
    "prep": true
   },
-  "baellchen": {
-   "name": "Puten-Hackbällchen in Zucchini-Tomaten-Soße",
-   "kcal": 485,
-   "eiweiss": 44,
-   "kh": 18,
-   "fett": 20,
-   "zutaten": [
-    {
-     "name": "Putenhack oder Hähnchenhack",
-     "menge": "150 g"
-    },
-    {
-     "name": "Zucchini",
-     "menge": "300 g"
-    },
-    {
-     "name": "Passierte Tomaten",
-     "menge": "200 g"
-    },
-    {
-     "name": "Feta",
-     "menge": "30 g"
-    },
-    {
-     "name": "Zwiebel",
-     "menge": "½ Stück"
-    },
-    {
-     "name": "Öl",
-     "menge": "1 TL"
-    },
-    {
-     "name": "Salz, Pfeffer, Paprikapulver",
-     "menge": "etwas"
-    }
-   ],
-   "info": "Wochenende, frisch gemacht (ca. 25 Min)"
-  },
   "skyr": {
    "name": "Skyr mit Beeren",
    "kcal": 200,
@@ -232,7 +220,7 @@
   {
    "tag": "Montag",
    "fruehstueck": "shake",
-   "mittag": "bowl",
+   "mittag": "brot",
    "abend": "pfanne",
    "snack": "skyr"
   },
@@ -268,14 +256,14 @@
    "tag": "Samstag",
    "fruehstueck": "schwarzbrot",
    "mittag": "bowl",
-   "abend": "baellchen",
+   "abend": "pfanne",
    "snack": "pudding"
   },
   {
    "tag": "Sonntag",
    "fruehstueck": "schwarzbrot",
    "mittag": "bowl",
-   "abend": "baellchen",
+   "abend": "pfanne",
    "snack": "skyr"
   }
  ],
@@ -385,12 +373,7 @@
     {
      "kat": "Metzger",
      "name": "Rinderhack 5 % Fett",
-     "menge": "450 g"
-    },
-    {
-     "kat": "Metzger",
-     "name": "Putenhack oder Hähnchenhack",
-     "menge": "300 g"
+     "menge": "750 g"
     },
     {
      "kat": "Gemüse",
@@ -492,17 +475,18 @@
  ],
  "mealprep": [
   {
-   "datum": "2026-12-13",
-   "zeit": "Sonntag",
-   "dauer": "ca. 60 Minuten",
-   "ergebnis": "3 × Bowl, 3 × Zucchini-Hack-Pfanne (Montag bis Mittwoch)",
+   "datum": "2026-12-14",
+   "zeit": "Montagnachmittag",
+   "dauer": "ca. 50 Minuten",
+   "ergebnis": "2 × Bowl (Dienstag und Mittwoch), 3 × Zucchini-Hack-Pfanne (Montagabend bis Mittwoch)",
    "schritte": [
-    "Reis kochen: 225 g roh",
-    "540 g Hähnchen würzen und in der Pfanne braten, Paprika und Brokkoli (450 g) mitgaren oder dämpfen",
-    "Joghurt-Soße: 450 g Joghurt mit Knoblauch und Salz verrühren, in kleine Döschen füllen",
-    "3 Bowls in Dosen füllen (Soße extra lassen)",
+    "Reis kochen: 150 g roh",
+    "360 g Hähnchen würzen und in der Pfanne braten, Paprika und Brokkoli (300 g) mitgaren oder dämpfen",
+    "Joghurt-Soße: 300 g Joghurt mit Knoblauch und Salz verrühren, in kleine Döschen füllen",
+    "2 Bowls in Dosen füllen (Soße extra lassen)",
     "450 g Rinderhack mit Zwiebel anbraten, 900 g Zucchini dazu, 600 g passierte Tomaten, 10 Min köcheln",
-    "In 3 Dosen füllen, Feta (120 g) erst beim Essen darüber bröseln",
+    "1 Portion gleich essen, 2 in Dosen füllen, Feta (je 40 g) erst beim Essen darüber bröseln",
+    "Übriges Hähnchen (180 g) einfrieren",
     "Alles beschriften und in den Kühlschrank stellen"
    ]
   },
