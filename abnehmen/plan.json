@@ -23,27 +23,39 @@
    ],
    "info": "in 1 Minute fertig"
   },
-  "schwarzbrot": {
-   "name": "Schwarzbrot mit Rührei und Gurke",
-   "kcal": 265,
-   "eiweiss": 17,
-   "kh": 20,
-   "fett": 11,
+  "wefruehstueck": {
+   "name": "Rührei mit Schwarzbrot, Gouda und Gemüse",
+   "kcal": 535,
+   "eiweiss": 34,
+   "kh": 43,
+   "fett": 24,
    "zutaten": [
     {
-     "name": "Schwarzbrot",
-     "menge": "1 Scheibe"
+     "name": "Eier",
+     "menge": "3 Stück"
     },
     {
-     "name": "Eier",
-     "menge": "2 Stück"
+     "name": "Schwarzbrot",
+     "menge": "2 Scheiben"
+    },
+    {
+     "name": "Gouda",
+     "menge": "1 Scheibe (ca. 20 g)"
     },
     {
      "name": "Gurke",
      "menge": "½ Stück"
+    },
+    {
+     "name": "Cherrytomaten",
+     "menge": "100 g"
+    },
+    {
+     "name": "Salz, Pfeffer, Schnittlauch",
+     "menge": "etwas"
     }
    ],
-   "info": "Wochenend-Frühstück"
+   "info": "Wochenend-Frühstück, in Ruhe"
   },
   "brot": {
    "name": "Schwarzbrot mit Gouda, Gurke und Tomate",
@@ -71,12 +83,42 @@
    ],
    "info": "Mittag ohne Kochen"
   },
+  "huettenbrot": {
+   "name": "Schwarzbrot mit Hüttenkäse, Gurke und Tomate",
+   "kcal": 300,
+   "eiweiss": 29,
+   "kh": 28,
+   "fett": 7,
+   "zutaten": [
+    {
+     "name": "Schwarzbrot",
+     "menge": "1 Scheibe"
+    },
+    {
+     "name": "Hüttenkäse",
+     "menge": "200 g"
+    },
+    {
+     "name": "Gurke",
+     "menge": "½ Stück"
+    },
+    {
+     "name": "Cherrytomaten",
+     "menge": "100 g"
+    },
+    {
+     "name": "Salz, Pfeffer, Schnittlauch",
+     "menge": "etwas"
+    }
+   ],
+   "info": "Mittagssnack am Wochenende"
+  },
   "bowl": {
-   "name": "Hähnchen-Reis-Bowl mit Joghurt-Knoblauch-Soße",
-   "kcal": 650,
-   "eiweiss": 56,
-   "kh": 72,
-   "fett": 13,
+   "name": "Hähnchen-Reis-Bowl mit Skyr-Senf-Soße",
+   "kcal": 660,
+   "eiweiss": 63,
+   "kh": 71,
+   "fett": 12,
    "zutaten": [
     {
      "name": "Reis (roh)",
@@ -91,12 +133,12 @@
      "menge": "150 g"
     },
     {
-     "name": "Naturjoghurt 1,5 %",
-     "menge": "150 g"
+     "name": "Skyr natur",
+     "menge": "100 g"
     },
     {
-     "name": "Knoblauch",
-     "menge": "½ Zehe"
+     "name": "Senf",
+     "menge": "1 EL"
     },
     {
      "name": "Öl",
@@ -148,6 +190,44 @@
    ],
    "info": "viel Menge, wenig Kohlenhydrate",
    "prep": true
+  },
+  "pfannegross": {
+   "name": "Zucchini-Hack-Pfanne mit Feta (große Portion)",
+   "kcal": 565,
+   "eiweiss": 59,
+   "kh": 28,
+   "fett": 25,
+   "zutaten": [
+    {
+     "name": "Rinderhack 5 % Fett",
+     "menge": "200 g"
+    },
+    {
+     "name": "Zucchini",
+     "menge": "400 g"
+    },
+    {
+     "name": "Passierte Tomaten",
+     "menge": "250 g"
+    },
+    {
+     "name": "Feta",
+     "menge": "40 g"
+    },
+    {
+     "name": "Zwiebel",
+     "menge": "½ Stück"
+    },
+    {
+     "name": "Öl",
+     "menge": "1 TL"
+    },
+    {
+     "name": "Knoblauch, Oregano",
+     "menge": "etwas"
+    }
+   ],
+   "info": "Wochenende, frisch gemacht (ca. 25 Min)"
   },
   "skyr": {
    "name": "Skyr mit Beeren",
@@ -254,16 +334,16 @@
   },
   {
    "tag": "Samstag",
-   "fruehstueck": "schwarzbrot",
-   "mittag": "bowl",
-   "abend": "pfanne",
+   "fruehstueck": "wefruehstueck",
+   "mittag": "huettenbrot",
+   "abend": "pfannegross",
    "snack": "pudding"
   },
   {
    "tag": "Sonntag",
-   "fruehstueck": "schwarzbrot",
-   "mittag": "bowl",
-   "abend": "pfanne",
+   "fruehstueck": "wefruehstueck",
+   "mittag": "huettenbrot",
+   "abend": "pfannegross",
    "snack": "skyr"
   }
  ],
@@ -315,11 +395,6 @@
     },
     {
      "kat": "Kühlregal",
-     "name": "Naturjoghurt 1,5 %",
-     "menge": "1 Becher (500 g)"
-    },
-    {
-     "kat": "Kühlregal",
      "name": "Feta",
      "menge": "1 Packung (200 g)"
     },
@@ -331,7 +406,8 @@
     {
      "kat": "Kühlregal",
      "name": "Skyr natur",
-     "menge": "1 Becher (500 g)"
+     "menge": "2 Becher (je 500 g)",
+     "tipp": "Lidl Milbona pur. Für die Soße und den Snack."
     },
     {
      "kat": "Kühlregal",
@@ -342,6 +418,11 @@
      "kat": "Kühlregal",
      "name": "Protein-Pudding",
      "menge": "1 Becher"
+    },
+    {
+     "kat": "Vorrat",
+     "name": "Senf",
+     "menge": "1 Glas, nur falls leer"
     },
     {
      "kat": "Vorrat",
@@ -367,28 +448,28 @@
     {
      "kat": "Gefrierfach",
      "name": "Hähnchenbrust auftauen",
-     "menge": "5 Portionen",
-     "tipp": "Aus der 2-kg-Packung vom Mittwoch, am Abend vorher in den Kühlschrank legen."
+     "menge": "3 Portionen",
+     "tipp": "Aus der 2-kg-Packung vom Mittwoch, am Samstagabend in den Kühlschrank legen."
     },
     {
      "kat": "Metzger",
      "name": "Rinderhack 5 % Fett",
-     "menge": "750 g"
+     "menge": "850 g"
     },
     {
      "kat": "Gemüse",
      "name": "Zucchini",
-     "menge": "8 Stück (ca. 1,5 kg)"
+     "menge": "9 Stück (ca. 1,7 kg)"
     },
     {
      "kat": "Gemüse",
      "name": "Paprika",
-     "menge": "3 Stück"
+     "menge": "2 Stück"
     },
     {
      "kat": "Gemüse",
      "name": "Brokkoli",
-     "menge": "2 Köpfe"
+     "menge": "1 großer Kopf"
     },
     {
      "kat": "Gemüse",
@@ -408,17 +489,12 @@
     {
      "kat": "Gemüse",
      "name": "Cherrytomaten",
-     "menge": "250 g"
+     "menge": "2 Schalen (je 250 g)"
     },
     {
      "kat": "Gemüse",
      "name": "Möhren oder Kohlrabi",
      "menge": "300 g"
-    },
-    {
-     "kat": "Kühlregal",
-     "name": "Naturjoghurt 1,5 %",
-     "menge": "2 Becher (je 500 g)"
     },
     {
      "kat": "Kühlregal",
@@ -432,18 +508,24 @@
     },
     {
      "kat": "Kühlregal",
+     "name": "Gouda in Scheiben",
+     "menge": "nur falls leer"
+    },
+    {
+     "kat": "Kühlregal",
      "name": "Milch 1,5 % laktosefrei",
      "menge": "1 Liter"
     },
     {
      "kat": "Kühlregal",
      "name": "Skyr natur",
-     "menge": "1 Becher (500 g)"
+     "menge": "2 Becher (je 500 g)",
+     "tipp": "Lidl Milbona pur. Für die Soße und den Snack."
     },
     {
      "kat": "Kühlregal",
      "name": "Hüttenkäse",
-     "menge": "1 Becher (200 g)"
+     "menge": "2 Becher (je 200 g)"
     },
     {
      "kat": "Kühlregal",
@@ -458,7 +540,7 @@
     {
      "kat": "Vorrat",
      "name": "Passierte Tomaten",
-     "menge": "2 Packungen (je 500 g)"
+     "menge": "3 Packungen (je 500 g)"
     },
     {
      "kat": "Vorrat",
@@ -482,7 +564,7 @@
    "schritte": [
     "Reis kochen: 150 g roh",
     "360 g Hähnchen würzen und in der Pfanne braten, Paprika und Brokkoli (300 g) mitgaren oder dämpfen",
-    "Joghurt-Soße: 300 g Joghurt mit Knoblauch und Salz verrühren, in kleine Döschen füllen",
+    "Skyr-Senf-Soße: 200 g Skyr pur mit 2 EL Senf verrühren, in kleine Döschen füllen",
     "2 Bowls in Dosen füllen (Soße extra lassen)",
     "450 g Rinderhack mit Zwiebel anbraten, 900 g Zucchini dazu, 600 g passierte Tomaten, 10 Min köcheln",
     "1 Portion gleich essen, 2 in Dosen füllen, Feta (je 40 g) erst beim Essen darüber bröseln",
@@ -498,7 +580,7 @@
    "schritte": [
     "Reis kochen: 150 g roh",
     "360 g Hähnchen würzen und in der Pfanne braten, Paprika und Brokkoli (300 g) mitgaren oder dämpfen",
-    "Joghurt-Soße: 300 g Joghurt mit Knoblauch und Salz verrühren, in kleine Döschen füllen",
+    "Skyr-Senf-Soße: 200 g Skyr pur mit 2 EL Senf verrühren, in kleine Döschen füllen",
     "2 Bowls in Dosen füllen (Soße extra lassen)",
     "300 g Rinderhack mit Zwiebel anbraten, 600 g Zucchini dazu, 400 g passierte Tomaten, 10 Min köcheln",
     "In 2 Dosen füllen, Feta (80 g) erst beim Essen darüber bröseln",
@@ -513,7 +595,7 @@
    "schritte": [
     "Reis kochen: 225 g roh",
     "540 g Hähnchen würzen und in der Pfanne braten, Paprika und Brokkoli (450 g) mitgaren oder dämpfen",
-    "Joghurt-Soße: 450 g Joghurt mit Knoblauch und Salz verrühren, in kleine Döschen füllen",
+    "Skyr-Senf-Soße: 300 g Skyr pur mit 3 EL Senf verrühren, in kleine Döschen füllen",
     "3 Bowls in Dosen füllen (Soße extra lassen)",
     "450 g Rinderhack mit Zwiebel anbraten, 900 g Zucchini dazu, 600 g passierte Tomaten, 10 Min köcheln",
     "In 3 Dosen füllen, Feta (120 g) erst beim Essen darüber bröseln",
