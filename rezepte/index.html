@@ -1095,7 +1095,7 @@ function load(){
  try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.rezepte)return fix(d)}catch(e){}
  return fix({rezepte:JSON.parse(JSON.stringify(SEED.rezepte)),favs:[],settings:{}});
 }
-function fix(d){d.favs=d.favs||[];d.settings=Object.assign({mama:false,lang:'de',tempo:'langsam',auto:false,glitter:true,wake:true,name:'Cey'},d.settings||{});return d}
+function fix(d){d.favs=d.favs||[];d.settings=Object.assign({mama:false,voice:'',tempo:'langsam',auto:false,glitter:true,wake:true,name:'Cey'},d.settings||{});return d}
 function save(){localStorage.setItem(KEY,JSON.stringify(S))}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1149,17 +1149,19 @@ function ingSay(it,f){
 
 /* ---------- Vorlesen ---------- */
 let voices=[];
-function loadVoices(){voices=speechSynthesis.getVoices()}
+function deVoices(){return voices.filter(v=>v.lang&&v.lang.replace('_','-').toLowerCase().startsWith('de'))}
+function vScore(v){let n=0;if(/premium/i.test(v.name))n+=50;if(/enhanced|erweitert|verbessert|neural|natural/i.test(v.name))n+=40;if(/anna|helena|petra|martin|markus|yannick|marlene|katja|conrad|vicki/i.test(v.name))n+=10;if(v.localService)n+=2;if(/de-DE/i.test(v.lang))n+=3;if(/grandma|grandpa|eddy|flo|reed|rocko|sandy|shelley|albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|junior|ralph|fred|kathy/i.test(v.name))n-=100;return n}
+function pickVoice(){const d=deVoices();return d.find(v=>v.voiceURI===S.settings.voice)||d.sort((a,b)=>vScore(b)-vScore(a))[0]||null}
+function voiceOpts(){const d=deVoices().filter(v=>vScore(v)>-50||v.voiceURI===S.settings.voice).sort((a,b)=>vScore(b)-vScore(a));if(!d.length)return '<option>Standard</option>';const cur=pickVoice();return d.map(v=>`<option value="${esc(v.voiceURI)}" ${cur&&v.voiceURI===cur.voiceURI?'selected':''}>${esc(v.name)}</option>`).join('')}
+function loadVoices(){voices=speechSynthesis.getVoices();try{if(curView==='settings'&&$('#voiceIn')&&!$('#voiceIn').dataset.t)render()}catch(e){}}
 if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
 function speak(text,el){
  if(!('speechSynthesis' in window)){toast('Vorlesen geht auf diesem Gerät leider nicht');return}
  speechSynthesis.cancel();
  document.querySelectorAll('.talk').forEach(x=>x.classList.remove('talk'));
  const u=new SpeechSynthesisUtterance(text.replace(/–/g,' bis ').replace(/°C/g,' Grad'));
- const lang=S.settings.lang==='tr'?'tr-TR':'de-DE';
- u.lang=lang;u.rate=S.settings.tempo==='langsam'?0.82:1;
- const v=voices.filter(v=>v.lang&&v.lang.replace('_','-').startsWith(lang.slice(0,2)));
- const best=v.find(v=>/premium|enhanced|anna|petra|yelda/i.test(v.name))||v[0];
+ u.lang='de-DE';u.rate=S.settings.tempo==='langsam'?0.85:1;
+ const best=pickVoice();
  if(best)u.voice=best;
  if(el){el.classList.add('talk');u.onend=u.onerror=()=>el.classList.remove('talk')}
  speechSynthesis.speak(u);
@@ -1268,10 +1270,10 @@ function vSettings(){
  return `<div class="view"><div class="top"><button class="ib" data-go="#/" aria-label="Zurück">${IC.back}</button><div class="ttl">Einstellungen</div><div style="width:44px"></div></div>
  <button class="mamacard" data-set="mama"><div class="t">MAMA</div>${tg('mama')}<div class="d">Große Schrift und Symbole. Antippen liest vor: jede Zutat einzeln, die Zubereitung Schritt für Schritt.</div></button>
  <div class="lbl">✦ Vorlesen</div><div class="set">
- <div class="row"><div>Sprache<small>Stimme der Vorlese-Funktion</small></div><div class="p2"><button class="${s.lang==='de'?'on':''}" data-lang="de">Deutsch</button><button class="${s.lang==='tr'?'on':''}" data-lang="tr">Türkçe</button></div></div>
+ <div class="row"><div style="flex:1">Stimme<small>Welche deutsche Stimme vorliest</small><select class="inp" id="voiceIn" style="margin-top:8px;height:44px">${voiceOpts()}</select></div></div>
  <div class="row"><div>Tempo<small>Langsam ist leichter mitzukochen</small></div><div class="p2"><button class="${s.tempo==='langsam'?'on':''}" data-tempo="langsam">Langsam</button><button class="${s.tempo==='normal'?'on':''}" data-tempo="normal">Normal</button></div></div>
  <button class="row" data-set="auto"><div>Nächsten Schritt automatisch<small>Nach dem Timer weiter und vorlesen</small></div>${tg('auto')}</button>
- <button class="row" data-act="test"><div>Stimme testen<small>Hörst du mich?</small></div><span class="arrow">›</span></button></div>
+ <button class="row" data-act="test"><div>Stimme testen<small>Schönere Stimmen: iPhone-Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen › Deutsch</small></div><span class="arrow">›</span></button></div>
  <div class="lbl">✦ Zauber</div><div class="set">
  <button class="row" data-set="glitter"><div>Glitzer-Effekte<small>Sterne und sanftes Funkeln</small></div>${tg('glitter')}</button>
  <button class="row" data-set="wake"><div>Bildschirm bleibt an<small>Beim Kochen nicht ausgehen</small></div>${tg('wake')}</button>
@@ -1382,6 +1384,7 @@ function render(){
  else html=vHome(false);
  $('#app').innerHTML=html;
  const q=$('#q');if(q)q.oninput=()=>{ui.q=q.value;$('#list').innerHTML=cards(filtered(curView==='favs'))};
+ const vi=$('#voiceIn');if(vi){vi.dataset.t=1;vi.onchange=()=>{S.settings.voice=vi.value;save();speak('Hallo! So klinge ich.')}}
  const n=$('#nameIn');if(n)n.onchange=()=>{S.settings.name=n.value.trim();save()};
 }
 let lastHash=location.hash,depth=0;
@@ -1399,7 +1402,6 @@ document.addEventListener('click',e=>{
  if(d.cat){ui.cat=d.cat;render();return}
  if(d.tab){ui.tab=d.tab;render();scrollTo({top:0});return}
  if(d.set){S.settings[d.set]=!S.settings[d.set];save();render();if(d.set==='mama'&&S.settings.mama)speak('MAMA-Modus ist an. Tippe auf eine Zutat, dann lese ich sie vor.');return}
- if(d.lang){S.settings.lang=d.lang;save();render();return}
  if(d.tempo){S.settings.tempo=d.tempo;save();render();return}
  if(d.emoji){syncDraft();D.emoji=d.emoji;render();return}
  if(d.zadd!=null){syncDraft();D.zutaten[d.zadd].liste.push({menge:null,einheit:'',name:''});render();return}
@@ -1425,7 +1427,7 @@ document.addEventListener('click',e=>{
   case 'save':saveDraft();break;
   case 'export':exportData();break;
   case 'import':$('#fileIn').click();break;
-  case 'test':speak(S.settings.lang==='tr'?'Merhaba! Ben senin tarif asistanınım.':'Hallo! Ich lese dir deine Rezepte vor.');break;
+  case 'test':speak('Hallo! Ich lese dir deine Rezepte vor.');break;
  }
 });
 render();
