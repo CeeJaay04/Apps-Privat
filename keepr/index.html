@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Keepr">
+<meta name="theme-color" content="#ffffff">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<title>Keepr</title>
+<style>
+:root{--bg:#fff;--fg:#111;--mut:#8c8c8c;--line:#e6e6e6;--soft:#f1f1f1;--warn:#c2410c;--warnbg:#fff1e6;--safe-b:env(safe-area-inset-bottom);--safe-t:env(safe-area-inset-top)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;overscroll-behavior-y:none}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit}
+.hidden{display:none!important}
+/* layout */
+#app{display:flex;min-height:100vh}
+.side{display:none}
+main{flex:1;min-width:0;padding-top:var(--safe-t);padding-bottom:calc(96px + var(--safe-b))}
+.hd{padding:14px 20px 0;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.hd h1{font-size:32px;font-weight:700;letter-spacing:-.02em}
+.hd .btns{display:flex;gap:8px}
+.ib{width:36px;height:36px;border-radius:50%;background:var(--soft);display:grid;place-items:center;flex:none}
+.search{margin:14px 20px 4px;background:var(--soft);border-radius:11px;padding:0 12px;display:flex;gap:8px;align-items:center}
+.search input{border:none;background:none;outline:none;padding:10px 0;width:100%;font-size:16px}
+.lab{font-size:13px;color:var(--mut);font-weight:500;padding:16px 20px 8px;text-transform:uppercase;letter-spacing:.04em}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:0 20px}
+.tile{text-align:center;min-width:0}
+.tile .nm{display:block;font-size:12.5px;color:#444;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.logo{aspect-ratio:1;border-radius:18px;border:1px solid var(--line);display:grid;place-items:center;background:#fff;overflow:hidden;position:relative}
+.logo img{width:100%;height:100%;object-fit:cover;display:block}
+.logo .lt{font-weight:700;font-size:26px;letter-spacing:-.02em;color:#fff}
+.gift{border:1px solid var(--line);border-radius:18px;padding:12px;text-align:left}
+.gift .logo{aspect-ratio:1.6;border:none;border-radius:12px;background:var(--soft)}
+.gift .logo img{object-fit:contain;padding:10px}
+.gift .logo:has(img){background:#f6f6f6!important}
+.gift .amt{font-size:19px;font-weight:700;margin-top:10px;letter-spacing:-.01em}
+.gift .nm2{font-size:13px;color:#444;margin-top:1px}
+.gift .exp{font-size:12.5px;color:var(--mut);margin-top:2px}
+.w{color:var(--warn)!important;font-weight:600}
+.g2{grid-template-columns:repeat(2,1fr)}
+.sum{margin:12px 20px 0;display:flex;justify-content:space-between;align-items:baseline;padding-bottom:14px;border-bottom:1px solid #efefef}
+.sum .k{color:var(--mut);font-size:14px}.sum .v{font-size:24px;font-weight:700}
+.empty{margin:60px 30px;text-align:center;color:var(--mut);font-size:15px;line-height:1.5}
+.empty b{display:block;color:var(--fg);font-size:18px;margin-bottom:6px}
+.primary{display:inline-block;background:var(--fg);color:#fff;border-radius:14px;padding:14px 22px;font-weight:600;font-size:16px;margin-top:18px}
+/* tab bar */
+.tab{position:fixed;bottom:0;left:0;right:0;padding-bottom:var(--safe-b);border-top:1px solid #ececec;background:rgba(255,255,255,.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);display:flex;justify-content:space-around;z-index:10}
+.tab button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:#9a9a9a;font-weight:500;width:96px;padding:9px 0 8px;position:relative}
+.tab button.on{color:var(--fg)}
+.badge{position:absolute;top:4px;left:56px;background:var(--fg);color:#fff;font-size:10px;min-width:16px;height:16px;border-radius:8px;display:grid;place-items:center;font-weight:600;padding:0 4px}
+/* list */
+.ex{display:flex;align-items:center;gap:13px;padding:12px 0;border-bottom:1px solid #efefef;width:100%;text-align:left}
+.exl{padding:0 20px}
+.ex .logo{width:46px;height:46px;border-radius:12px;flex:none}
+.ex .logo .lt{font-size:16px}
+.ex .m{flex:1;min-width:0}.ex .m b{font-size:15px;font-weight:600}.ex .m div{font-size:13px;color:var(--mut);margin-top:1px}
+.ex .d{text-align:right;flex:none}.ex .d b{font-size:15px;display:block}
+.pill{display:inline-block;font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:20px;background:var(--soft);color:#555;margin-top:3px}
+.pill.w{background:var(--warnbg)}
+.pill.x{background:#111;color:#fff}
+/* page (detail / form) */
+.page{position:fixed;inset:0;background:#fff;z-index:20;overflow-y:auto;padding-top:var(--safe-t);padding-bottom:calc(40px + var(--safe-b));animation:in .22s ease-out}
+@keyframes in{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.nav{padding:10px 14px;display:flex;justify-content:space-between;align-items:center;font-size:17px;position:sticky;top:0;background:rgba(255,255,255,.95);z-index:2}
+.nav button{display:flex;align-items:center;gap:2px;padding:4px}
+.nav .t{font-weight:600}
+.inner{max-width:560px;margin:0 auto}
+.dlogo{width:84px;height:84px;margin:8px auto 0;border-radius:22px}
+.dname{text-align:center;font-size:22px;font-weight:700;margin-top:12px}
+.dsub{text-align:center;color:var(--mut);font-size:14px;margin-top:2px}
+.big{text-align:center;margin-top:14px}.big .k{font-size:13px;color:var(--mut)}.big .v{font-size:40px;font-weight:700;letter-spacing:-.02em}
+.seg{margin:18px auto 0;width:220px;background:var(--soft);border-radius:9px;padding:2px;display:flex}
+.seg button{flex:1;padding:6px;font-size:14px;font-weight:500;border-radius:7px;color:#555}
+.seg button.on{background:#fff;color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.code{margin:16px 20px 0;border:1px solid var(--line);border-radius:18px;padding:20px 16px 14px;text-align:center;background:#fff;width:calc(100% - 40px);display:block}
+.code svg,.code img{max-width:100%;height:auto;display:block;margin:0 auto}
+.code .qr{width:210px;height:210px;margin:0 auto}
+.code .num{font-family:ui-monospace,"SF Mono",monospace;font-size:15px;letter-spacing:1.5px;margin-top:10px;color:#222;word-break:break-all}
+.code .hint{font-size:12px;color:var(--mut);margin-top:6px}
+.grp{margin:16px 20px 0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.it{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 15px;font-size:15px;border-bottom:1px solid #efefef;min-height:50px}
+.it:last-child{border:none}
+.it .k{color:var(--mut);flex:none}
+.it .v{font-weight:500;text-align:right;min-width:0;overflow-wrap:anywhere}
+.it .s{font-size:12.5px;color:var(--mut);margin-top:1px}
+.mono{font-family:ui-monospace,"SF Mono",monospace;letter-spacing:1px}
+.link{font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.tg{width:50px;height:30px;border-radius:20px;background:#d9d9d9;position:relative;flex:none;transition:background .2s}
+.tg:after{content:"";position:absolute;left:2px;top:2px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:left .2s}
+.tg.on{background:#111}.tg.on:after{left:22px}
+.sec{font-size:13px;color:var(--mut);font-weight:500;padding:20px 20px 0;text-transform:uppercase;letter-spacing:.04em}
+.act{margin:16px 20px 0;display:flex;flex-direction:column;gap:10px}
+.act button{border:1px solid var(--line);border-radius:14px;padding:14px;font-weight:600;font-size:15px;text-align:center}
+.act .dk{background:#111;color:#fff;border-color:#111}
+.act .rd{color:#c81e1e}
+/* form */
+.f{margin:16px 20px 0;border:1px solid var(--line);border-radius:14px;overflow:visible}
+.fr{display:flex;align-items:center;gap:12px;padding:0 15px;border-bottom:1px solid #efefef;min-height:52px;position:relative}
+.fr:last-child{border:none}
+.fr label{color:var(--mut);font-size:15px;width:118px;flex:none}
+.fr input,.fr select,.fr textarea{flex:1;min-width:0;border:none;outline:none;background:none;font-size:16px;padding:14px 0;text-align:right}
+.fr textarea{text-align:left;resize:none;height:70px}
+.fr .scan{flex:none;background:#111;color:#fff;border-radius:10px;padding:7px 11px;font-size:13px;font-weight:600}
+.typeseg{margin:12px 20px 0;width:auto}
+.sugg{position:absolute;left:0;right:0;top:100%;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.12);z-index:5;overflow:hidden;margin-top:4px}
+.sugg button{display:flex;align-items:center;gap:12px;padding:10px 14px;width:100%;text-align:left;border-bottom:1px solid #f1f1f1}
+.sugg img{width:34px;height:34px;border-radius:8px;object-fit:cover;background:var(--soft)}
+.sugg b{font-size:15px;font-weight:600;display:block}.sugg span{font-size:12.5px;color:var(--mut)}
+.prev{display:flex;align-items:center;gap:14px;margin:18px 20px 0}
+.prev .logo{width:64px;height:64px;border-radius:16px}
+.prev .t b{font-size:18px;display:block}.prev .t span{font-size:13px;color:var(--mut)}
+.note{font-size:12.5px;color:var(--mut);margin:8px 22px 0;line-height:1.45}
+/* fullscreen code */
+.full{position:fixed;inset:0;background:#fff;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px}
+.full .code{border:none;margin:0;width:100%}
+.full p{color:var(--mut);font-size:14px;margin-top:22px}
+/* scanner */
+.scanner{position:fixed;inset:0;background:#000;z-index:50;display:flex;flex-direction:column}
+.scanner #reader{flex:1;width:100%}
+.scanner #reader video{object-fit:cover}
+.scanner .bar{padding:16px 20px calc(20px + var(--safe-b));display:flex;justify-content:space-between;align-items:center;color:#fff}
+.scanner .bar button{color:#fff;font-weight:600;font-size:17px}
+/* banner + toast */
+.banner{margin:12px 20px 0;border-radius:14px;background:var(--warnbg);color:var(--warn);padding:12px 14px;font-size:14px;line-height:1.4;display:flex;gap:10px;align-items:flex-start}
+.banner b{color:#9a3412}
+.toast{position:fixed;left:50%;bottom:calc(110px + var(--safe-b));transform:translateX(-50%);background:#111;color:#fff;padding:11px 18px;border-radius:24px;font-size:14px;z-index:60;white-space:nowrap}
+/* sheet menu */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:30;display:flex;align-items:flex-end;justify-content:center}
+.sheet .box{background:#fff;border-radius:22px 22px 0 0;width:100%;max-width:560px;padding:10px 20px calc(24px + var(--safe-b))}
+.sheet .grab{width:38px;height:5px;border-radius:3px;background:#ddd;margin:0 auto 14px}
+.sheet h3{font-size:18px;margin-bottom:6px}
+.sheet p{font-size:13.5px;color:var(--mut);line-height:1.45;margin-bottom:10px}
+/* responsive: tablet / desktop */
+@media (min-width:700px){
+ .grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:18px;padding:0 32px}
+ .g2{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+ .hd,.lab,.sum,.search,.banner{padding-left:32px;padding-right:32px}
+ .search,.sum,.banner{margin-left:32px;margin-right:32px;padding-left:12px;padding-right:12px}
+ .sum{padding-left:0;padding-right:0}
+ .exl{padding:0 32px}
+}
+@media (min-width:900px){
+ .tab{display:none}
+ main{padding-bottom:40px}
+ .side{display:block;width:250px;flex:none;border-right:1px solid #ececec;background:#fafafa;padding:calc(30px + var(--safe-t)) 14px;position:sticky;top:0;height:100vh}
+ .side h2{font-size:24px;font-weight:700;padding:0 10px 18px}
+ .side button{width:100%;padding:11px 12px;border-radius:10px;font-size:16px;color:#555;display:flex;gap:10px;align-items:center;text-align:left}
+ .side button.on{background:#ececec;color:#111;font-weight:600}
+ .side .pill{margin:0 0 0 auto}
+ .page{left:250px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+ <nav class="side" id="side"></nav>
+ <main id="main"></main>
+</div>
+<div class="tab" id="tab"></div>
+
+<script src="lib/JsBarcode.all.min.js"></script>
+<script src="lib/qrcode.js"></script>
+<script>
+'use strict';
+/* ================= Konfiguration ================= */
+const BRANDFETCH_ID='1id7rRRbnUn23uOOCH6';
+const KEY='keepr-v1';
+const logoUrl=d=>`https://cdn.brandfetch.io/${encodeURIComponent(d)}/w/256/h/256/fallback/lettermark/icon?c=${BRANDFETCH_ID}`;
+
+/* ================= Daten ================= */
+let db=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{cards:[],shown:{}}}catch(e){return{cards:[],shown:{}}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db))}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=n=>(Number(n)||0).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const pd=s=>{if(!s)return null;const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const fd=s=>{const d=pd(s);return d?d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'}):''};
+const days=s=>Math.round((pd(s)-today())/864e5);
+const minusMonth=d=>{const x=new Date(d);x.setMonth(x.getMonth()-1);return x};
+const minusWeek=d=>{const x=new Date(d);x.setDate(x.getDate()-7);return x};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
+
+/* ================= Icons ================= */
+const I={
+ grid:(f)=>`<svg width="24" height="24" viewBox="0 0 24 24">${[[2,2],[13,2],[2,13],[13,13]].map(([x,y])=>`<rect x="${x}" y="${y}" width="9" height="9" rx="2" ${f?'fill="currentColor"':'fill="none" stroke="currentColor" stroke-width="1.8"'}/>`).join('')}</svg>`,
+ gift:(f)=>`<svg width="24" height="24" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2.5" ${f?'fill="currentColor"':'fill="none" stroke="currentColor" stroke-width="1.8"'}/><path d="M2 12h20M12 7v14" stroke="${f?'#fff':'currentColor'}" stroke-width="1.8"/></svg>`,
+ cal:(f)=>`<svg width="24" height="24" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2.5" ${f?'fill="currentColor"':'fill="none" stroke="currentColor" stroke-width="1.8"'}/><path d="M3 9h18" stroke="${f?'#fff':'currentColor'}" stroke-width="1.8"/><path d="M8 2v4M16 2v4" stroke="currentColor" stroke-width="1.8"/></svg>`,
+ plus:`<svg width="16" height="16"><path d="M8 1v14M1 8h14" stroke="currentColor" stroke-width="2"/></svg>`,
+ more:`<svg width="18" height="18"><circle cx="3" cy="9" r="1.8" fill="currentColor"/><circle cx="9" cy="9" r="1.8" fill="currentColor"/><circle cx="15" cy="9" r="1.8" fill="currentColor"/></svg>`,
+ back:`<svg width="12" height="20"><path d="M10 2L2 10l8 8" stroke="currentColor" stroke-width="2.2" fill="none"/></svg>`,
+ search:`<svg width="15" height="15"><circle cx="6.5" cy="6.5" r="5" stroke="#8c8c8c" stroke-width="1.8" fill="none"/><path d="M10.5 10.5l3.5 3.5" stroke="#8c8c8c" stroke-width="1.8"/></svg>`
+};
+
+/* ================= Logo ================= */
+function logoHTML(c,cls=''){
+ const name=c.name||'?';
+ const init=name.replace(/[^A-Za-zÄÖÜäöü0-9&]/g,'').slice(0,name.length<=4?4:2)||'?';
+ const bg=c.color||`hsl(${hue(name)} 35% 32%)`;
+ const fb=`<span class="lt" style="font-size:${init.length>2?'18px':''}">${esc(init)}</span>`;
+ if(c.domain) return `<div class="logo ${cls}" style="background:${esc(bg)}">${fb}<img src="${esc(logoUrl(c.domain))}" alt="" loading="lazy" onerror="this.remove()" style="position:absolute;inset:0"></div>`;
+ return `<div class="logo ${cls}" style="background:${esc(bg)};border-color:transparent">${fb}</div>`;
+}
+
+/* ================= Navigation ================= */
+let tab=localStorage.getItem('keepr-tab')||'karten', q='';
+const TABS=[['karten','Karten','grid'],['geschenk','Geschenkkarten','gift'],['ablauf','Ablauf','cal']];
+function dueCount(){return db.cards.filter(c=>c.expires&&days(c.expires)>=0&&days(c.expires)<=31&&!(c.kind==='geschenk'&&Number(c.balance)===0)).length}
+function renderNav(){
+ const n=dueCount();
+ document.getElementById('tab').innerHTML=TABS.map(([id,l,ic])=>`<button class="${tab===id?'on':''}" onclick="go('${id}')">${I[ic](tab===id)}${l}${id==='ablauf'&&n?`<span class="badge">${n}</span>`:''}</button>`).join('');
+ document.getElementById('side').innerHTML=`<h2>Keepr</h2>`+TABS.map(([id,l,ic])=>`<button class="${tab===id?'on':''}" onclick="go('${id}')">${I[ic](tab===id)}${l}${id==='ablauf'&&n?`<span class="pill w">${n}</span>`:''}</button>`).join('');
+}
+function go(t){tab=t;q='';localStorage.setItem('keepr-tab',t);render();scrollTo(0,0)}
+function render(){renderNav();({karten:vKarten,geschenk:vGeschenk,ablauf:vAblauf})[tab]()}
+
+/* ================= Ansicht: Karten ================= */
+function header(title){return `<div class="hd"><h1>${title}</h1><div class="btns"><button class="ib" onclick="menu()" aria-label="Mehr">${I.more}</button><button class="ib" onclick="edit(null,'${tab==='geschenk'?'geschenk':'kunde'}')" aria-label="Karte hinzufügen">${I.plus}</button></div></div>`}
+function searchBox(){return `<div class="search">${I.search}<input id="q" placeholder="Suchen" value="${esc(q)}" oninput="q=this.value;refreshGrid()"></div>`}
+function bannerHTML(){
+ const soon=db.cards.filter(c=>c.expires&&days(c.expires)>=0&&days(c.expires)<=7&&!(c.kind==='geschenk'&&Number(c.balance)===0));
+ if(!soon.length)return'';
+ return `<div class="banner"><span>⚠︎</span><div>${soon.map(c=>`<b>${esc(c.name)}</b> läuft ${days(c.expires)===0?'heute':`in ${days(c.expires)} ${days(c.expires)===1?'Tag':'Tagen'}`} ab${c.kind==='geschenk'?` · ${eur(c.balance)}`:''}`).join('<br>')}</div></div>`;
+}
+function vKarten(){
+ const m=document.getElementById('main');
+ m.innerHTML=header('Karten')+bannerHTML()+searchBox()+`<div id="gridwrap"></div>`;
+ refreshGrid();
+}
+function filtered(kind){const s=q.trim().toLowerCase();return db.cards.filter(c=>c.kind===kind&&(!s||(c.name+' '+(c.note||'')).toLowerCase().includes(s))).sort((a,b)=>(b.used||0)-(a.used||0)||a.name.localeCompare(b.name,'de'))}
+function refreshGrid(){
+ const w=document.getElementById('gridwrap');if(!w)return;
+ if(tab==='karten'){
+  const list=filtered('kunde');
+  if(!db.cards.some(c=>c.kind==='kunde')){w.innerHTML=`<div class="empty"><b>Noch keine Karten</b>Füge deine erste Kundenkarte hinzu. Das Logo holt Keepr automatisch.<br><button class="primary" onclick="edit(null,'kunde')">Karte hinzufügen</button></div>`;return}
+  w.innerHTML=`<div class="lab">${q?'Treffer':'Alle Karten'} · ${list.length}</div><div class="grid">`+list.map(c=>`<button class="tile" onclick="openCard('${c.id}')">${logoHTML(c)}<span class="nm">${esc(c.name)}</span></button>`).join('')+`</div>`;
+ }else{
+  const list=filtered('geschenk');
+  if(!db.cards.some(c=>c.kind==='geschenk')){w.innerHTML=`<div class="empty"><b>Noch keine Geschenkkarten</b>Hier landen Gutscheine mit Guthaben, PIN und Ablaufdatum.<br><button class="primary" onclick="edit(null,'geschenk')">Geschenkkarte hinzufügen</button></div>`;return}
+  w.innerHTML=`<div class="lab">${list.length} ${list.length===1?'Karte':'Karten'}</div><div class="grid g2">`+list.map(c=>{
+   const d=c.expires?days(c.expires):null;
+   const ex=c.expires?(d<0?`<div class="exp w">abgelaufen</div>`:d<=31?`<div class="exp w">Läuft ab in ${d} ${d===1?'Tag':'Tagen'}</div>`:`<div class="exp">bis ${fd(c.expires)}</div>`):`<div class="exp">kein Ablauf</div>`;
+   return `<button class="gift" onclick="openCard('${c.id}')">${logoHTML(c)}<div class="amt">${eur(c.balance)}</div><div class="nm2">${esc(c.name)}</div>${ex}</button>`}).join('')+`</div>`;
+ }
+}
+
+/* ================= Ansicht: Geschenkkarten ================= */
+function vGeschenk(){
+ const sum=db.cards.filter(c=>c.kind==='geschenk'&&!(c.expires&&days(c.expires)<0)).reduce((s,c)=>s+(Number(c.balance)||0),0);
+ document.getElementById('main').innerHTML=header('Geschenkkarten')+(db.cards.some(c=>c.kind==='geschenk')?`<div class="sum"><span class="k">Guthaben gesamt</span><span class="v">${eur(sum)}</span></div>`:'')+`<div id="gridwrap"></div>`;
+ refreshGrid();
+}
+
+/* ================= Ansicht: Ablauf ================= */
+let ablaufFilter='alle';
+function vAblauf(){
+ let list=db.cards.filter(c=>c.expires);
+ if(ablaufFilter==='geschenk')list=list.filter(c=>c.kind==='geschenk');
+ list.sort((a,b)=>a.expires.localeCompare(b.expires));
+ const g={'Abgelaufen':[],'Diese Woche':[],'Diesen Monat':[],'Nächste 3 Monate':[],'Später':[]};
+ for(const c of list){const d=days(c.expires);(d<0?g['Abgelaufen']:d<=7?g['Diese Woche']:d<=31?g['Diesen Monat']:d<=92?g['Nächste 3 Monate']:g['Später']).push(c)}
+ let h=`<div class="hd"><h1>Ablauf</h1></div><div class="seg typeseg"><button class="${ablaufFilter==='alle'?'on':''}" onclick="ablaufFilter='alle';vAblauf()">Alle</button><button class="${ablaufFilter==='geschenk'?'on':''}" onclick="ablaufFilter='geschenk';vAblauf()">Nur Geschenkkarten</button></div>`;
+ if(!list.length)h+=`<div class="empty"><b>Keine Ablaufdaten</b>Sobald eine Karte ein Ablaufdatum hat, steht sie hier.</div>`;
+ for(const[k,arr]of Object.entries(g)){if(!arr.length)continue;
+  h+=`<div class="lab">${k}</div><div class="exl">`+arr.map(c=>{const d=days(c.expires);
+   const pill=d<0?`<span class="pill x">abgelaufen</span>`:d<=92?`<span class="pill ${d<=31?'w':''}">${d===0?'heute':`in ${d} ${d===1?'Tag':'Tagen'}`}</span>`:'';
+   return `<button class="ex" onclick="openCard('${c.id}')">${logoHTML(c)}<div class="m"><b>${esc(c.name)}</b><div>${c.kind==='geschenk'?'Geschenkkarte · '+eur(c.balance):'Kundenkarte'}</div></div><div class="d"><b>${d>92?fd(c.expires):fd(c.expires).slice(0,6)}</b>${pill}</div></button>`}).join('')+`</div>`;
+ }
+ document.getElementById('main').innerHTML=h;
+}
+
+/* ================= Code-Darstellung ================= */
+const BARFMT={EAN_13:'EAN13',EAN_8:'EAN8',UPC_A:'UPC',UPC_E:'UPCE',CODE_128:'CODE128',CODE_39:'CODE39',ITF:'ITF',CODABAR:'codabar'};
+function codeSVG(c,mode){
+ const val=String(c.number||'').trim();
+ if(!val)return `<div class="hint">Keine Nummer gespeichert</div>`;
+ if(mode==='qr'){
+  const qr=qrcode(0,'M');qr.addData(val);qr.make();
+  return `<div class="qr">${qr.createSvgTag({cellSize:6,margin:0,scalable:true})}</div>`;
+ }
+ const s=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ let fmt=c.format&&c.format!=='QR'?c.format:'CODE128';
+ try{JsBarcode(s,val,{format:fmt,displayValue:false,height:100,width:2.2,margin:0})}
+ catch(e){try{JsBarcode(s,val,{format:'CODE128',displayValue:false,height:100,width:2,margin:0})}catch(e2){return `<div class="hint">Diese Nummer kann nicht als Barcode gezeigt werden</div>`}}
+ s.setAttribute('preserveAspectRatio','none');s.style.height='104px';s.style.width='100%';
+ return s.outerHTML;
+}
+const pretty=v=>String(v||'').replace(/\s+/g,'').replace(/(.{4})(?=.)/g,'$1 ');
+
+/* ================= Detailseite ================= */
+let cur=null,codeMode=null,pinShown=false;
+function openCard(id){
+ const c=db.cards.find(x=>x.id===id);if(!c)return;
+ c.used=Date.now();save();cur=c;pinShown=false;
+ codeMode=c.format==='QR'?'qr':'bar';
+ showDetail();
+}
+function closePage(){document.querySelectorAll('.page,.full,.sheet').forEach(e=>e.remove());cur=null;render()}
+function page(html){document.querySelectorAll('.page').forEach(e=>e.remove());const d=document.createElement('div');d.className='page';d.innerHTML=`<div class="inner">${html}</div>`;document.body.appendChild(d);return d}
+function showDetail(){
+ const c=cur,gift=c.kind==='geschenk';
+ const d=c.expires?days(c.expires):null;
+ const r1=c.expires?iso(minusMonth(pd(c.expires))):null, r2=c.expires?iso(minusWeek(pd(c.expires))):null;
+ let h=`<div class="nav"><button onclick="closePage()">${I.back} ${gift?'Geschenkkarten':'Karten'}</button><button onclick="edit('${c.id}')">Bearbeiten</button></div>`;
+ h+=logoHTML(c,'dlogo');
+ if(gift)h+=`<div class="dname" style="font-size:17px;font-weight:600;margin-top:10px">${esc(c.name)}</div><div class="big"><div class="k">Guthaben</div><div class="v">${eur(c.balance)}</div></div>`;
+ else h+=`<div class="dname">${esc(c.name)}</div><div class="dsub">Kundenkarte</div>`;
+ h+=`<div class="seg"><button class="${codeMode==='bar'?'on':''}" onclick="codeMode='bar';showDetail()">Barcode</button><button class="${codeMode==='qr'?'on':''}" onclick="codeMode='qr';showDetail()">QR-Code</button></div>`;
+ h+=`<button class="code" onclick="fullCode()">${codeSVG(c,codeMode)}<div class="num">${esc(pretty(c.number))}</div><div class="hint">Antippen für Vollbild</div></button>`;
+ h+=`<div class="grp"><div class="it"><span class="k">${gift?'Kartennummer':'Kundennummer'}</span><span class="v mono">${esc(pretty(c.number))||'–'}</span></div>`;
+ if(gift)h+=`<div class="it"><span class="k">PIN</span><span class="v">${c.pin?(pinShown?`<span class="mono" style="margin-right:12px">${esc(c.pin)}</span><button class="link" onclick="pinShown=false;showDetail()">Verbergen</button>`:`<span class="mono" style="margin-right:12px">• • • •</span><button class="link" onclick="pinShown=true;showDetail()">Anzeigen</button>`):'–'}</span></div>`;
+ h+=`<div class="it"><span class="k">Ablaufdatum</span><span class="v ${d!==null&&d<=31?'w':''}">${c.expires?fd(c.expires)+(d<0?' · abgelaufen':''):'kein Ablauf'}</span></div>`;
+ if(c.note)h+=`<div class="it"><span class="k">Notiz</span><span class="v">${esc(c.note)}</span></div>`;
+ h+=`</div>`;
+ if(c.expires){
+  h+=`<div class="sec">Erinnerungen</div><div class="grp">
+   <div class="it"><div><div>1 Monat vorher</div><div class="s">${fd(r1)}</div></div><button class="tg ${c.r1!==false?'on':''}" onclick="cur.r1=!(cur.r1!==false);save();showDetail()" aria-label="1 Monat vorher"></button></div>
+   <div class="it"><div><div>1 Woche vorher</div><div class="s">${fd(r2)}</div></div><button class="tg ${c.r2!==false?'on':''}" onclick="cur.r2=!(cur.r2!==false);save();showDetail()" aria-label="1 Woche vorher"></button></div></div>
+   <div class="act"><button onclick="toCalendar()">In Kalender eintragen (mit Erinnerungen)</button></div>`;
+ }
+ if(gift)h+=`<div class="act"><button class="dk" onclick="spend()">Betrag abziehen</button></div>`;
+ if(c.domain||c.app)h+=`<div class="act"><button onclick="openApp()">Coupons in App öffnen ↗</button></div><p class="note" style="text-align:center">Coupons dort aktivieren, dann zurück zu Keepr und Code zeigen.</p>`;
+ page(h);
+}
+function appLink(c){let u=(c.app||'').trim()||(c.domain?'https://www.'+c.domain.replace(/^www\./,'')+'/':'');if(u&&!/^[a-z][a-z0-9+.-]*:/i.test(u))u='https://'+u;return u}
+function openApp(){const u=appLink(cur);if(u)window.open(u,'_blank')}
+function fullCode(){
+ const d=document.createElement('div');d.className='full';
+ d.innerHTML=`<div class="code" style="max-width:520px">${codeSVG(cur,codeMode).replace('height:104px','height:170px')}<div class="num" style="font-size:20px">${esc(pretty(cur.number))}</div></div><p>Bildschirm hell stellen · Antippen zum Schließen</p>`;
+ d.onclick=()=>d.remove();document.body.appendChild(d);
+}
+function spend(){
+ const v=prompt(`Wie viel hast du bei ${cur.name} ausgegeben? (Guthaben: ${eur(cur.balance)})`,'');
+ if(v===null)return;const n=parseFloat(v.replace(',','.'));if(!(n>0))return;
+ cur.balance=Math.max(0,Math.round(((Number(cur.balance)||0)-n)*100)/100);save();showDetail();toast(`Neues Guthaben: ${eur(cur.balance)}`);
+}
+
+/* ================= Kalender (.ics) ================= */
+function toCalendar(){
+ const c=cur,e=pd(c.expires);
+ const st=x=>{const y=new Date(x);y.setHours(9,0,0,0);return y.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'')};
+ const dt=d=>iso(d).replace(/-/g,'');
+ const end=new Date(e);end.setDate(end.getDate()+1);
+ const al=[];
+ if(c.r1!==false)al.push(minusMonth(e));
+ if(c.r2!==false)al.push(minusWeek(e));
+ const what=c.kind==='geschenk'?`${c.name}-Geschenkkarte`:`${c.name}-Karte`;
+ const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Keepr//DE','BEGIN:VEVENT',`UID:${c.id}@keepr`,`DTSTAMP:${st(new Date())}`,`DTSTART;VALUE=DATE:${dt(e)}`,`DTEND;VALUE=DATE:${dt(end)}`,
+  `SUMMARY:${what} läuft ab`,`DESCRIPTION:${c.kind==='geschenk'?'Guthaben '+eur(c.balance)+'. ':''}Aus Keepr.`,
+  ...al.flatMap(a=>['BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${what} läuft am ${fd(c.expires)} ab`,`TRIGGER;VALUE=DATE-TIME:${st(a)}`,'END:VALARM']),
+  'END:VEVENT','END:VCALENDAR'].join('\r\n');
+ const blob=new Blob([ics],{type:'text/calendar'});
+ const file=new File([blob],`${c.name.replace(/\W+/g,'-')}-ablauf.ics`,{type:'text/calendar'});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file]}).catch(()=>{});return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;document.body.appendChild(a);a.click();a.remove();
+}
+
+/* ================= Hinzufügen / Bearbeiten ================= */
+let draft=null;
+function edit(id,kind){
+ draft=id?{...db.cards.find(x=>x.id===id)}:{id:null,kind:kind||'kunde',name:'',domain:'',number:'',format:'CODE128',pin:'',balance:'',expires:'',note:'',r1:true,r2:true};
+ showForm();
+}
+function showForm(){
+ const c=draft,gift=c.kind==='geschenk';
+ let h=`<div class="nav"><button onclick="${c.id?'showDetail()':'closePage()'}">Abbrechen</button><span class="t">${c.id?'Bearbeiten':'Neue Karte'}</span><button onclick="saveDraft()" style="font-weight:600">Sichern</button></div>`;
+ if(!c.id)h+=`<div class="seg typeseg"><button class="${!gift?'on':''}" onclick="draft.kind='kunde';showForm()">Kundenkarte</button><button class="${gift?'on':''}" onclick="draft.kind='geschenk';showForm()">Geschenkkarte</button></div>`;
+ h+=`<div class="prev" id="prev">${logoHTML(c)}<div class="t"><b>${esc(c.name)||'Laden oder Marke'}</b><span>${c.domain?esc(c.domain):'Logo kommt automatisch'}</span></div></div>`;
+ h+=`<div class="f">
+  <div class="fr"><label>Laden</label><input id="fName" value="${esc(c.name)}" placeholder="z. B. dm, IKEA" autocomplete="off" oninput="draft.name=this.value;draft.domain='';updPrev();suggest(this.value)"><div class="sugg hidden" id="sugg"></div></div>
+  <div class="fr"><label>${gift?'Kartennummer':'Kundennummer'}</label><input id="fNum" value="${esc(c.number)}" placeholder="Nummer" inputmode="text" oninput="draft.number=this.value.trim()"><button class="scan" onclick="scan()">Scannen</button></div>
+  <div class="fr"><label>Code-Art</label><select id="fFmt" onchange="draft.format=this.value">${[['CODE128','Barcode (Standard)'],['EAN13','Barcode EAN-13'],['EAN8','Barcode EAN-8'],['UPC','Barcode UPC'],['CODE39','Barcode Code 39'],['ITF','Barcode ITF'],['QR','QR-Code']].map(([v,l])=>`<option value="${v}" ${c.format===v?'selected':''}>${l}</option>`).join('')}</select></div>`;
+ if(gift)h+=`<div class="fr"><label>Guthaben (€)</label><input id="fBal" value="${esc(c.balance)}" inputmode="decimal" placeholder="0,00" oninput="draft.balance=this.value"></div>
+  <div class="fr"><label>PIN</label><input id="fPin" value="${esc(c.pin)}" inputmode="numeric" placeholder="optional" oninput="draft.pin=this.value.trim()"></div>`;
+ h+=`<div class="fr"><label>Ablaufdatum</label><input type="date" id="fExp" value="${esc(c.expires)}" onchange="draft.expires=this.value"></div>
+  <div class="fr"><label>App-Link</label><input id="fApp" value="${esc(c.app||'')}" placeholder="${c.domain?esc('www.'+c.domain):'optional'}" inputmode="url" autocapitalize="off" oninput="draft.app=this.value.trim()"></div>
+  <div class="fr"><label>Notiz</label><input id="fNote" value="${esc(c.note)}" placeholder="optional" oninput="draft.note=this.value"></div></div>
+  <p class="note">App-Link: Leer lassen öffnet die Webseite des Ladens. Ist die App installiert, öffnet sich oft direkt die App.</p><p class="note">Erinnerung 1 Monat und 1 Woche vor Ablauf ist automatisch an. Über „In Kalender eintragen“ meldet sich dein iPhone auch, wenn Keepr zu ist.</p>`;
+ if(c.id)h+=`<div class="act"><button class="rd" onclick="del()">Karte löschen</button></div>`;
+ page(h);
+}
+function updPrev(){const p=document.getElementById('prev');if(p)p.innerHTML=`${logoHTML(draft)}<div class="t"><b>${esc(draft.name)||'Laden oder Marke'}</b><span>${draft.domain?esc(draft.domain):'Logo kommt automatisch'}</span></div>`}
+let sT=null,sCache={},lastSugg=[];
+function suggest(v){
+ clearTimeout(sT);const box=document.getElementById('sugg');
+ if(!v||v.trim().length<2){box.classList.add('hidden');return}
+ sT=setTimeout(async()=>{
+  const k=v.trim().toLowerCase();
+  try{
+   const res=sCache[k]||(sCache[k]=await fetch(`https://api.brandfetch.io/v2/search/${encodeURIComponent(k)}?c=${BRANDFETCH_ID}`).then(r=>r.ok?r.json():[]));
+   const list=(res||[]).filter(r=>r.domain).map((r,i)=>({...r,_r:i-(/\.de$/.test(r.domain)?3:0)-(String(r.name||'').toLowerCase().startsWith(k)?1:0)})).sort((a,b)=>a._r-b._r).slice(0,5);
+   if(!list.length||document.getElementById('fName').value.trim().toLowerCase()!==k){box.classList.add('hidden');return}
+   lastSugg=list;box.innerHTML=list.map((r,i)=>`<button onclick="pick(${i})"><img src="${esc(r.icon||'')}" alt="" onerror="this.style.visibility='hidden'"><div><b>${esc(r.name||r.domain)}</b><span>${esc(r.domain)}</span></div></button>`).join('')+`<button onclick="document.getElementById('sugg').classList.add('hidden')"><div><span>Ohne Logo weiter</span></div></button>`;
+   box.classList.remove('hidden');
+  }catch(e){box.classList.add('hidden')}
+ },300);
+}
+function pick(i){
+ const r=lastSugg[i];if(!r)return;
+ const typed=document.getElementById('fName').value.trim();
+ draft.domain=r.domain;draft.name=typed.length>(r.name||'').length?typed:(r.name||typed);
+ if(/^[A-ZÄÖÜ0-9 &.-]{4,}$/.test(draft.name))draft.name=draft.name.charAt(0)+draft.name.slice(1).toLowerCase();
+ document.getElementById('fName').value=draft.name;
+ document.getElementById('sugg').classList.add('hidden');updPrev();
+}
+function saveDraft(){
+ const c=draft;
+ if(!c.name.trim()){toast('Bitte einen Laden eintragen');return}
+ c.name=c.name.trim();
+ if(!c.domain){const k=c.name.toLowerCase(),hit=(sCache[k]||[]).find(r=>r.domain&&String(r.name||'').toLowerCase()===k);if(hit)c.domain=hit.domain}
+ if(c.kind==='geschenk')c.balance=Math.round((parseFloat(String(c.balance).replace(',','.'))||0)*100)/100;
+ if(c.id){const i=db.cards.findIndex(x=>x.id===c.id);db.cards[i]=c}else{c.id=uid();c.created=Date.now();db.cards.push(c)}
+ save();cur=c;codeMode=c.format==='QR'?'qr':'bar';
+ tab=c.kind==='geschenk'?'geschenk':'karten';localStorage.setItem('keepr-tab',tab);render();showDetail();
+}
+function del(){
+ if(!confirm(`${draft.name} wirklich löschen?`))return;
+ db.cards=db.cards.filter(x=>x.id!==draft.id);save();closePage();toast('Gelöscht');
+}
+
+/* ================= Scanner ================= */
+let scanner=null;
+function loadScript(src){return new Promise((ok,no)=>{if(window.Html5Qrcode)return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+async function scan(){
+ const d=document.createElement('div');d.className='scanner';
+ d.innerHTML=`<div id="reader"></div><div class="bar"><span style="font-size:14px;opacity:.8">Barcode oder QR-Code ins Bild halten</span><button onclick="stopScan()">Fertig</button></div>`;
+ document.body.appendChild(d);
+ try{
+  await loadScript('lib/html5-qrcode.min.js');
+  scanner=new Html5Qrcode('reader',{verbose:false});
+  await scanner.start({facingMode:'environment'},{fps:12,qrbox:(w,h)=>({width:Math.min(w*.85,340),height:Math.min(h*.4,200)})},(txt,res)=>{
+   const f=res?.result?.format?.formatName||'';
+   draft.number=txt.trim();draft.format=f==='QR_CODE'?'QR':(BARFMT[f]||'CODE128');
+   if(navigator.vibrate)navigator.vibrate(60);
+   stopScan();
+   document.getElementById('fNum').value=draft.number;document.getElementById('fFmt').value=draft.format;
+   toast('Erkannt ✓');
+  },()=>{});
+ }catch(e){stopScan();toast('Kamera nicht verfügbar. Nummer bitte eintippen.')}
+}
+async function stopScan(){try{if(scanner){await scanner.stop();scanner.clear()}}catch(e){}scanner=null;document.querySelector('.scanner')?.remove()}
+
+/* ================= Menü: Sicherung & Mitteilungen ================= */
+function menu(){
+ const s=document.createElement('div');s.className='sheet';
+ s.innerHTML=`<div class="box"><div class="grab"></div><h3>Keepr</h3><p>Deine Karten sind nur auf diesem Gerät gespeichert. Mach ab und zu eine Sicherung.</p>
+ <div class="act" style="margin:0"><button onclick="backup()">Sicherung speichern</button><button onclick="document.getElementById('imp').click()">Sicherung laden</button><button onclick="askNotify()">Mitteilungen erlauben</button><button onclick="this.closest('.sheet').remove()">Schließen</button></div>
+ <input type="file" id="imp" accept=".json,application/json" class="hidden" onchange="restore(this.files[0])"></div>`;
+ s.onclick=e=>{if(e.target===s)s.remove()};document.body.appendChild(s);
+}
+function backup(){
+ const blob=new Blob([JSON.stringify({app:'keepr',version:1,date:new Date().toISOString(),cards:db.cards},null,1)],{type:'application/json'});
+ const file=new File([blob],`keepr-sicherung-${iso(new Date())}.json`,{type:'application/json'});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file]}).catch(()=>{});return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click();
+}
+function restore(f){
+ if(!f)return;const r=new FileReader();
+ r.onload=()=>{try{const j=JSON.parse(r.result);if(!Array.isArray(j.cards))throw 0;
+  if(!confirm(`${j.cards.length} Karten laden? Vorhandene Karten mit gleicher ID werden ersetzt.`))return;
+  const m=new Map(db.cards.map(c=>[c.id,c]));j.cards.forEach(c=>m.set(c.id,c));db.cards=[...m.values()];save();
+  document.querySelector('.sheet')?.remove();render();toast('Sicherung geladen ✓')}catch(e){toast('Datei ist keine Keepr-Sicherung')}};
+ r.readAsText(f);
+}
+async function askNotify(){
+ if(!('Notification' in window)){toast('Erst zum Home-Bildschirm hinzufügen');return}
+ const p=await Notification.requestPermission();toast(p==='granted'?'Mitteilungen an ✓':'Mitteilungen aus');checkReminders();
+}
+/* Erinnerungen prüfen: beim Öffnen der App */
+async function checkReminders(){
+ db.shown=db.shown||{};const t=today();
+ for(const c of db.cards){
+  if(!c.expires)continue;if(c.kind==='geschenk'&&Number(c.balance)===0)continue;
+  const e=pd(c.expires);if(e<t)continue;
+  const slots=[['m',minusMonth(e),c.r1!==false,'in 1 Monat'],['w',minusWeek(e),c.r2!==false,'in 1 Woche']];
+  for(const[k,when,on,txt]of slots){
+   const key=c.id+':'+k+':'+c.expires;
+   if(!on||db.shown[key]||when>t)continue;
+   if(k==='m'&&minusWeek(e)<=t)continue; // 1-Woche-Erinnerung ist schon dran
+   db.shown[key]=Date.now();
+   const body=`Läuft ${days(c.expires)<=7?'in '+days(c.expires)+' Tagen':txt} ab (${fd(c.expires)}).${c.kind==='geschenk'?' Noch '+eur(c.balance)+' Guthaben.':''}`;
+   const title=c.kind==='geschenk'?`${c.name}-Geschenkkarte`:`${c.name}-Karte`;
+   try{if('Notification' in window&&Notification.permission==='granted'){const reg=await navigator.serviceWorker?.ready;reg?reg.showNotification(title,{body,icon:'icon-192.png',tag:key}):new Notification(title,{body})}}catch(e){}
+  }
+ }
+ save();
+}
+
+function toast(t){document.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+
+/* ================= Start ================= */
+render();
+checkReminders();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkReminders();if(!document.querySelector('.page'))render()}});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
