@@ -127,6 +127,11 @@ main{flex:1;min-width:0;padding-top:var(--safe-t);padding-bottom:calc(96px + var
 .scanner #reader video{object-fit:cover}
 .scanner .bar{padding:16px 20px calc(20px + var(--safe-b));display:flex;justify-content:space-between;align-items:center;color:#fff}
 .scanner .bar button{color:#fff;font-weight:600;font-size:17px}
+/* busy */
+.busy{position:fixed;inset:0;background:rgba(255,255,255,.92);z-index:55;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-size:15px;color:#444}
+.spin{width:34px;height:34px;border-radius:50%;border:3px solid #e6e6e6;border-top-color:#111;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.hl input{background:#fffbe6;border-radius:6px}
 /* banner + toast */
 .banner{margin:12px 20px 0;border-radius:14px;background:var(--warnbg);color:var(--warn);padding:12px 14px;font-size:14px;line-height:1.4;display:flex;gap:10px;align-items:flex-start}
 .banner b{color:#9a3412}
@@ -374,6 +379,7 @@ function showForm(){
  const c=draft,gift=c.kind==='geschenk';
  let h=`<div class="nav"><button onclick="${c.id?'showDetail()':'closePage()'}">Abbrechen</button><span class="t">${c.id?'Bearbeiten':'Neue Karte'}</span><button onclick="saveDraft()" style="font-weight:600">Sichern</button></div>`;
  if(!c.id)h+=`<div class="seg typeseg"><button class="${!gift?'on':''}" onclick="draft.kind='kunde';showForm()">Kundenkarte</button><button class="${gift?'on':''}" onclick="draft.kind='geschenk';showForm()">Geschenkkarte</button></div>`;
+ if(!c.id)h+=`<div class="act" style="margin-top:12px"><button class="dk" onclick="document.getElementById('shot').click()">Aus Screenshot übernehmen</button></div><input type="file" id="shot" accept="image/*" class="hidden" onchange="fromShot(this.files[0])">`;
  h+=`<div class="prev" id="prev">${logoHTML(c)}<div class="t"><b>${esc(c.name)||'Laden oder Marke'}</b><span>${c.domain?esc(c.domain):'Logo kommt automatisch'}</span></div></div>`;
  h+=`<div class="f">
   <div class="fr"><label>Laden</label><input id="fName" value="${esc(c.name)}" placeholder="z. B. dm, IKEA" autocomplete="off" oninput="draft.name=this.value;draft.domain='';updPrev();suggest(this.value)"><div class="sugg hidden" id="sugg"></div></div>
@@ -425,6 +431,79 @@ function saveDraft(){
 function del(){
  if(!confirm(`${draft.name} wirklich löschen?`))return;
  db.cards=db.cards.filter(x=>x.id!==draft.id);save();closePage();toast('Gelöscht');
+}
+
+
+/* ================= Screenshot auslesen ================= */
+const STORES=['dm','rossmann','müller','ikea','lidl','aldi','rewe','edeka','kaufland','netto','penny','payback','douglas','thalia','zalando','h&m','mediamarkt','media markt','saturn','deichmann','amazon','tchibo','decathlon','otto','zara','primark','apple','google play','spotify','netflix','ikea family','dehner','obi','hornbach','bauhaus','toom','fressnapf','tk maxx','c&a','esprit','galeria','karstadt','snipes','about you','breuninger','sephora','flaconi','mytoys','smyths','jako-o','hunkemöller','kik','tedi','action','depot','butlers','nanu-nana','christ','bijou brigitte','pandora','swarovski','starbucks','mcdonald','burger king','ikea','hugendubel','weltbild','cinemaxx','cineplex','uci','lieferando','wolt','uber','dhl','deutsche bahn','bahn','flixbus','shell','aral','esso','jet','globus','real','famila','marktkauf','combi','sky','telekom','vodafone','o2','congstar','steam','playstation','xbox','nintendo','zalando lounge','hellofresh','check24','booking','airbnb'];
+function busy(t){let b=document.querySelector('.busy');if(!t){b?.remove();return}if(!b){b=document.createElement('div');b.className='busy';b.innerHTML='<div class="spin"></div><div class="bt"></div>';document.body.appendChild(b)}b.querySelector('.bt').textContent=t}
+async function readCode(file){
+ try{await loadScript('lib/html5-qrcode.min.js');
+  let el=document.getElementById('qrfile');if(!el){el=document.createElement('div');el.id='qrfile';el.style.display='none';document.body.appendChild(el)}
+  const F=Html5QrcodeSupportedFormats;const h=new Html5Qrcode('qrfile',{verbose:false,formatsToSupport:[F.QR_CODE,F.EAN_13,F.EAN_8,F.CODE_128,F.CODE_39,F.UPC_A,F.UPC_E,F.ITF,F.CODABAR,F.PDF_417,F.AZTEC,F.DATA_MATRIX]});const r=await h.scanFileV2(file,false);try{h.clear()}catch(e){}
+  return{text:r.decodedText,format:r.result?.format?.formatName||''};
+ }catch(e){return null}
+}
+let ocrWorker=null;
+async function readText(file){
+ try{
+  if(!window.Tesseract)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='lib/ocr/tesseract.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+  const base=new URL('lib/ocr/',location.href).href;
+  if(!ocrWorker)ocrWorker=await Tesseract.createWorker('deu',1,{workerPath:base+'worker.min.js',corePath:base+'tesseract-core-simd-lstm.wasm.js',langPath:base,gzip:true,workerBlobURL:false});
+  const{data}=await ocrWorker.recognize(file);return data.text||'';
+ }catch(e){console.warn(e);return''}
+}
+function parseText(t){
+ const out={},flat=t.replace(/[‐-–—]/g,'-'),low=flat.toLowerCase();
+ // Geschenkkarte?
+ if(/gutschein|geschenk|guthaben|gift ?card|e-?gift|wertkarte|restbetrag/.test(low))out.kind='geschenk';
+ // Betrag
+ const am=[...flat.matchAll(/(?:€|eur)\s*(\d{1,4}(?:[.,]\d{2})?)|(\d{1,4}(?:[.,]\d{2})?)\s*(?:€|eur\b)/gi)].map(m=>parseFloat((m[1]||m[2]).replace(',','.'))).filter(n=>n>0&&n<10000);
+ if(am.length)out.balance=String(Math.max(...am)).replace('.',',');
+ // Datum: bevorzugt nach "gültig bis / Ablauf / bis"
+ const dre=/(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{2,4})/g;let best=null;
+ for(const m of flat.matchAll(dre)){let[,d,mo,y]=m;y=y.length===2?'20'+y:y;const dt=new Date(+y,+mo-1,+d);if(isNaN(dt)||+mo>12||+d>31)continue;
+  const ctx=low.slice(Math.max(0,m.index-30),m.index);const score=(/gültig|gueltig|bis|ablauf|verfall|einlösbar|valid|expir/.test(ctx)?10:0)+(dt>today()?5:0);
+  if(!best||score>best.score||(score===best.score&&dt>best.dt))best={dt,score}}
+ if(best&&best.score>=5)out.expires=iso(best.dt);
+ // PIN
+ const pin=flat.match(/\b(?:pin|sicherheitscode|security code|cvc|code)\s*[:#.\-]?\s*([0-9]{3,8})\b/i);if(pin)out.pin=pin[1];
+ // Nummer
+ const nr=flat.match(/(?:karten-?\s*nr|kartennummer|kundennummer|kunden-?nr|gutschein-?code|gutscheincode|card number|nummer|nr\.?)\s*[:#.]?\s*([A-Z0-9][A-Z0-9 \-]{5,30})/i);
+ if(nr)out.number=nr[1].replace(/[\s-]+/g,'').replace(/[^A-Z0-9]/gi,'');
+ else{const ds=[...flat.matchAll(/(?:\d[ \-]?){8,24}/g)].map(m=>m[0].replace(/[ \-]/g,'')).filter(x=>x!==out.pin).sort((a,b)=>b.length-a.length);if(ds[0])out.number=ds[0]}
+ // Laden
+ const hit=STORES.filter(s=>new RegExp('(^|[^a-zäöü])'+s.replace(/[.*+?^${}()|[\]\\&]/g,'\\$&')+'([^a-zäöü]|$)','i').test(low)).sort((a,b)=>b.length-a.length)[0];
+ if(hit)out.name=hit.length<=3?hit.toUpperCase().replace('DM','dm'):hit.replace(/(^|\s)\S/g,x=>x.toUpperCase());
+ return out;
+}
+const DOM={'ikea':'ikea.com','ikea family':'ikea.com','h&m':'hm.com','apple':'apple.com','google play':'play.google.com','spotify':'spotify.com','netflix':'netflix.com','mcdonald':'mcdonalds.de','burger king':'burgerking.de','media markt':'mediamarkt.de','deutsche bahn':'bahn.de','bahn':'bahn.de','tk maxx':'tkmaxx.de','c&a':'c-and-a.com','about you':'aboutyou.de','playstation':'playstation.com','xbox':'xbox.com','steam':'steampowered.com','booking':'booking.com','müller':'mueller.de','o2':'o2online.de','zalando lounge':'zalando-lounge.de','jako-o':'jako-o.com','hunkemöller':'hunkemoller.de','bijou brigitte':'bijou-brigitte.com','check24':'check24.de','uber':'uber.com','wolt':'wolt.com','galeria':'galeria.de'};
+const storeDomain=n=>{const k=n.toLowerCase();return DOM[k]||k.replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/[^a-z0-9-]/g,'')+'.de'};
+async function autoDomain(name){
+ const k=name.trim().toLowerCase();
+ try{const res=sCache[k]||(sCache[k]=await fetch(`https://api.brandfetch.io/v2/search/${encodeURIComponent(k)}?c=${BRANDFETCH_ID}`).then(r=>r.ok?r.json():[]));
+  const l=(res||[]).filter(r=>r.domain).map((r,i)=>({...r,_r:i-(/\.de$/.test(r.domain)?3:0)-(String(r.name||'').toLowerCase().startsWith(k)?1:0)})).sort((a,b)=>a._r-b._r);
+  return l[0]?.domain||'';}catch(e){return''}
+}
+async function fromShot(file){
+ if(!file)return;
+ busy('Lese Barcode …');
+ const code=await readCode(file);
+ busy('Lese Text … (beim ersten Mal kurz länger)');
+ const text=await readText(file);
+ const p=parseText(text);
+ const got=[];
+ if(code){draft.number=code.text.trim();draft.format=code.format==='QR_CODE'?'QR':(BARFMT[code.format]||'CODE128');got.push('Code')}
+ else if(p.number){draft.number=p.number;got.push('Nummer')}
+ if(p.kind==='geschenk')draft.kind='geschenk';
+ if(p.name&&!draft.name){draft.name=p.name;draft.domain=storeDomain(p.name);got.push('Laden')}
+ if(p.balance&&draft.kind==='geschenk'){draft.balance=p.balance;got.push('Guthaben')}
+ if(p.pin&&draft.kind==='geschenk'){draft.pin=p.pin;got.push('PIN')}
+ if(p.expires){draft.expires=p.expires;got.push('Ablauf')}
+ busy();showForm();
+ toast(got.length?`Erkannt: ${got.join(', ')} · bitte prüfen`:'Nichts erkannt. Bitte eintippen.');
+ const ids={Code:'fNum',Nummer:'fNum',Laden:'fName',Guthaben:'fBal',PIN:'fPin',Ablauf:'fExp'};
+ got.forEach(g=>document.getElementById(ids[g])?.closest('.fr')?.classList.add('hl'));
 }
 
 /* ================= Scanner ================= */
