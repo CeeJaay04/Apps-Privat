@@ -2,3 +2,4 @@
 
 - `geburtstage/`: Geburtstags-App (Web-App fürs iPhone, Daten bleiben lokal auf dem Gerät)
 - `abnehmen/`: Abnehm-Planer „Mein Plan“ (Wochenplan in `abnehmen/plan.json`, wird jede Woche neu eingespielt; persönliche Daten bleiben lokal)
+- `finanzen/`: Finanzen-Übersicht für Papa (Android-Web-App, DE/TR; Auto, Haus, Strom, Wasser, Müll, Versicherungen, Sparen; Daten und Dokumente bleiben nur auf dem Handy)
