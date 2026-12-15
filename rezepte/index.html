@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Zauberkochbuch">
+<meta name="theme-color" content="#24206a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Zauberkochbuch</title>
+<style>
+@font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 500; font-display: swap; src: url(fonts/fraunces-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 500; font-display: swap; src: url(fonts/fraunces-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 700; font-display: swap; src: url(fonts/fraunces-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 700; font-display: swap; src: url(fonts/fraunces-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Nunito'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/nunito-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Nunito'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/nunito-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Nunito'; font-style: normal; font-weight: 600; font-display: swap; src: url(fonts/nunito-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Nunito'; font-style: normal; font-weight: 600; font-display: swap; src: url(fonts/nunito-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Nunito'; font-style: normal; font-weight: 700; font-display: swap; src: url(fonts/nunito-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Nunito'; font-style: normal; font-weight: 700; font-display: swap; src: url(fonts/nunito-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Nunito'; font-style: normal; font-weight: 800; font-display: swap; src: url(fonts/nunito-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Nunito'; font-style: normal; font-weight: 800; font-display: swap; src: url(fonts/nunito-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+:root{--gold:#f6d27a;--peach:#f7b4a6;--rose:#f19fc0;--rosei:#c04f7f;--ind:#24206a;--ind2:#3a3290;--lila:#7a4aa8;--lav:#6a52c8;--magic:linear-gradient(135deg,#f6d27a,#f7b4a6 60%,#f19fc0);--sky:linear-gradient(135deg,#24206a,#3a3290 45%,#7a4aa8 75%,#c86a9a);--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{background:#16184a}
+body{font-family:Nunito,system-ui,sans-serif;min-height:100vh;min-height:100dvh;-webkit-font-smoothing:antialiased;overflow-x:hidden;transition:background .3s}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;text-align:inherit}
+input,textarea,select{font:inherit;color:inherit}
+.serif,h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:700}
+.view{min-height:100vh;min-height:100dvh;position:relative;padding:calc(var(--safe-t) + 18px) 20px calc(var(--safe-b) + 120px)}
+/* Sterne */
+.sky{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.sky i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff2c8;box-shadow:0 0 6px #fff2c8;opacity:.8}
+body.glitter .sky i{animation:tw 3.2s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.2)}}
+.view>*{position:relative;z-index:1}
+/* Hintergrund je Seite */
+body.p-home,body.p-favs{background:radial-gradient(130% 70% at 50% 0%,#3a3290 0%,#24206a 40%,#16184a 70%,#1b1440 100%) fixed;color:#fbf6ff}
+body.p-home:after,body.p-favs:after{content:"";position:fixed;left:-20%;right:-20%;bottom:-180px;height:360px;background:radial-gradient(50% 50% at 50% 50%,rgba(247,180,166,.3),transparent 70%);pointer-events:none;z-index:0}
+body.p-rezept{background:#fff4f6;color:var(--ind)}
+body.p-light{background:linear-gradient(180deg,#e9e3ff 0%,#f1e6fb 35%,#fde8ee 70%,#ffeadf 100%) fixed;color:#1f2f63}
+body.p-light .sky i,body.p-rezept .sky i{background:#cf9e3e;box-shadow:0 0 6px #cf9e3e}
+body.p-rezept .sky{display:none}
+/* Kopf */
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ib{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(246,210,122,.35);display:grid;place-items:center;flex:none}
+.ib svg{width:22px;height:22px;stroke:var(--gold);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.p-light .ib{background:rgba(255,255,255,.8);border-color:rgba(183,156,240,.5)}
+.p-light .ib svg{stroke:var(--lav)}
+.ttl{font-family:Fraunces,serif;font-size:20px;font-weight:700;text-align:center;flex:1}
+.hello{font-size:15px;color:#c4bcec;margin-top:16px}
+.spark{color:var(--gold);filter:drop-shadow(0 0 6px var(--gold))}
+h1{font-size:36px;line-height:1.08;margin-top:4px;background:linear-gradient(90deg,#fff0c2,#f6d27a 40%,#f7b4a6 70%,#f19fc0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.search{margin-top:18px;height:50px;border-radius:25px;background:rgba(255,255,255,.09);border:1px solid rgba(246,210,122,.3);display:flex;align-items:center;gap:10px;padding:0 18px}
+.search input{flex:1;background:none;border:none;outline:none;font-size:16px;color:#fbf6ff}
+.search input::placeholder{color:#c4bcec}
+.chips{display:flex;gap:8px;margin-top:14px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:9px 15px;border-radius:20px;font-size:14px;font-weight:700;background:rgba(255,255,255,.09);border:1px solid rgba(246,210,122,.3);white-space:nowrap}
+.chip.on{background:var(--magic);color:var(--ind);border-color:transparent;box-shadow:0 0 16px rgba(247,180,166,.45)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.card{border-radius:24px;background:rgba(255,255,255,.09);border:1px solid rgba(246,210,122,.3);padding:12px;box-shadow:0 10px 26px rgba(10,8,40,.3);text-align:left;color:inherit;display:block;width:100%}
+.art{height:104px;border-radius:18px;display:grid;place-items:center;font-size:50px;position:relative}
+.art:after{content:"✦";position:absolute;top:8px;right:10px;font-size:14px;color:#fff;text-shadow:0 0 8px #fff}
+.card h3{font-size:16px;margin-top:10px;line-height:1.2}
+.meta{font-size:12.5px;color:#c4bcec;margin-top:4px}
+.empty{text-align:center;color:#c4bcec;margin-top:40px;font-size:15px;line-height:1.5}
+.empty b{display:block;font-size:40px;margin-bottom:8px}
+/* Leiste */
+.tab{position:fixed;left:16px;right:16px;bottom:calc(var(--safe-b) + 14px);height:68px;border-radius:34px;background:rgba(22,24,74,.9);border:1px solid rgba(246,210,122,.3);display:flex;justify-content:space-around;align-items:center;z-index:20;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);max-width:560px;margin:0 auto}
+.tab button{display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:700;color:#a99fd8;gap:3px;width:90px}
+.tab svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.tab .on{color:var(--gold)}
+.tab .plus{width:58px;height:58px;border-radius:50%;background:var(--magic);display:grid;place-items:center;color:var(--ind);margin-top:-32px;box-shadow:0 0 24px rgba(247,180,166,.6)}
+.tab .plus svg{width:28px;height:28px;stroke-width:2.4}
+/* Rezept */
+.hero{height:calc(var(--safe-t) + 230px);margin:calc(-18px - var(--safe-t)) -20px 0;position:relative;display:grid;place-items:center;font-size:96px;padding-top:var(--safe-t);
+ background:radial-gradient(circle at 50% 60%,rgba(255,214,160,.95) 0%,rgba(247,180,166,.6) 28%,transparent 55%),linear-gradient(180deg,#24206a 0%,#3a3290 35%,#7a4aa8 65%,#e9a1b8 90%,#f7c6b0 100%)}
+.hero .ib{position:absolute;top:calc(var(--safe-t) + 14px);background:rgba(255,255,255,.15);border-color:rgba(246,210,122,.5)}
+.hero .l{left:20px}.hero .r{right:20px}.hero .r2{right:74px}
+.hero.small{height:calc(var(--safe-t) + 150px);font-size:60px}
+.hstars{position:absolute;inset:0;pointer-events:none}
+.hstars i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff2c8;box-shadow:0 0 5px #fff}
+.sheet{margin:-28px -20px 0;min-height:60vh;border-radius:30px 30px 0 0;background:linear-gradient(180deg,#fffaf6 0%,#fbf3ff 45%,#ffeef3 100%);color:var(--ind);padding:24px 22px calc(var(--safe-b) + 40px);position:relative;z-index:2}
+.sheet h2{font-size:28px;line-height:1.15;background:linear-gradient(90deg,#24206a,#6a3fb0 60%,#c04f7f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-size:14px;color:#9a86b8;margin-top:6px}
+.portion{margin-top:16px;border-radius:22px;padding:14px 16px;background:var(--sky);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 10px 26px rgba(122,74,168,.3)}
+.pi{font-size:12.5px;opacity:.92}.pi b{color:var(--gold);font-size:15px}
+.st{display:flex;align-items:center;gap:10px}
+.sb{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.18);border:1px solid var(--gold);color:var(--gold);display:grid;place-items:center;font-size:22px;font-weight:800}
+.pn{font-family:Fraunces,serif;font-size:26px;font-weight:700;min-width:34px;text-align:center}
+.tip{margin-top:12px;font-size:13px;font-weight:700;color:#b0702a;background:linear-gradient(90deg,#fff3d1,#ffe3ec);border-radius:12px;padding:8px 12px;display:inline-block}
+.seg{display:flex;margin-top:18px;background:#efe6fb;border-radius:16px;padding:4px}
+.seg button{flex:1;text-align:center;padding:10px;border-radius:12px;font-weight:800;font-size:14px;color:#8f86b8}
+.seg .on{background:#fff;color:var(--ind);box-shadow:0 2px 8px rgba(60,30,120,.12)}
+.grp{font-family:Fraunces,serif;font-size:15px;color:var(--lila);margin:18px 0 2px}
+.ing{display:flex;align-items:center;gap:8px;padding:12px 2px;border-bottom:1px dashed #ecd6e6;font-size:15.5px;width:100%}
+.ing .dot{color:#e9a94a}
+.ing .nm{flex:1}.ing .nm small{color:#9a86b8;font-size:13px}
+.ing b{color:var(--rosei);font-weight:800;white-space:nowrap}
+.ing .spk{display:none}
+.steps-info{margin-top:14px;font-size:14px;color:#8f86b8;font-weight:700}
+.prog{display:flex;gap:6px;margin-top:10px}.prog i{flex:1;height:6px;border-radius:3px;background:#eadff7}.prog i.d{background:linear-gradient(90deg,#f6d27a,#f7b4a6,#f19fc0)}
+.sc{display:block;width:100%;margin-top:12px;border-radius:22px;padding:16px;background:#fff;border:1px solid #eadff7;font-size:15.5px;line-height:1.5;color:#3a3466;text-align:left}
+.sc .n{font-family:Fraunces,serif;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#9a86b8;margin-bottom:4px}
+.sc.cur{border:2px solid var(--gold);background:linear-gradient(180deg,#fffaf3,#fff0f5);box-shadow:0 0 0 5px rgba(246,210,122,.2),0 10px 24px rgba(233,161,184,.3)}
+.sc.cur .n{color:var(--rosei)}
+.sc.done{opacity:.55}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.timer{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#24206a,#7a4aa8);color:var(--gold);padding:9px 14px;border-radius:16px;font-weight:800;font-size:14px}
+.timer.run{background:var(--magic);color:var(--ind)}
+.say{display:none}
+.nav{display:flex;gap:12px;margin-top:22px}
+.nav button{flex:1;height:56px;border-radius:28px;display:grid;place-items:center;font-weight:800;font-size:16px}
+.n1{background:#fff;border:1px solid #eadff7;color:var(--ind)}
+.n2{background:var(--magic);color:var(--ind);box-shadow:0 8px 22px rgba(247,180,166,.5)}
+.tips{margin-top:20px;border-radius:20px;padding:14px 16px;background:linear-gradient(135deg,#fff6dc,#ffe9f1);font-size:14.5px;line-height:1.5}
+.tips h4{font-family:Fraunces,serif;color:#b0702a;margin-bottom:4px}
+.tips p+p{margin-top:6px}
+.foot{display:flex;gap:10px;margin-top:26px}
+.foot button{flex:1;padding:12px;border-radius:16px;background:#efe6fb;color:var(--lav);font-weight:800;font-size:14px;text-align:center}
+.foot .del{background:#ffe6ee;color:var(--rosei)}
+.src{font-size:12px;color:#b3a6cc;margin-top:14px;text-align:center}
+/* Timer-Pille */
+.tpill{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--safe-t) + 10px);z-index:50;background:var(--magic);color:var(--ind);font-weight:800;padding:10px 18px;border-radius:22px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:none;align-items:center;gap:10px;font-size:15px}
+.tpill.show{display:flex}
+.tpill.ring{animation:ring .5s ease-in-out infinite alternate}
+@keyframes ring{to{transform:translateX(-50%) scale(1.08)}}
+/* Einstellungen & Formular (hell) */
+.mamacard{margin-top:20px;border-radius:28px;padding:22px 20px;background:var(--sky);border:2px solid var(--gold);box-shadow:0 12px 30px rgba(122,74,168,.35);position:relative;color:#fff;display:block;width:100%;text-align:left}
+.mamacard .t{font-family:Fraunces,serif;font-size:34px;font-weight:700;letter-spacing:.12em;color:#fff0c2;text-shadow:0 0 14px rgba(246,210,122,.7)}
+.mamacard .d{font-size:14px;margin-top:6px;line-height:1.4;max-width:230px;color:#f3eaff}
+.tg{width:54px;height:32px;border-radius:16px;background:#ddd3f0;position:relative;flex:none;transition:background .2s}
+.tg:after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.15);transition:left .2s}
+.tg.on{background:linear-gradient(135deg,#8a74e0,#e99bbd)}.tg.on:after{left:25px}
+.mamacard .tg{position:absolute;right:20px;top:26px;width:72px;height:42px;border-radius:21px;background:rgba(255,255,255,.25)}
+.mamacard .tg:after{width:34px;height:34px;top:4px;left:4px}
+.mamacard .tg.on{background:linear-gradient(135deg,#f6d27a,#f7b4a6)}.mamacard .tg.on:after{left:34px}
+.lbl{font-size:12.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--lav);margin-top:22px}
+.set{margin-top:10px;border-radius:22px;background:rgba(255,255,255,.82);border:1px solid rgba(183,156,240,.4);padding:2px 16px;box-shadow:0 8px 22px rgba(183,156,240,.2)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid #eee6fa;font-size:15.5px;font-weight:700;width:100%;text-align:left}
+.row:last-child{border:none}
+.row small{display:block;font-weight:600;font-size:12.5px;color:#7c7aa8;margin-top:2px}
+.p2{display:flex;gap:6px;flex:none}.p2 button{padding:7px 12px;border-radius:12px;background:#efe8fb;font-size:13px;font-weight:700}.p2 .on{background:linear-gradient(135deg,#8a74e0,#e99bbd);color:#fff}
+.arrow{color:var(--lav);font-size:22px}
+.inp{width:100%;height:48px;border-radius:14px;background:#fff;border:1.5px solid #e2d6f6;padding:0 14px;font-size:16px;outline:none;color:#1f2f63}
+textarea.inp{height:auto;min-height:84px;padding:12px 14px;line-height:1.45;resize:vertical}
+.inp:focus{border-color:#a48ee8}
+.f{margin-top:14px}.f label{font-size:13px;font-weight:800;color:#6a6898;display:block;margin-bottom:6px}
+.two{display:flex;gap:10px}.two>*{flex:1}
+.magicbox{margin-top:18px;border-radius:24px;padding:18px;background:linear-gradient(180deg,#fffaf3,#fff0f6);border:2px solid var(--gold);box-shadow:0 0 22px rgba(246,210,122,.3)}
+.magicbox h4{font-family:Fraunces,serif;font-size:19px;color:var(--ind)}
+.magicbox p{font-size:13px;color:#7c7aa8;margin-top:4px;line-height:1.4}
+.emojis{display:flex;flex-wrap:wrap;gap:6px}
+.emojis button{width:44px;height:44px;border-radius:12px;background:#fff;border:1.5px solid #e2d6f6;font-size:24px;display:grid;place-items:center}
+.emojis .on{border-color:var(--gold);background:#fff6dc;box-shadow:0 0 0 3px rgba(246,210,122,.35)}
+.gbox{margin-top:12px;border-radius:18px;background:rgba(255,255,255,.7);border:1px solid #e2d6f6;padding:12px}
+.zr{display:grid;grid-template-columns:70px 66px 1fr 34px;gap:6px;margin-top:6px}
+.zr .inp{height:42px;padding:0 10px;font-size:15px}
+.x{width:34px;height:42px;border-radius:10px;color:var(--rosei);font-size:20px;display:grid;place-items:center}
+.add{margin-top:8px;width:100%;height:44px;border-radius:14px;border:1.5px dashed #b9a6ef;color:var(--lav);font-weight:800;text-align:center}
+.sr{display:flex;gap:6px;margin-top:8px;align-items:flex-start}.sr .num{font-family:Fraunces,serif;color:var(--lav);width:22px;padding-top:12px;font-weight:700}
+.save{margin-top:22px;width:100%;height:56px;border-radius:28px;background:var(--magic);color:var(--ind);font-weight:800;font-size:17px;text-align:center;box-shadow:0 8px 22px rgba(247,180,166,.5)}
+.hint{font-size:12.5px;color:#7c7aa8;margin-top:6px;line-height:1.4}
+.toast{position:fixed;left:50%;bottom:calc(var(--safe-b) + 100px);transform:translateX(-50%);background:#24206a;color:#fff;padding:12px 18px;border-radius:16px;font-weight:700;font-size:14px;z-index:60;opacity:0;transition:opacity .3s;pointer-events:none;max-width:86%;text-align:center}
+.toast.show{opacity:1}
+/* ===== MAMA-Modus ===== */
+body.mama .card h3{font-size:20px}
+body.mama .meta{font-size:15px}
+body.mama .grid{grid-template-columns:1fr}
+body.mama .art{height:130px;font-size:64px}
+body.mama .chip{font-size:17px;padding:11px 18px}
+body.mama .search input{font-size:19px}
+body.mama .tab button{font-size:13px}
+body.mama .sheet h2{font-size:32px}
+body.mama .sub{font-size:17px}
+body.mama .pi{font-size:15px}body.mama .pi b{font-size:18px}
+body.mama .sb{width:52px;height:52px;font-size:28px}
+body.mama .pn{font-size:32px}
+body.mama .seg button{font-size:18px;padding:14px}
+body.mama .ing{background:#fff;border:none;border-radius:20px;margin-top:10px;padding:14px;box-shadow:0 4px 14px rgba(60,30,120,.1);font-size:21px;font-weight:700}
+body.mama .ing .dot{display:none}
+body.mama .ing b{order:-1;min-width:96px;color:#8a4fc9}
+body.mama .ing .nm small{font-size:16px;display:block}
+body.mama .ing .spk{display:grid;width:48px;height:48px;border-radius:50%;background:#efe6ff;place-items:center;flex:none}
+body.mama .spk svg{width:26px;height:26px;stroke:#6a3fb5;fill:none;stroke-width:2;stroke-linecap:round}
+body.mama .ing.talk{background:linear-gradient(135deg,#fff6d6,#ffe3f1);outline:3px solid var(--gold);box-shadow:0 0 0 7px rgba(246,210,122,.25)}
+body.mama .ing.talk .spk{background:var(--ind)}body.mama .ing.talk .spk svg{stroke:var(--gold)}
+body.mama .sc{font-size:22px;font-weight:600;line-height:1.45;padding:20px}
+body.mama .sc .n{font-size:16px}
+body.mama .sc.talk{outline:3px solid var(--gold)}
+body.mama .say{display:inline-flex}
+body.mama .timer{font-size:17px;padding:11px 16px}
+body.mama .nav button{height:66px;font-size:19px}
+body.mama .grp{font-size:19px}
+body.mama .tips{font-size:18px}
+body.mama .steps-info{font-size:17px}
+</style>
+</head>
+<body class="p-home">
+<div class="sky" id="sky"></div>
+<div id="app"></div>
+<div class="tpill" id="tpill"><span id="tpillTxt"></span><button id="tpillStop" aria-label="Timer stoppen">✕</button></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="fileIn" accept="application/json,.json" hidden>
+<script>
+const SEED={
+ "version": 1,
+ "rezepte": [
+  {
+   "id": "karneval-waffeln",
+   "titel": "Ceydas Karneval Waffeln",
+   "kategorien": [
+    "Backen",
+    "Süßes"
+   ],
+   "emoji": "🧇",
+   "zeiten": {
+    "vorbereitung": 15,
+    "backen": 15
+   },
+   "grundportion": {
+    "anzahl": 4,
+    "einheit": "Waffeln",
+    "portionsgroesse": null
+   },
+   "zutaten": [
+    {
+     "gruppe": "Waffelteig",
+     "liste": [
+      {
+       "menge": 110,
+       "einheit": "g",
+       "name": "Zucker"
+      },
+      {
+       "menge": 2,
+       "einheit": "Pck.",
+       "name": "Vanillezucker"
+      },
+      {
+       "menge": 2,
+       "einheit": "",
+       "name": "Eier"
+      },
+      {
+       "menge": 250,
+       "einheit": "g",
+       "name": "Mehl"
+      },
+      {
+       "menge": 0.5,
+       "einheit": "Pck.",
+       "name": "Backpulver"
+      },
+      {
+       "menge": 125,
+       "einheit": "g",
+       "name": "Butter",
+       "hinweis": "flüssig"
+      },
+      {
+       "menge": 250,
+       "einheit": "ml",
+       "name": "Milch"
+      }
+     ]
+    },
+    {
+     "gruppe": "Bunte Toppings",
+     "liste": [
+      {
+       "menge": null,
+       "einheit": "",
+       "name": "Puderzucker"
+      },
+      {
+       "menge": null,
+       "einheit": "",
+       "name": "Zimt & Zucker"
+      },
+      {
+       "menge": null,
+       "einheit": "",
+       "name": "Geschmolzene Schokolade"
+      },
+      {
+       "menge": null,
+       "einheit": "",
+       "name": "Bunte Streusel",
+       "hinweis": "Karneval-Spezial"
+      }
+     ]
+    }
+   ],
+   "schritte": [
+    "Zucker, Vanillezucker und Eier 2 Minuten mit dem Rührgerät schön cremig rühren.",
+    "Danach Mehl, Backpulver, flüssige Butter und Milch dazugeben und zu einem glatten Teig verrühren.",
+    "Den Teig 10 Minuten im Kühlschrank ruhen lassen.",
+    "Das Waffeleisen mit etwas Öl einstreichen und die Waffeln einzeln goldgelb ausbacken, ca. 1,5 bis 2 Minuten pro Waffel.",
+    "Die fluffigen Waffeln nach Wunsch mit Puderzucker, Zimt und Zucker, geschmolzener Schokolade oder bunten Streuseln verzieren."
+   ],
+   "tipps": [
+    "Warm servieren mit frischen Beeren oder einer Kugel Vanilleeis.",
+    "Die Waffeln nicht zu dunkel werden lassen, damit sie schön fluffig bleiben."
+   ]
+  },
+  {
+   "id": "chili-con-ceyda",
+   "titel": "Chili con Ceyda",
+   "kategorien": [
+    "Herzhaft",
+    "Eintopf"
+   ],
+   "emoji": "🌶️",
+   "zeiten": {
+    "vorbereitung": 15,
+    "kochen": 50
+   },
+   "grundportion": {
+    "anzahl": 4,
+    "einheit": "Portionen",
+    "portionsgroesse": null,
+    "original": "4–6 Personen"
+   },
+   "zutaten": [
+    {
+     "gruppe": null,
+     "liste": [
+      {
+       "menge": 750,
+       "einheit": "g",
+       "name": "Rinderhackfleisch"
+      },
+      {
+       "menge": null,
+       "einheit": "",
+       "name": "Rapsöl",
+       "hinweis": "etwas"
+      },
+      {
+       "menge": 400,
+       "einheit": "ml",
+       "name": "Rinder- oder Hühnerbrühe"
+      },
+      {
+       "menge": 2,
+       "einheit": "",
+       "name": "Zwiebeln"
+      },
+      {
+       "menge": 3,
+       "einheit": "Zehen",
+       "name": "Knoblauch",
+       "hinweis": "frisch"
+      },
+      {
+       "menge": 1,
+       "einheit": "",
+       "name": "Paprika",
+       "hinweis": "gelb, rot oder orange"
+      },
+      {
+       "menge": 2,
+       "einheit": "EL",
+       "name": "Tomatenmark"
+      },
+      {
+       "menge": 400,
+       "einheit": "g",
+       "name": "passierte Tomaten"
+      },
+      {
+       "menge": 400,
+       "einheit": "g",
+       "name": "stückige Tomaten"
+      },
+      {
+       "menge": 400,
+       "einheit": "g",
+       "name": "Kidneybohnen"
+      },
+      {
+       "menge": 200,
+       "einheit": "g",
+       "name": "Mais"
+      },
+      {
+       "menge": 2,
+       "einheit": "EL",
+       "name": "Paprikapulver edelsüß"
+      },
+      {
+       "menge": 1,
+       "einheit": "TL",
+       "name": "Kreuzkümmel (Cumin)"
+      },
+      {
+       "menge": 1,
+       "einheit": "TL",
+       "name": "Chilipulver"
+      },
+      {
+       "menge": 1,
+       "einheit": "Prise",
+       "name": "Cayennepfeffer"
+      },
+      {
+       "menge": 1,
+       "einheit": "Prise",
+       "name": "Chiliflocken",
+       "hinweis": "getrocknet"
+      },
+      {
+       "menge": 1,
+       "einheit": "",
+       "name": "Zimtstange"
+      },
+      {
+       "menge": null,
+       "einheit": "",
+       "name": "Salz & Pfeffer",
+       "hinweis": "etwas"
+      }
+     ]
+    }
+   ],
+   "schritte": [
+    "Schnippeln und vorbereiten: Zwiebeln und Knoblauch fein hacken. Paprika in kleine Würfel schneiden. Gewürze abmessen und bereitstellen und die Brühe anrühren.",
+    "Hackfleisch krümelig braten: Etwas Rapsöl erhitzen und das Hackfleisch scharf anbraten, bis es krümelig ist und Röststoffe bekommt. Zwischendurch immer wieder mit etwas Brühe ablöschen und die Flüssigkeit verdampfen lassen.",
+    "Anrösten: Tomatenmark, Paprikapulver, Zwiebeln und Knoblauch dazugeben und kurz mitbraten.",
+    "Köcheln lassen: Die restliche Brühe, passierte und stückige Tomaten, Paprikawürfel, Zimtstange und die übrigen Gewürze dazugeben. Abgedeckt bei niedriger Stufe ca. 40 Minuten sanft köcheln lassen.",
+    "Finale: Kidneybohnen und Mais dazugeben und weitere 10 Minuten mitköcheln. Die Zimtstange herausnehmen und mit Salz und Pfeffer abschmecken."
+   ],
+   "tipps": [
+    "Die Zimtstange gibt dem Chili eine wunderbare Tiefe. Vor dem Servieren einfach herausnehmen."
+   ]
+  },
+  {
+   "id": "nusstraum",
+   "titel": "Ceydas Nusstraum mit Nougatdeckel",
+   "kategorien": [
+    "Backen",
+    "Kuchen"
+   ],
+   "emoji": "🌰",
+   "zeiten": {
+    "vorbereitung": 20,
+    "backen": 50
+   },
+   "grundportion": {
+    "anzahl": 1,
+    "einheit": "Kastenform (30 cm)",
+    "portionsgroesse": null
+   },
+   "zutaten": [
+    {
+     "gruppe": "Teig",
+     "liste": [
+      {
+       "menge": 200,
+       "einheit": "g",
+       "name": "Butter",
+       "hinweis": "weich"
+      },
+      {
+       "menge": 150,
+       "einheit": "g",
+       "name": "Zucker"
+      },
+      {
+       "menge": 1,
+       "einheit": "Pck.",
+       "name": "Vanillezucker"
+      },
+      {
+       "menge": 1,
+       "einheit": "Prise",
+       "name": "Salz"
+      },
+      {
+       "menge": 4,
+       "einheit": "",
+       "name": "Eier",
+       "hinweis": "Größe M"
+      },
+      {
+       "menge": 200,
+       "einheit": "g",
+       "name": "Haselnüsse",
+       "hinweis": "gemahlen"
+      },
+      {
+       "menge": 150,
+       "einheit": "g",
+       "name": "Weizenmehl"
+      },
+      {
+       "menge": 1,
+       "einheit": "Pck.",
+       "name": "Backpulver"
+      },
+      {
+       "menge": 100,
+       "einheit": "ml",
+       "name": "Milch"
+      },
+      {
+       "menge": 50,
+       "einheit": "g",
+       "name": "Raspelschokolade"
+      }
+     ]
+    },
+    {
+     "gruppe": "Nougatdeckel",
+     "liste": [
+      {
+       "menge": 150,
+       "einheit": "g",
+       "name": "Nuss-Nougat"
+      },
+      {
+       "menge": 100,
+       "einheit": "g",
+       "name": "Vollmilch- oder Zartbitterkuvertüre"
+      },
+      {
+       "menge": 1,
+       "einheit": "EL",
+       "name": "Kokosöl oder Butter"
+      },
+      {
+       "menge": null,
+       "einheit": "",
+       "name": "gehackte Haselnüsse",
+       "hinweis": "etwas"
+      }
+     ]
+    }
+   ],
+   "schritte": [
+    "Teig anrühren: Backofen auf 180 °C Ober- und Unterhitze vorheizen und die Kastenform gut einfetten. Weiche Butter mit Zucker, Vanillezucker und einer Prise Salz cremig schlagen. Dann die Eier einzeln gründlich unterrühren.",
+    "Zutaten vereinen: Mehl mit Backpulver mischen. Die Mehlmischung abwechselnd mit den gemahlenen Haselnüssen und der Milch vorsichtig unterheben. Zum Schluss die Raspelschokolade unterrühren.",
+    "Backen: Den Teig in die Kastenform füllen und im vorgeheizten Ofen etwa 45 bis 50 Minuten backen. Stäbchenprobe machen. In der Form leicht abkühlen lassen, dann vollständig auskühlen lassen.",
+    "Nougatglasur: Nuss-Nougat mit Kuvertüre und Kokosöl über einem warmen Wasserbad langsam schmelzen und glatt rühren.",
+    "Vollendung: Den warmen Guss gleichmäßig über den ausgekühlten Kuchen geben, nach Belieben mit gehackten Haselnüssen bestreuen und an einem kühlen Ort fest werden lassen."
+   ],
+   "tipps": [
+    "Die gehackten Haselnüsse vorher kurz ohne Fett in der Pfanne anrösten, dann schmecken sie viel nussiger."
+   ]
+  },
+  {
+   "id": "mandarinen-streuselkuchen",
+   "titel": "Ceydas Mandarinen Streuselkuchen",
+   "kategorien": [
+    "Backen",
+    "Kuchen"
+   ],
+   "emoji": "🍊",
+   "zeiten": {
+    "vorbereitung": 20,
+    "backen": 40
+   },
+   "grundportion": {
+    "anzahl": 1,
+    "einheit": "Blech",
+    "portionsgroesse": null
+   },
+   "zutaten": [
+    {
+     "gruppe": "Teig & Streusel",
+     "liste": [
+      {
+       "menge": 250,
+       "einheit": "g",
+       "name": "Butter"
+      },
+      {
+       "menge": 500,
+       "einheit": "g",
+       "name": "Mehl"
+      },
+      {
+       "menge": 250,
+       "einheit": "g",
+       "name": "Zucker"
+      },
+      {
+       "menge": 1,
+       "einheit": "Pck.",
+       "name": "Vanillezucker"
+      },
+      {
+       "menge": 1,
+       "einheit": "Pck.",
+       "name": "Backpulver"
+      },
+      {
+       "menge": 1,
+       "einheit": "",
+       "name": "Bio-Ei",
+       "hinweis": "Kl. M"
+      },
+      {
+       "menge": 1,
+       "einheit": "Prise",
+       "name": "Salz"
+      }
+     ]
+    },
+    {
+     "gruppe": "Quarkcreme & Frucht",
+     "liste": [
+      {
+       "menge": 1,
+       "einheit": "kg",
+       "name": "Quark"
+      },
+      {
+       "menge": 200,
+       "einheit": "g",
+       "name": "Zucker"
+      },
+      {
+       "menge": 1,
+       "einheit": "Pck.",
+       "name": "Vanillepuddingpulver"
+      },
+      {
+       "menge": 1,
+       "einheit": "",
+       "name": "Bio-Ei",
+       "hinweis": "Kl. M"
+      },
+      {
+       "menge": 0.5,
+       "einheit": "",
+       "name": "Zitrone",
+       "hinweis": "nur der Saft"
+      },
+      {
+       "menge": 2,
+       "einheit": "Dosen",
+       "name": "Mandarinen oder Pfirsiche",
+       "hinweis": "à 480 g Abtropfgewicht"
+      }
+     ]
+    }
+   ],
+   "schritte": [
+    "Backofen auf 175 °C Ober- und Unterhitze vorheizen. Für den Teig die Butter in einem kleinen Topf schmelzen.",
+    "Mehl, Zucker, Vanillezucker, Backpulver, 1 Ei und eine Prise Salz in eine Schüssel geben. Die geschmolzene Butter dazugeben und mit den Knethaken zu einem krümeligen Teig verkneten.",
+    "Ein Viertel des Teiges als Streusel beiseitestellen. Den Rest auf ein Backblech mit Backpapier geben und gleichmäßig fest andrücken.",
+    "Für die Quarkcreme die halbe Zitrone auspressen. Den Saft mit Quark, Zucker, Puddingpulver und 1 Ei glatt rühren und auf dem Teigboden verstreichen.",
+    "Die gut abgetropften Mandarinen oder Pfirsiche auf der Quarkcreme verteilen. Den restlichen Teig als Streusel darüberstreuen.",
+    "Auf mittlerer Schiene ca. 35 bis 40 Minuten goldgelb backen. Dann auf einem Kuchengitter vollständig abkühlen lassen."
+   ],
+   "tipps": [
+    "Vor dem Servieren mit etwas Puderzucker bestreuen.",
+    "Gut gekühlt lässt sich die Quarkcreme schöner schneiden."
+   ]
+  },
+  {
+   "id": "coconut-curry",
+   "titel": "Ceydas Coconut Curry",
+   "kategorien": [
+    "Herzhaft",
+    "Schnell"
+   ],
+   "emoji": "🍛",
+   "zeiten": {
+    "vorbereitung": 10,
+    "kochen": 20
+   },
+   "grundportion": {
+    "anzahl": 3,
+    "einheit": "Portionen",
+    "portionsgroesse": null,
+    "original": "3–4 Personen"
+   },
+   "zutaten": [
+    {
+     "gruppe": null,
+     "liste": [
+      {
+       "menge": [
+        2,
+        3
+       ],
+       "einheit": "EL",
+       "name": "Kokosöl",
+       "hinweis": "oder Olivenöl"
+      },
+      {
+       "menge": 1,
+       "einheit": "",
+       "name": "süße Zwiebel",
+       "hinweis": "groß, fein gewürfelt"
+      },
+      {
+       "menge": 450,
+       "einheit": "g",
+       "name": "Hähnchenbrustfilet",
+       "hinweis": "in mundgerechten Stücken"
+      },
+      {
+       "menge": 3,
+       "einheit": "Zehen",
+       "name": "Knoblauch",
+       "hinweis": "gehackt oder gepresst"
+      },
+      {
+       "menge": 1,
+       "einheit": "EL",
+       "name": "Ingwerpaste"
+      },
+      {
+       "menge": 400,
+       "einheit": "ml",
+       "name": "Kokosmilch",
+       "hinweis": "1 Dose"
+      },
+      {
+       "menge": [
+        1,
+        3
+       ],
+       "einheit": "EL",
+       "name": "rote Currypaste",
+       "hinweis": "oder Currypulver nach Geschmack"
+      },
+      {
+       "menge": 1,
+       "einheit": "TL",
+       "name": "Salz",
+       "hinweis": "nach Geschmack"
+      },
+      {
+       "menge": 0.5,
+       "einheit": "TL",
+       "name": "schwarzer Pfeffer"
+      },
+      {
+       "menge": 1,
+       "einheit": "EL",
+       "name": "Limettensaft"
+      },
+      {
+       "menge": [
+        1,
+        2
+       ],
+       "einheit": "EL",
+       "name": "brauner Zucker",
+       "hinweis": "optional"
+      }
+     ]
+    }
+   ],
+   "schritte": [
+    "Das Öl in einer großen Pfanne bei mittelhoher Hitze erwärmen. Die Zwiebel dazugeben und unter gelegentlichem Rühren ca. 5 Minuten anbraten, bis sie weich ist.",
+    "Das Hähnchen dazugeben und ca. 5 Minuten garen, bis es durch ist. Dabei oft wenden.",
+    "Knoblauch und Ingwerpaste dazugeben und unter Rühren ca. 1 Minute dünsten, bis es duftet.",
+    "Kokosmilch, Currypaste, Salz und Pfeffer einrühren. Hitze auf mittlere Stufe reduzieren und ca. 5 Minuten leicht köcheln lassen, bis die Sauce etwas eindickt.",
+    "Limettensaft unterrühren. Nach Wunsch mit braunem Zucker, Currypaste, Salz oder Pfeffer abschmecken und sofort genießen."
+   ],
+   "tipps": [
+    "Perfekt zu Reis, Quinoa oder Naan-Brot.",
+    "Schmeckt frisch am besten, hält gekühlt bis zu 1 Woche."
+   ],
+   "geaendert": "Ohne Koriander, Möhren und Spinat. Normales Salz. Ingwerpaste statt Pulver."
+  },
+  {
+   "id": "carrot-cake",
+   "titel": "Ceydas Famous Carrot Cake",
+   "kategorien": [
+    "Backen",
+    "Kuchen"
+   ],
+   "emoji": "🥕",
+   "zeiten": {
+    "vorbereitung": 25,
+    "backen": 45
+   },
+   "grundportion": {
+    "anzahl": 1,
+    "einheit": "Kuchen (2 Formen à 23 cm)",
+    "portionsgroesse": null
+   },
+   "zutaten": [
+    {
+     "gruppe": "Teig",
+     "liste": [
+      {
+       "menge": 260,
+       "einheit": "g",
+       "name": "Mehl",
+       "hinweis": "gestrichen"
+      },
+      {
+       "menge": 2,
+       "einheit": "TL",
+       "name": "Natron",
+       "hinweis": "exakt gestrichen"
+      },
+      {
+       "menge": 0.5,
+       "einheit": "TL",
+       "name": "feines Meersalz"
+      },
+      {
+       "menge": 1.5,
+       "einheit": "TL",
+       "name": "Zimt",
+       "hinweis": "gemahlen"
+      },
+      {
+       "menge": 295,
+       "einheit": "ml",
+       "name": "Pflanzenöl"
+      },
+      {
+       "menge": 200,
+       "einheit": "g",
+       "name": "weißer Zucker"
+      },
+      {
+       "menge": 190,
+       "einheit": "g",
+       "name": "brauner Zucker"
+      },
+      {
+       "menge": 1,
+       "einheit": "TL",
+       "name": "Vanilleextrakt"
+      },
+      {
+       "menge": 4,
+       "einheit": "",
+       "name": "Eier",
+       "hinweis": "raumtemperiert"
+      },
+      {
+       "menge": 300,
+       "einheit": "g",
+       "name": "Karotten",
+       "hinweis": "fein geraspelt"
+      },
+      {
+       "menge": 150,
+       "einheit": "g",
+       "name": "Haselnüsse",
+       "hinweis": "grob gehackt"
+      }
+     ]
+    }
+   ],
+   "schritte": [
+    "Ofen und Formen vorbereiten: Backofen auf 180 °C Ober- und Unterhitze vorheizen. Zwei Rundformen (23 cm) einfetten und den Boden mit Backpapier auslegen.",
+    "Trockene Zutaten: Mehl, Natron, Salz und Zimt in einer Schüssel verquirlen.",
+    "Nasse Zutaten: In einer zweiten Schüssel Öl, beide Zuckersorten und Vanille verrühren. Dann die Eier einzeln unterrühren.",
+    "Teig fertig machen: Die Mehlmischung in drei Portionen sanft unterheben. Karotten und Haselnüsse untermischen.",
+    "Backen: Den Teig gleichmäßig auf beide Formen verteilen und 35 bis 45 Minuten backen. Stäbchenprobe machen.",
+    "Abkühlen: 15 Minuten in der Form ruhen lassen, dann auf ein Kuchengitter stürzen und vollständig auskühlen lassen."
+   ],
+   "tipps": [
+    "Natron unbedingt exakt abmessen."
+   ],
+   "geaendert": "Ohne Rosinen, ohne Cream-Cheese-Frosting, 150 g Haselnüsse statt Pekannüsse."
+  },
+  {
+   "id": "tortellini-auflauf",
+   "titel": "Ceydas Tortellini-Auflauf",
+   "kategorien": [
+    "Herzhaft",
+    "Auflauf"
+   ],
+   "emoji": "🧀",
+   "zeiten": {
+    "vorbereitung": 10,
+    "kochen": 20,
+    "backen": 25
+   },
+   "grundportion": {
+    "anzahl": 4,
+    "einheit": "Portionen",
+    "portionsgroesse": null
+   },
+   "zutaten": [
+    {
+     "gruppe": null,
+     "liste": [
+      {
+       "menge": 400,
+       "einheit": "g",
+       "name": "Tortellini",
+       "hinweis": "z. B. Ricotta-Spinat"
+      },
+      {
+       "menge": 2,
+       "einheit": "",
+       "name": "Zwiebeln",
+       "hinweis": "mittelgroß"
+      },
+      {
+       "menge": 2,
+       "einheit": "",
+       "name": "Knoblauchzehen"
+      },
+      {
+       "menge": 300,
+       "einheit": "g",
+       "name": "Champignons"
+      },
+      {
+       "menge": 3,
+       "einheit": "",
+       "name": "Tomaten"
+      },
+      {
+       "menge": 200,
+       "einheit": "g",
+       "name": "Kochschinken"
+      },
+      {
+       "menge": 4,
+       "einheit": "EL",
+       "name": "Olivenöl"
+      },
+      {
+       "menge": 50,
+       "einheit": "ml",
+       "name": "Weißwein",
+       "hinweis": "oder Gemüsebrühe"
+      },
+      {
+       "menge": 200,
+       "einheit": "g",
+       "name": "Sahne"
+      },
+      {
+       "menge": 400,
+       "einheit": "g",
+       "name": "gehackte Tomaten",
+       "hinweis": "1 Dose"
+      },
+      {
+       "menge": 1,
+       "einheit": "EL",
+       "name": "italienische Kräuter"
+      },
+      {
+       "menge": 250,
+       "einheit": "g",
+       "name": "geriebener Käse",
+       "hinweis": "Gouda oder Emmentaler"
+      },
+      {
+       "menge": null,
+       "einheit": "",
+       "name": "Salz & Pfeffer",
+       "hinweis": "etwas"
+      }
+     ]
+    }
+   ],
+   "schritte": [
+    "Vorbereiten: Die Tortellini in kochendem Salzwasser nach Packungsangabe garen, abgießen und kurz kalt abschrecken. Zwiebeln und Knoblauch fein würfeln. Champignons würfeln, Tomaten waschen und in Stücke schneiden. Kochschinken in Streifen schneiden.",
+    "Anbraten: Olivenöl in einem Topf erhitzen. Zwiebeln und Knoblauch ca. 2 Minuten andünsten. Champignons, Tomaten und Schinken dazugeben und 2 Minuten mitbraten. Mit Weißwein oder Brühe ablöschen und kurz einkochen lassen.",
+    "Sauce: Backofen auf 185 °C Umluft (oder 205 °C Ober- und Unterhitze) vorheizen. Sahne und gehackte Tomaten einrühren. Mit Salz, Pfeffer und Kräutern kräftig abschmecken.",
+    "Überbacken: Tortellini unterrühren, alles in eine Auflaufform füllen, reichlich Käse darüber verteilen und ca. 25 Minuten goldgelb backen."
+   ],
+   "tipps": [
+    "Nach Wunsch mit gewürfelter Zucchini oder Paprika ergänzen.",
+    "Ohne Alkohol einfach Gemüsebrühe zum Ablöschen nehmen."
+   ],
+   "quelle": "einfachkochen.de"
+  },
+  {
+   "id": "cookies",
+   "titel": "Ceydas Brown Butter Cookies",
+   "kategorien": [
+    "Backen",
+    "Süßes"
+   ],
+   "emoji": "🍪",
+   "zeiten": {
+    "vorbereitung": 20,
+    "backen": 12
+   },
+   "grundportion": {
+    "anzahl": 12,
+    "einheit": "Cookies",
+    "portionsgroesse": null
+   },
+   "zutaten": [
+    {
+     "gruppe": null,
+     "liste": [
+      {
+       "menge": 170,
+       "einheit": "g",
+       "name": "Butter",
+       "hinweis": "gebräunt"
+      },
+      {
+       "menge": 220,
+       "einheit": "g",
+       "name": "brauner Zucker"
+      },
+      {
+       "menge": 55,
+       "einheit": "g",
+       "name": "weißer Zucker"
+      },
+      {
+       "menge": 1,
+       "einheit": "",
+       "name": "Ei"
+      },
+      {
+       "menge": 1,
+       "einheit": "",
+       "name": "Eigelb"
+      },
+      {
+       "menge": 1,
+       "einheit": "EL",
+       "name": "Vanilleextrakt"
+      },
+      {
+       "menge": 230,
+       "einheit": "g",
+       "name": "Mehl"
+      },
+      {
+       "menge": 0.75,
+       "einheit": "TL",
+       "name": "Natron"
+      },
+      {
+       "menge": 1,
+       "einheit": "TL",
+       "name": "Salz"
+      },
+      {
+       "menge": 250,
+       "einheit": "g",
+       "name": "Schokolade",
+       "hinweis": "Drops und gehackte Tafel"
+      }
+     ]
+    }
+   ],
+   "schritte": [
+    "Butter braunen: Die Butter in einem hellen Topf bei mittlerer Hitze schmelzen und unter Rühren weiterköcheln, bis sie goldbraun ist und nussig duftet. In eine Schüssel geben und etwas abkühlen lassen.",
+    "Braunen und weißen Zucker zur warmen Butter geben und gut verrühren.",
+    "Ei, Eigelb und Vanille dazugeben und glatt rühren.",
+    "Mehl, Natron und Salz dazugeben und nur kurz unterrühren, bis kein Mehl mehr zu sehen ist.",
+    "Schokodrops und gehackte Schokolade unterheben.",
+    "Backofen auf 175 °C Ober- und Unterhitze vorheizen. Aus dem Teig 12 Kugeln formen und mit Abstand auf ein Blech mit Backpapier setzen.",
+    "Ca. 9 bis 12 Minuten backen, bis die Ränder goldbraun sind und die Mitte noch weich ist. Auf dem Blech abkühlen lassen."
+   ],
+   "tipps": [
+    "Die Cookies werden beim Abkühlen noch fester, also lieber etwas zu früh herausnehmen.",
+    "Mit zwei Blechen gleichzeitig: Umluft 160 °C."
+   ],
+   "offen": "Vanille, Salz und Schritte von Claude ergänzt."
+  }
+ ]
+};
+const KEY='zauberkochbuch-v1';
+const IC={
+ back:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+ gear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>',
+ star:'<svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/></svg>',
+ home:'<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg>',
+ heart:'<svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg>',
+ plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+ x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ spk:'<svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
+ pen:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>'
+};
+const EMOJIS=['🍲','🍛','🍝','🥘','🌶️','🧀','🥗','🍜','🍕','🥟','🍗','🥩','🐟','🥚','🥞','🧇','🍪','🍰','🎂','🧁','🥕','🌰','🍊','🍋','🍓','🍫','🥐','🍞','🍮','☕'];
+const ARTS=['#ffe0a0,#f49a74','#ffd0e4,#e08ab8','#fff0bc,#efb06a','#d4ceff,#8a82e8','#ffd9c8,#ef8f8f','#e2d4ff,#b08ae8'];
+let S=load();
+let ui={cat:'Alle',q:'',tab:'zutaten',step:0,por:{}};
+function load(){
+ try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.rezepte)return fix(d)}catch(e){}
+ return fix({rezepte:JSON.parse(JSON.stringify(SEED.rezepte)),favs:[],settings:{}});
+}
+function fix(d){d.favs=d.favs||[];d.settings=Object.assign({mama:false,lang:'de',tempo:'langsam',auto:false,glitter:true,wake:true,name:'Cey'},d.settings||{});return d}
+function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2200)}
+function rec(id){return S.rezepte.find(r=>r.id===id)}
+function hue(id){let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))>>>0;return ARTS[h%ARTS.length]}
+function totalMin(r){const z=r.zeiten||{};return (z.vorbereitung||0)+(z.kochen||0)+(z.backen||0)}
+function baseTxt(r){const g=r.grundportion||{};return `${fmtNum(g.anzahl||1)} ${g.einheit||'Portionen'}`}
+
+/* ---------- Zahlen ---------- */
+const FR={0.25:'¼',0.5:'½',0.75:'¾'};
+function fmtNum(n){
+ if(n==null||isNaN(n))return '';
+ const i=Math.floor(n+1e-9),f=Math.round((n-i)*100)/100;
+ if(FR[f])return (i?String(i):'')+FR[f];
+ return String(Math.round(n*100)/100).replace('.',',');
+}
+function roundAmt(n,u){
+ if(n==null)return n;
+ const big=['g','ml'];
+ if(big.includes(u)){if(n>=100)return Math.round(n/5)*5;if(n>=10)return Math.round(n);return Math.round(n*2)/2}
+ if(['kg','l'].includes(u))return Math.round(n*100)/100;
+ return Math.round(n*4)/4||0.25;
+}
+function scaleAmt(m,u,f){
+ if(m==null)return null;
+ if(Array.isArray(m))return m.map(x=>roundAmt(x*f,u));
+ return roundAmt(m*f,u);
+}
+function amtTxt(m,u){
+ if(m==null)return u||'';
+ const n=Array.isArray(m)?m.map(fmtNum).join('–'):fmtNum(m);
+ return u?`${n} ${u}`:n;
+}
+const UNIT_SAY={g:'Gramm',kg:'Kilogramm',ml:'Milliliter',l:'Liter',EL:'Esslöffel',TL:'Teelöffel','Pck.':'Päckchen',Prise:'Prise',Zehen:'Zehen',Dosen:'Dosen',Dose:'Dose',Stück:'Stück'};
+function numSay(n){
+ const i=Math.floor(n+1e-9),f=Math.round((n-i)*100)/100;
+ const w={0.25:'ein Viertel',0.5:'ein halb',0.75:'drei Viertel'};
+ if(w[f])return i?(f===0.5?`${i} ein halb`:`${i} und ${w[f]}`):(f===0.5?'ein halb':w[f]);
+ return String(Math.round(n*100)/100).replace('.',',');
+}
+function ingSay(it,f){
+ const m=scaleAmt(it.menge,it.einheit,f);
+ let s='';
+ if(m!=null)s=Array.isArray(m)?`${numSay(m[0])} bis ${numSay(m[1])}`:numSay(m);
+ const u=UNIT_SAY[it.einheit]||it.einheit||'';
+ s=[s,u,it.name].filter(Boolean).join(' ');
+ if(it.hinweis)s+=', '+it.hinweis;
+ return s;
+}
+
+/* ---------- Vorlesen ---------- */
+let voices=[];
+function loadVoices(){voices=speechSynthesis.getVoices()}
+if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+function speak(text,el){
+ if(!('speechSynthesis' in window)){toast('Vorlesen geht auf diesem Gerät leider nicht');return}
+ speechSynthesis.cancel();
+ document.querySelectorAll('.talk').forEach(x=>x.classList.remove('talk'));
+ const u=new SpeechSynthesisUtterance(text.replace(/–/g,' bis ').replace(/°C/g,' Grad'));
+ const lang=S.settings.lang==='tr'?'tr-TR':'de-DE';
+ u.lang=lang;u.rate=S.settings.tempo==='langsam'?0.82:1;
+ const v=voices.filter(v=>v.lang&&v.lang.replace('_','-').startsWith(lang.slice(0,2)));
+ const best=v.find(v=>/premium|enhanced|anna|petra|yelda/i.test(v.name))||v[0];
+ if(best)u.voice=best;
+ if(el){el.classList.add('talk');u.onend=u.onerror=()=>el.classList.remove('talk')}
+ speechSynthesis.speak(u);
+}
+
+/* ---------- Timer ---------- */
+let T=null;
+function minutesIn(t){const m=t.match(/(\d+(?:,\d+)?)(?:\s*(?:bis|–|-)\s*\d+(?:,\d+)?)?\s*Min/i);return m?parseFloat(m[1].replace(',','.')):0}
+function startTimer(min,label){
+ stopTimer(true);
+ T={end:Date.now()+min*60000,label,iv:setInterval(tick,500)};tick();
+}
+function stopTimer(silent){if(T){clearInterval(T.iv);T=null}$('#tpill').classList.remove('show','ring');if(!silent)render()}
+function mmss(ms){const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function tick(){
+ if(!T)return;const left=T.end-Date.now();
+ $('#tpill').classList.add('show');$('#tpillTxt').textContent='⏱ '+(left>0?mmss(left):'Fertig! ✦');
+ document.querySelectorAll('[data-tleft]').forEach(e=>e.textContent=left>0?mmss(left):'Fertig');
+ if(left<=0&&!T.done){T.done=true;$('#tpill').classList.add('ring');beep();if(navigator.vibrate)navigator.vibrate([300,150,300,150,300]);
+  if(S.settings.mama)setTimeout(()=>speak('Der Timer ist fertig.'),900);
+  if(S.settings.auto&&curView==='rezept'){setTimeout(()=>{nextStep(true)},2500)}}
+}
+let AC;
+function beep(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach(t=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=880+(t*400);g.gain.setValueAtTime(.0001,AC.currentTime+t);g.gain.exponentialRampToValueAtTime(.4,AC.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+t+.3);o.connect(g).connect(AC.destination);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+.32)})}catch(e){}}
+$('#tpillStop').onclick=()=>stopTimer();
+
+/* ---------- Bildschirm an ---------- */
+let wl=null;
+async function wake(on){
+ try{if(on&&S.settings.wake&&'wakeLock' in navigator){if(!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}}else if(wl){await wl.release();wl=null}}catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&curView==='rezept')wake(true)});
+
+/* ---------- Sterne ---------- */
+(function(){let h='';for(let i=0;i<38;i++){h+=`<i style="left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${(Math.random()*3).toFixed(2)}s;transform:scale(${(.5+Math.random()*.8).toFixed(2)})"></i>`}$('#sky').innerHTML=h})();
+function heroStars(){let h='';for(let i=0;i<14;i++)h+=`<i style="left:${Math.random()*100}%;top:${Math.random()*70}%"></i>`;return `<div class="hstars">${h}</div>`}
+
+/* ---------- Ansichten ---------- */
+let curView='home';
+function setBody(p){
+ document.body.className=p+(S.settings.mama?' mama':'')+(S.settings.glitter?' glitter':'');
+ $('meta[name=theme-color]').content=p==='p-light'?'#e9e3ff':'#24206a';
+}
+function greet(){const h=new Date().getHours();return h<11?'Guten Morgen':h<18?'Hallo':'Guten Abend'}
+function tabbar(on){return `<nav class="tab"><button class="${on==='home'?'on':''}" data-go="#/">${IC.home}Rezepte</button><button class="plus" data-go="#/neu" aria-label="Neues Rezept">${IC.plus}</button><button class="${on==='favs'?'on':''}" data-go="#/lieblinge">${IC.heart}Lieblinge</button></nav>`}
+function cards(list){
+ if(!list.length)return `<div class="empty"><b>✦</b>${ui.q?'Nichts gefunden.':curView==='favs'?'Noch keine Lieblinge.<br>Tippe im Rezept auf das Herz.':'Noch keine Rezepte.<br>Tippe auf + für dein erstes Rezept.'}</div>`;
+ return `<div class="grid">${list.map(r=>`<button class="card" data-go="#/r/${esc(r.id)}"><div class="art" style="background:radial-gradient(circle at 50% 60%,${hue(r.id)})">${esc(r.emoji||'🍽️')}</div><h3>${esc(r.titel.replace(/^Ceydas?\s+/,''))}</h3><div class="meta">⏱ ${totalMin(r)||'–'} Min · ${esc(baseTxt(r))}</div></button>`).join('')}</div>`;
+}
+function filtered(onlyFav){
+ const q=ui.q.trim().toLowerCase();
+ return S.rezepte.filter(r=>(!onlyFav||S.favs.includes(r.id))&&(ui.cat==='Alle'||(r.kategorien||[]).includes(ui.cat))&&(!q||r.titel.toLowerCase().includes(q)||(r.zutaten||[]).some(g=>g.liste.some(i=>i.name.toLowerCase().includes(q)))));
+}
+function vHome(fav){
+ curView=fav?'favs':'home';setBody('p-home');wake(false);
+ const cats=['Alle',...new Set(S.rezepte.flatMap(r=>r.kategorien||[]))];
+ if(!cats.includes(ui.cat))ui.cat='Alle';
+ return `<div class="view"><div class="top"><button class="ib" data-act="sparkle" aria-label="Zauber">${IC.star}</button><button class="ib" data-go="#/einstellungen" aria-label="Einstellungen">${IC.gear}</button></div>
+ <div class="hello">${greet()}${S.settings.name?', '+esc(S.settings.name):''} <span class="spark">✦</span></div>
+ <h1>${fav?'Meine<br>Lieblinge':'Mein Zauber-<br>kochbuch'}</h1>
+ <label class="search">🔍<input id="q" type="search" placeholder="Rezept oder Zutat suchen …" value="${esc(ui.q)}" autocomplete="off"></label>
+ <div class="chips">${cats.map(c=>`<button class="chip ${c===ui.cat?'on':''}" data-cat="${esc(c)}">${c==='Alle'?'✦ Alle':esc(c)}</button>`).join('')}</div>
+ <div id="list">${cards(filtered(fav))}</div></div>${tabbar(curView)}`;
+}
+function curPor(r){return ui.por[r.id]??(r.grundportion?.anzahl||1)}
+function vRezept(id){
+ const r=rec(id);if(!r){location.hash='#/';return ''}
+ curView='rezept';setBody('p-rezept');wake(true);
+ const base=r.grundportion?.anzahl||1,n=curPor(r),f=n/base,fav=S.favs.includes(r.id);
+ const ps=r.grundportion?.portionsgroesse;
+ const steps=r.schritte||[];ui.step=Math.min(ui.step,Math.max(0,steps.length-1));
+ let body='';
+ if(ui.tab==='zutaten'){
+  body=(r.zutaten||[]).map((g,gi)=>`${g.gruppe?`<div class="grp">✦ ${esc(g.gruppe)}</div>`:''}${g.liste.map((it,ii)=>`<button class="ing" data-ing="${gi}.${ii}"><span class="dot">✦</span><span class="nm">${esc(it.name)}${it.hinweis?` <small>(${esc(it.hinweis)})</small>`:''}</span><b>${esc(amtTxt(scaleAmt(it.menge,it.einheit,f),it.einheit))}</b><span class="spk">${IC.spk}</span></button>`).join('')}`).join('');
+ }else{
+  body=`<div class="steps-info">Schritt <span style="color:var(--rosei)">${ui.step+1}</span> von ${steps.length}</div><div class="prog">${steps.map((_,i)=>`<i class="${i<=ui.step?'d':''}"></i>`).join('')}</div>`+
+  steps.map((s,i)=>{const min=minutesIn(s);const run=T&&T.label===r.id+':'+i;
+   return `<div class="sc ${i===ui.step?'cur':i<ui.step?'done':''}" data-step="${i}"><div class="n">✦ Schritt ${i+1}${i===ui.step?' · jetzt':''}</div>${esc(s)}
+   ${(i===ui.step&&(min||true))?`<div class="btns"><button class="timer say" data-say="${i}">${IC.spk.replace('<svg','<svg width="18" height="18" style="stroke:currentColor;fill:none;stroke-width:2"')} Vorlesen</button>${min?(run?`<button class="timer run" data-tstop>⏱ <span data-tleft>${mmss(T.end-Date.now())}</span> · Stopp</button>`:`<button class="timer" data-timer="${i}">⏱ ${fmtNum(min)}:00 Timer starten</button>`):''}</div>`:''}</div>`}).join('')+
+  `<div class="nav"><button class="n1" data-act="prev">‹ Zurück</button><button class="n2" data-act="next">${ui.step>=steps.length-1?'Fertig ✦':'Weiter ✦'}</button></div>`+
+  ((r.tipps||[]).length?`<div class="tips"><h4>✦ Tipps</h4>${r.tipps.map(t=>`<p>${esc(t)}</p>`).join('')}</div>`:'');
+ }
+ return `<div class="view" style="padding-bottom:0"><div class="hero ${ui.tab==='schritte'?'small':''}">${heroStars()}${esc(r.emoji||'🍽️')}
+ <button class="ib l" data-go="back" aria-label="Zurück">${IC.back}</button>
+ <button class="ib r" data-act="fav" aria-label="Liebling">${fav?IC.heart.replace('<svg','<svg style="fill:#f6d27a"'):IC.heart}</button></div>
+ <div class="sheet">${ui.tab==='zutaten'?`<h2>${esc(r.titel)}</h2><div class="sub">⏱ ${totalMin(r)||'–'} Min · ${esc((r.kategorien||[]).join(' · '))}</div>
+ <div class="portion"><div><div class="pi">Wie viele ${esc(r.grundportion?.einheit||'Portionen')}?</div><div class="pi">${ps&&ps.menge?`1 Portion = <b>${esc(amtTxt(ps.menge,ps.einheit))}</b>`:`Grundrezept: <b>${esc(baseTxt(r))}</b>`}</div></div>
+ <div class="st"><button class="sb" data-act="minus" aria-label="weniger">–</button><div class="pn">${fmtNum(n)}</div><button class="sb" data-act="plusp" aria-label="mehr">+</button></div></div>
+ ${f!==1?`<div class="tip">✦ Umgerechnet von ${fmtNum(base)} auf ${fmtNum(n)} · <u data-act="reset">zurücksetzen</u></div>`:''}`:`<h2 style="font-size:22px">${esc(r.titel)}</h2>`}
+ <div class="seg"><button class="${ui.tab==='zutaten'?'on':''}" data-tab="zutaten">Zutaten</button><button class="${ui.tab==='schritte'?'on':''}" data-tab="schritte">Zubereitung</button></div>
+ ${body}
+ ${ui.tab==='zutaten'?`<div class="foot"><button data-go="#/bearbeiten/${esc(r.id)}">✎ Bearbeiten</button><button class="del" data-act="del">Löschen</button></div>${r.quelle?`<div class="src">Quelle: ${esc(r.quelle)}</div>`:''}`:''}
+ </div></div>`;
+}
+function nextStep(read){
+ const r=rec(curId());if(!r)return;const n=(r.schritte||[]).length;
+ if(ui.step<n-1){ui.step++;render();scrollCur();if(read&&S.settings.mama)setTimeout(()=>speak(r.schritte[ui.step],$('.sc.cur')),400)}
+ else{toast('Guten Appetit! ✦');ui.step=0;ui.tab='zutaten';render();scrollTo(0,0)}
+}
+function scrollCur(){const e=$('.sc.cur');if(e)e.scrollIntoView({behavior:'smooth',block:'center'})}
+function curId(){const m=location.hash.match(/^#\/r\/(.+)$/);return m?decodeURIComponent(m[1]):null}
+
+function vSettings(){
+ curView='settings';setBody('p-light');wake(false);const s=S.settings;
+ const tg=(k)=>`<span class="tg ${s[k]?'on':''}"></span>`;
+ return `<div class="view"><div class="top"><button class="ib" data-go="#/" aria-label="Zurück">${IC.back}</button><div class="ttl">Einstellungen</div><div style="width:44px"></div></div>
+ <button class="mamacard" data-set="mama"><div class="t">MAMA</div>${tg('mama')}<div class="d">Große Schrift und Symbole. Antippen liest vor: jede Zutat einzeln, die Zubereitung Schritt für Schritt.</div></button>
+ <div class="lbl">✦ Vorlesen</div><div class="set">
+ <div class="row"><div>Sprache<small>Stimme der Vorlese-Funktion</small></div><div class="p2"><button class="${s.lang==='de'?'on':''}" data-lang="de">Deutsch</button><button class="${s.lang==='tr'?'on':''}" data-lang="tr">Türkçe</button></div></div>
+ <div class="row"><div>Tempo<small>Langsam ist leichter mitzukochen</small></div><div class="p2"><button class="${s.tempo==='langsam'?'on':''}" data-tempo="langsam">Langsam</button><button class="${s.tempo==='normal'?'on':''}" data-tempo="normal">Normal</button></div></div>
+ <button class="row" data-set="auto"><div>Nächsten Schritt automatisch<small>Nach dem Timer weiter und vorlesen</small></div>${tg('auto')}</button>
+ <button class="row" data-act="test"><div>Stimme testen<small>Hörst du mich?</small></div><span class="arrow">›</span></button></div>
+ <div class="lbl">✦ Zauber</div><div class="set">
+ <button class="row" data-set="glitter"><div>Glitzer-Effekte<small>Sterne und sanftes Funkeln</small></div>${tg('glitter')}</button>
+ <button class="row" data-set="wake"><div>Bildschirm bleibt an<small>Beim Kochen nicht ausgehen</small></div>${tg('wake')}</button>
+ <div class="row"><div style="flex:1">Name für die Begrüßung<input class="inp" id="nameIn" style="margin-top:8px;height:42px" value="${esc(s.name)}" placeholder="z. B. Cey"></div></div></div>
+ <div class="lbl">✦ Sicherung</div><div class="set">
+ <button class="row" data-act="export"><div>Sicherung speichern<small>Alle ${S.rezepte.length} Rezepte als Datei</small></div><span class="arrow">›</span></button>
+ <button class="row" data-act="import"><div>Sicherung laden<small>Rezepte aus einer Datei holen</small></div><span class="arrow">›</span></button></div>
+ <p class="hint" style="text-align:center;margin-top:18px">Deine Rezepte bleiben nur auf diesem Handy ✦</p></div>`;
+}
+
+/* ---------- Formular ---------- */
+let D=null;
+function draft(r){
+ const c=r?JSON.parse(JSON.stringify(r)):{id:'',titel:'',emoji:'🍲',kategorien:[],zeiten:{vorbereitung:'',kochen:''},grundportion:{anzahl:4,einheit:'Portionen',portionsgroesse:null},zutaten:[{gruppe:null,liste:[{menge:null,einheit:'',name:''}]}],schritte:[''],tipps:[]};
+ c.zeiten=c.zeiten||{};c.grundportion=c.grundportion||{anzahl:4,einheit:'Portionen'};
+ return c;
+}
+function mengeIn(m){if(m==null)return '';return Array.isArray(m)?m.map(fmtNum).join('-'):fmtNum(m)}
+function parseMenge(s){
+ s=String(s||'').trim().replace(/½/g,'.5').replace(/¼/g,'.25').replace(/¾/g,'.75').replace(/\s+\./,'.').replace(/,/g,'.');
+ if(!s)return null;
+ const p=s.split(/\s*[-–]\s*/).map(x=>{const fr=x.match(/^(\d+)\/(\d+)$/);return fr?fr[1]/fr[2]:parseFloat(x)});
+ if(p.some(isNaN))return null;
+ return p.length>1?[p[0],p[1]]:p[0];
+}
+function vEdit(id){
+ curView='edit';setBody('p-light');wake(false);
+ if(!D||D._for!==(id||'neu')){D=draft(id?rec(id):null);D._for=id||'neu'}
+ const g=D.grundportion,ps=g.portionsgroesse||{};
+ return `<div class="view"><div class="top"><button class="ib" data-go="back" aria-label="Abbrechen">${IC.x}</button><div class="ttl">${id?'Rezept bearbeiten':'Neues Rezept'} <span class="spark">✦</span></div><div style="width:44px"></div></div>
+ <div class="f"><label>Name</label><input class="inp" data-d="titel" value="${esc(D.titel)}" placeholder="z. B. Omas Linsensuppe"></div>
+ <div class="f"><label>Bild</label><div class="emojis">${EMOJIS.map(e=>`<button class="${e===D.emoji?'on':''}" data-emoji="${e}">${e}</button>`).join('')}</div></div>
+ <div class="f"><label>Kategorien (mit Komma trennen)</label><input class="inp" data-d="kategorien" value="${esc((D.kategorien||[]).join(', '))}" placeholder="Backen, Kuchen"></div>
+ <div class="f two"><div><label>Vorbereitung (Min.)</label><input class="inp" inputmode="numeric" data-d="z.vorbereitung" value="${esc(D.zeiten.vorbereitung||'')}"></div><div><label>Kochen/Backen (Min.)</label><input class="inp" inputmode="numeric" data-d="z.kochen" value="${esc((D.zeiten.kochen||0)+(D.zeiten.backen||0)||'')}"></div></div>
+ <div class="magicbox"><h4>✦ Deine Grundportion</h4><p>Einmal festlegen, danach rechnet die App jede Menge automatisch um.</p>
+ <div class="two" style="margin-top:12px"><div><label class="hint">Rezept ergibt</label><input class="inp" inputmode="decimal" data-d="g.anzahl" value="${esc(fmtNum(g.anzahl))}"></div><div><label class="hint">Einheit</label><input class="inp" data-d="g.einheit" value="${esc(g.einheit)}" placeholder="Portionen, Stück …"></div></div>
+ <div class="two" style="margin-top:8px"><div><label class="hint">1 Portion = (optional)</label><input class="inp" inputmode="decimal" data-d="ps.menge" value="${esc(ps.menge?fmtNum(ps.menge):'')}" placeholder="300"></div><div><label class="hint">&nbsp;</label><input class="inp" data-d="ps.einheit" value="${esc(ps.einheit||'')}" placeholder="g oder ml"></div></div></div>
+ <div class="f"><label>Zutaten (für die Grundportion)</label>
+ ${D.zutaten.map((gr,gi)=>`<div class="gbox"><input class="inp" style="height:40px;font-weight:800" data-g="${gi}" value="${esc(gr.gruppe||'')}" placeholder="Gruppe, z. B. Teig (optional)">
+ ${gr.liste.map((it,ii)=>`<div class="zr"><input class="inp" inputmode="decimal" data-z="${gi}.${ii}.menge" value="${esc(mengeIn(it.menge))}" placeholder="250"><input class="inp" data-z="${gi}.${ii}.einheit" value="${esc(it.einheit||'')}" placeholder="g"><input class="inp" data-z="${gi}.${ii}.name" value="${esc(it.name)}${it.hinweis?' ('+esc(it.hinweis)+')':''}" placeholder="Zutat"><button class="x" data-zdel="${gi}.${ii}" aria-label="entfernen">×</button></div>`).join('')}
+ <button class="add" data-zadd="${gi}">+ Zutat hinzufügen</button></div>`).join('')}
+ <button class="add" data-act="gadd" style="border-style:dotted">+ Neue Gruppe (z. B. Füllung)</button>
+ <p class="hint">Tipp: Menge leer lassen für „etwas“. Spannen wie 2-3 gehen auch.</p></div>
+ <div class="f"><label>Zubereitung (ein Absatz pro Schritt)</label>${D.schritte.map((s,i)=>`<div class="sr"><span class="num">${i+1}</span><textarea class="inp" data-s="${i}" placeholder="Was passiert in diesem Schritt?">${esc(s)}</textarea><button class="x" data-sdel="${i}" aria-label="entfernen">×</button></div>`).join('')}
+ <button class="add" data-act="sadd">+ Schritt hinzufügen</button></div>
+ <div class="f"><label>Tipps (einer pro Zeile, optional)</label><textarea class="inp" data-d="tipps">${esc((D.tipps||[]).join('\n'))}</textarea></div>
+ <button class="save" data-act="save">Rezept speichern ✦</button></div>`;
+}
+function syncDraft(){
+ document.querySelectorAll('[data-d]').forEach(e=>{const k=e.dataset.d,v=e.value;
+  if(k==='titel')D.titel=v;else if(k==='kategorien')D.kategorien=v.split(',').map(x=>x.trim()).filter(Boolean);
+  else if(k==='tipps')D.tipps=v.split('\n').map(x=>x.trim()).filter(Boolean);
+  else if(k==='z.vorbereitung')D.zeiten.vorbereitung=parseInt(v)||0;
+  else if(k==='z.kochen'){D.zeiten.kochen=parseInt(v)||0;delete D.zeiten.backen}
+  else if(k==='g.anzahl')D.grundportion.anzahl=parseMenge(v)||1;
+  else if(k==='g.einheit')D.grundportion.einheit=v.trim()||'Portionen';
+  else if(k==='ps.menge'){const m=parseMenge(v);D.grundportion.portionsgroesse=m?{menge:m,einheit:(D.grundportion.portionsgroesse||{}).einheit||''}:null}
+  else if(k==='ps.einheit'){if(D.grundportion.portionsgroesse)D.grundportion.portionsgroesse.einheit=v.trim()}
+ });
+ document.querySelectorAll('[data-g]').forEach(e=>{D.zutaten[e.dataset.g].gruppe=e.value.trim()||null});
+ document.querySelectorAll('[data-z]').forEach(e=>{const[g,i,k]=e.dataset.z.split('.');const it=D.zutaten[g].liste[i];
+  if(k==='menge')it.menge=parseMenge(e.value);else if(k==='einheit')it.einheit=e.value.trim();
+  else{const m=e.value.match(/^(.*?)\s*\(([^)]*)\)\s*$/);if(m){it.name=m[1].trim();it.hinweis=m[2].trim()}else{it.name=e.value.trim();delete it.hinweis}}});
+ document.querySelectorAll('[data-s]').forEach(e=>{D.schritte[e.dataset.s]=e.value});
+}
+function slug(t){return (t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ß/g,'ss').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'rezept')}
+function saveDraft(){
+ syncDraft();
+ if(!D.titel.trim()){toast('Bitte gib dem Rezept einen Namen');return}
+ const r=JSON.parse(JSON.stringify(D));delete r._for;
+ r.titel=r.titel.trim();
+ r.zutaten=r.zutaten.map(g=>({gruppe:g.gruppe,liste:g.liste.filter(i=>i.name)})).filter(g=>g.liste.length);
+ r.schritte=r.schritte.map(s=>s.trim()).filter(Boolean);
+ if(!r.id){let id=slug(r.titel),k=2;while(rec(id))id=slug(r.titel)+'-'+k++;r.id=id;S.rezepte.unshift(r)}
+ else{const i=S.rezepte.findIndex(x=>x.id===r.id);S.rezepte[i]=r}
+ save();D=null;delete ui.por[r.id];toast('Gespeichert ✦');history.replaceState(null,'','#/r/'+r.id);ui.tab='zutaten';ui.step=0;render();
+}
+
+/* ---------- Sicherung ---------- */
+async function exportData(){
+ const data=JSON.stringify({app:'zauberkochbuch',version:1,datum:new Date().toISOString(),rezepte:S.rezepte,favs:S.favs},null,1);
+ const name=`zauberkochbuch-${new Date().toISOString().slice(0,10)}.json`;
+ const file=new File([data],name,{type:'application/json'});
+ try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Zauberkochbuch Sicherung'});return}}catch(e){if(e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+$('#fileIn').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const d=JSON.parse(await f.text());if(!d.rezepte||!Array.isArray(d.rezepte))throw 0;
+  if(!confirm(`${d.rezepte.length} Rezepte laden? Deine jetzigen Rezepte werden dabei ersetzt.`))return;
+  S.rezepte=d.rezepte;S.favs=d.favs||[];save();toast('Sicherung geladen ✦');render();
+ }catch(x){toast('Das ist keine Zauberkochbuch-Sicherung')}
+};
+
+/* ---------- Funkeln ---------- */
+function sparkle(x,y){if(!S.settings.glitter)return;for(let i=0;i<12;i++){const s=document.createElement('div');s.textContent='✦';const a=Math.random()*Math.PI*2,d=40+Math.random()*60;
+ s.style.cssText=`position:fixed;left:${x}px;top:${y}px;color:${['#f6d27a','#f7b4a6','#f19fc0','#fff'][i%4]};font-size:${10+Math.random()*12}px;pointer-events:none;z-index:99;transition:transform .8s ease-out,opacity .8s;text-shadow:0 0 8px #fff`;
+ document.body.appendChild(s);requestAnimationFrame(()=>{s.style.transform=`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) scale(.4)`;s.style.opacity=0});setTimeout(()=>s.remove(),900)}}
+
+/* ---------- Router ---------- */
+function render(){
+ const h=location.hash||'#/';let html;
+ if(h.startsWith('#/r/'))html=vRezept(decodeURIComponent(h.slice(4)));
+ else if(h==='#/neu')html=vEdit(null);
+ else if(h.startsWith('#/bearbeiten/'))html=vEdit(decodeURIComponent(h.slice(13)));
+ else if(h==='#/einstellungen')html=vSettings();
+ else if(h==='#/lieblinge')html=vHome(true);
+ else html=vHome(false);
+ $('#app').innerHTML=html;
+ const q=$('#q');if(q)q.oninput=()=>{ui.q=q.value;$('#list').innerHTML=cards(filtered(curView==='favs'))};
+ const n=$('#nameIn');if(n)n.onchange=()=>{S.settings.name=n.value.trim();save()};
+}
+let lastHash=location.hash,depth=0;
+addEventListener('hashchange',()=>{
+ const h=location.hash;
+ if(h.startsWith('#/r/')&&!lastHash.startsWith('#/r/'+h.slice(4))){ui.tab='zutaten';ui.step=0}
+ if(!h.startsWith('#/neu')&&!h.startsWith('#/bearbeiten'))D=null;
+ if('speechSynthesis' in window)speechSynthesis.cancel();
+ depth++;lastHash=h;render();scrollTo(0,0);
+});
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button,[data-act],[data-go]');if(!t)return;
+ const d=t.dataset;
+ if(d.go){if(d.go==='back'){if(depth>0)history.back();else location.hash='#/'}else location.hash=d.go;return}
+ if(d.cat){ui.cat=d.cat;render();return}
+ if(d.tab){ui.tab=d.tab;render();scrollTo({top:0});return}
+ if(d.set){S.settings[d.set]=!S.settings[d.set];save();render();if(d.set==='mama'&&S.settings.mama)speak('MAMA-Modus ist an. Tippe auf eine Zutat, dann lese ich sie vor.');return}
+ if(d.lang){S.settings.lang=d.lang;save();render();return}
+ if(d.tempo){S.settings.tempo=d.tempo;save();render();return}
+ if(d.emoji){syncDraft();D.emoji=d.emoji;render();return}
+ if(d.zadd!=null){syncDraft();D.zutaten[d.zadd].liste.push({menge:null,einheit:'',name:''});render();return}
+ if(d.zdel){syncDraft();const[g,i]=d.zdel.split('.');D.zutaten[g].liste.splice(i,1);if(!D.zutaten[g].liste.length&&D.zutaten.length>1)D.zutaten.splice(g,1);render();return}
+ if(d.sdel!=null){syncDraft();D.schritte.splice(d.sdel,1);if(!D.schritte.length)D.schritte.push('');render();return}
+ const id=curId(),r=id&&rec(id);
+ if(d.ing&&r){if(!S.settings.mama)return;const[g,i]=d.ing.split('.');speak(ingSay(r.zutaten[g].liste[i],curPor(r)/(r.grundportion?.anzahl||1)),t);return}
+ if(d.step!=null&&r&&!e.target.closest('.timer')){const i=+d.step;if(i!==ui.step){ui.step=i;render();if(S.settings.mama)setTimeout(()=>speak(r.schritte[i],$('.sc.cur')),200)}else if(S.settings.mama)speak(r.schritte[i],t);return}
+ if(d.say!=null&&r){speak(r.schritte[+d.say],t.closest('.sc'));return}
+ if(d.timer!=null&&r){startTimer(minutesIn(r.schritte[+d.timer]),r.id+':'+d.timer);render();return}
+ if(d.tstop!=null){stopTimer();return}
+ switch(d.act){
+  case 'sparkle':{const b=t.getBoundingClientRect();sparkle(b.left+b.width/2,b.top+b.height/2);break}
+  case 'fav':{const i=S.favs.indexOf(r.id);if(i<0){S.favs.push(r.id);const b=t.getBoundingClientRect();sparkle(b.left+22,b.top+22);toast('Zu deinen Lieblingen ✦')}else S.favs.splice(i,1);save();render();break}
+  case 'minus':{const n=curPor(r);ui.por[r.id]=n>1?n-1:Math.max(.5,n-.5);render();break}
+  case 'plusp':{const n=curPor(r);ui.por[r.id]=n<1?1:n+1;render();break}
+  case 'reset':delete ui.por[r.id];render();break;
+  case 'prev':if(ui.step>0){ui.step--;render();scrollCur();if(S.settings.mama)setTimeout(()=>speak(r.schritte[ui.step],$('.sc.cur')),300)}break;
+  case 'next':nextStep(true);break;
+  case 'del':if(confirm(`„${r.titel}“ wirklich löschen?`)){S.rezepte=S.rezepte.filter(x=>x.id!==r.id);S.favs=S.favs.filter(x=>x!==r.id);save();location.hash='#/';toast('Gelöscht')}break;
+  case 'gadd':syncDraft();D.zutaten.push({gruppe:'',liste:[{menge:null,einheit:'',name:''}]});render();break;
+  case 'sadd':syncDraft();D.schritte.push('');render();setTimeout(()=>{const a=document.querySelectorAll('[data-s]');a[a.length-1]?.focus()},50);break;
+  case 'save':saveDraft();break;
+  case 'export':exportData();break;
+  case 'import':$('#fileIn').click();break;
+  case 'test':speak(S.settings.lang==='tr'?'Merhaba! Ben senin tarif asistanınım.':'Hallo! Ich lese dir deine Rezepte vor.');break;
+ }
+});
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
