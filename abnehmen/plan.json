@@ -330,6 +330,42 @@
     }
    ],
    "info": "Schätzwerte, Brot ca. 105 kcal pro Scheibe"
+  },
+  "paprika_dolma": {
+   "name": "Gefüllte Paprika mit Reis und griechischem Joghurt",
+   "kcal": 530,
+   "eiweiss": 9,
+   "kh": 72,
+   "fett": 28,
+   "zutaten": [
+    {
+     "name": "Gefüllte Paprika (Reis, Zwiebel, Paprikamark, Olivenöl), ohne Hack",
+     "menge": "2 Stück"
+    },
+    {
+     "name": "Griechischer Joghurt 10 % (Lidl)",
+     "menge": "2 EL (ca. 40 g)"
+    }
+   ],
+   "info": "Schätzwerte: ca. 240 kcal pro Paprika, je nach Öl 200–280"
+  },
+  "koefte": {
+   "name": "Köfte mit Fusilli",
+   "kcal": 590,
+   "eiweiss": 35,
+   "kh": 38,
+   "fett": 34,
+   "zutaten": [
+    {
+     "name": "Köfte-Frikadellen",
+     "menge": "5 Stück (ca. 175 g)"
+    },
+    {
+     "name": "Fusilli, gekocht",
+     "menge": "4 EL (ca. 100 g)"
+    }
+   ],
+   "info": "Schätzwerte: Köfte ca. 90 kcal pro Stück, je nach Größe"
   }
  },
  "tage": [
@@ -344,14 +380,14 @@
    "tag": "Dienstag",
    "fruehstueck": "shake",
    "mittag": "bowl",
-   "abend": "pfanne",
+   "abend": "paprika_dolma",
    "snack": "huettenkaese"
   },
   {
    "tag": "Mittwoch",
    "fruehstueck": "shake",
    "mittag": "bowl",
-   "abend": "pfanne",
+   "abend": "koefte",
    "snack": "pudding"
   },
   {
