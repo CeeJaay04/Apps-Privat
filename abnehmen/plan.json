@@ -294,6 +294,42 @@
     }
    ],
    "info": "15:30 · danach 10–15 Min raus"
+  },
+  "cocio": {
+   "name": "Cocio Classic Chocolate Milk",
+   "kcal": 312,
+   "eiweiss": 14,
+   "kh": 44,
+   "fett": 9,
+   "zutaten": [
+    {
+     "name": "Cocio Classic Chocolate Milk (gelbe Glasflasche)",
+     "menge": "1 Flasche (400 ml)"
+    }
+   ],
+   "info": "statt Abendessen · 78 kcal pro 100 ml, davon 44 g Zucker pro Flasche"
+  },
+  "koernerbrot": {
+   "name": "Körnerbrot mit Butter und Gouda",
+   "kcal": 740,
+   "eiweiss": 27,
+   "kh": 70,
+   "fett": 37,
+   "zutaten": [
+    {
+     "name": "Körnerbrot (Lidl)",
+     "menge": "4 Scheiben"
+    },
+    {
+     "name": "Kerrygold Balance",
+     "menge": "20 g"
+    },
+    {
+     "name": "Gouda jung (Lidl), Scheiben",
+     "menge": "2 Scheiben"
+    }
+   ],
+   "info": "Schätzwerte, Brot ca. 105 kcal pro Scheibe"
   }
  },
  "tage": [
@@ -322,14 +358,11 @@
    "tag": "Donnerstag",
    "fruehstueck": "shake",
    "mittag": "bowl",
-   "abend": "pfanne",
-   "snack": "skyr"
+   "abend": "cocio"
   },
   {
    "tag": "Freitag",
-   "fruehstueck": "shake",
-   "mittag": "bowl",
-   "abend": "pfanne",
+   "fruehstueck": "koernerbrot",
    "snack": "huettenkaese"
   },
   {
