@@ -117,6 +117,10 @@ input:focus{border-bottom-color:var(--ink);outline:0}
 #chart{width:100%;height:120px;display:block;margin-top:14px}
 .wl{display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line);font-size:16px}.wl:first-child{border-top:0}
 .wl span{color:var(--soft)}
+.bal{display:flex;align-items:baseline;gap:8px}.bal b{font:400 46px/1 Fraunces,Georgia,serif;font-style:italic;color:var(--aub)}.bal span{color:var(--soft)}
+.bd{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;gap:6px;font-size:14px;padding:9px 0;border-top:1px solid var(--line);text-align:right}
+.bd:first-child{border-top:0}.bd>:first-child{text-align:left}.bd.h{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);margin-top:14px}
+.bd .plus{color:var(--sage)}.bd .minus{color:var(--pink)}
 .report{background:var(--bg);border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.55;white-space:pre-wrap;color:var(--ink)}
 .wk{display:flex;align-items:center;justify-content:space-between;text-align:center;margin-bottom:6px}
 .wk button{font-size:26px;font-weight:300;min-width:46px;padding:0;text-align:center}.wk b{display:block;font-weight:500}.wk span{font-size:13px;color:var(--soft)}
@@ -202,7 +206,8 @@ nav{background:rgba(247,240,221,.92);border-top:1px solid var(--goldline)}nav bu
    <div class="fields"><label>Gewicht (kg)<input id="wKg" inputmode="decimal" placeholder="z. B. 72,4" required></label><label>Datum<input id="wDate" type="date" required></label></div>
    <button class="primary" style="width:100%">Eintragen</button></form></div>
   <div class="card" id="wList"></div>
-  <div class="card pad"><div class="fields" style="margin:0"><label>Zielgewicht (kg)<input id="goal" inputmode="decimal" placeholder="optional"></label><label>Kalorien pro Tag<input id="kcalGoal" inputmode="numeric" placeholder="z. B. 1600"></label></div></div>
+  <div class="card pad"><div class="fields" style="margin:0"><label>Zielgewicht (kg)<input id="goal" inputmode="decimal" placeholder="optional"></label><label>Kalorien pro Tag<input id="kcalGoal" inputmode="numeric" placeholder="z. B. 1600"></label></div>
+   <div class="fields" style="margin:14px 0 0;grid-template-columns:1fr"><label>Verbrauch pro Tag ohne Schritte (kcal)<input id="tdee" inputmode="numeric" placeholder="2100"></label></div></div>
 
   <div class="label"><span>Schritte</span></div>
   <div class="card pad">
@@ -210,6 +215,16 @@ nav{background:rgba(247,240,221,.92);border-top:1px solid var(--goldline)}nav bu
    <div id="stepRows"></div>
    <div class="mini"><div><b id="wkSteps">–</b><span>Schritte</span></div><div><b id="wkKcal">–</b><span>kcal extra</span></div><div><b id="wkKg">–</b><span>kg Fett</span></div></div>
    <p class="note" id="wkNote" style="margin-bottom:0"></p>
+  </div>
+
+  <div class="label"><span>Kalorien-Bilanz</span><span id="balWeek"></span></div>
+  <div class="card pad">
+   <div class="bal"><b id="balKg">–</b><span id="balKgT">kg</span></div>
+   <div class="mini">
+    <div><b id="balEat">–</b><span>gegessen</span></div><div><b id="balUse">–</b><span>verbraucht</span></div><div><b id="balDiff">–</b><span>Differenz</span></div>
+   </div>
+   <div id="balDays"></div>
+   <p class="note" id="balNote" style="margin-bottom:0"></p>
   </div>
 
   <div class="label"><span>Wochenbilanz für Claude</span></div>
@@ -345,7 +360,7 @@ const numKg=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n
 function renderIch(){
   const w=[...me.weights].sort((a,b)=>a.d.localeCompare(b.d)),first=w[0]?.kg??null,last=w.at(-1)?.kg??null,goal=numKg(me.goal);
   $('curW').textContent=N(last);$('stStart').textContent=N(first);$('stDiff').textContent=first==null?'–':(last-first>0?'+':'')+N(last-first);$('stGoal').textContent=N(goal);
-  $('goal').value=me.goal||'';$('kcalGoal').value=me.kcalGoal||'';$('kcalGoal').placeholder=plan.kcalZiel?String(plan.kcalZiel):'z. B. 1600';
+  $('goal').value=me.goal||'';$('tdee').value=me.tdee||'';$('kcalGoal').value=me.kcalGoal||'';$('kcalGoal').placeholder=plan.kcalZiel?String(plan.kcalZiel):'z. B. 1600';
   if(!$('wDate').value)$('wDate').value=iso(today());
   $('wList').innerHTML=w.length?[...w].reverse().slice(0,12).map(x=>`<div class="wl"><span>${esc(longD(pd(x.d)))}</span><div>${N(x.kg)} kg<button data-delw="${x.d}" aria-label="Eintrag löschen">×</button></div></div>`).join('')
    :'<div class="wl"><span>Noch kein Eintrag. Trag oben dein Startgewicht ein.</span></div>';
@@ -362,6 +377,7 @@ function renderIch(){
 $('wForm').onsubmit=e=>{e.preventDefault();const kg=numKg($('wKg').value),d=$('wDate').value;if(kg==null||kg<25||kg>350||!d){$('wKg').focus();return}
   me.weights=me.weights.filter(x=>x.d!==d);me.weights.push({d,kg:Math.round(kg*10)/10});save();$('wKg').value='';render()};
 $('goal').onchange=()=>{me.goal=$('goal').value.trim();save();render()};
+$('tdee').onchange=()=>{me.tdee=$('tdee').value.trim();save();render()};
 $('kcalGoal').onchange=()=>{me.kcalGoal=$('kcalGoal').value.trim();save();render()};
 /* Schritte: pro Tag nachtragen, Wochen-Auswertung */
 const KCAL_STEP=0.04; // ca. 40 kcal pro 1.000 Schritte (Schätzung)
@@ -380,10 +396,25 @@ function renderSteps(){
   if(document.activeElement?.dataset?.steps==null)$('stepRows').innerHTML=rows.join('');
   const kcal=sum*KCAL_STEP;
   $('wkSteps').textContent=n?N(sum):'–';$('wkKcal').textContent=n?N(Math.round(kcal/10)*10):'–';$('wkKg').textContent=n?'≈ '+N(Math.round(kcal/7000*10)/10):'–';
+  renderBalance(mo);
   $('report').textContent=weekReport(mo);
   $('wkNote').textContent=n?`An ${n} von 7 Tagen eingetragen, im Schnitt ${N(Math.round(sum/n))} Schritte am Tag. Das sind ca. ${N(Math.round(kcal/n))} kcal extra pro Tag.`
     :'Trag die Schritte aus deiner Apple Watch ein, gern auch mehrere Tage auf einmal. Schätzung: ca. 40 kcal pro 1.000 Schritte.';
 }
+const tdee=()=>Number(String(me.tdee||'').replace(/\D/g,''))||2100;
+function balance(mo){const ti=today(),days=[];let eat=0,use=0;
+  for(let i=0;i<7;i++){const d=addD(mo,i),k=iso(d);if(d>ti)break;const e=me.eaten?.[k];if(e==null)continue;
+    const st=me.akt[k]?.steps,ex=st!=null?st*KCAL_STEP:0,u=tdee()+ex;eat+=e;use+=u;days.push({d,e,u,ex})}
+  return {days,eat,use,diff:use-eat,kg:(use-eat)/7000}}
+function renderBalance(mo){const b=balance(mo),r=x=>N(Math.round(x/10)*10);
+  $('balWeek').textContent=wkOff===0?'Diese Woche':$('wkTitle').textContent;
+  if(!b.days.length){['balEat','balUse','balDiff'].forEach(i=>$(i).textContent='–');$('balKg').textContent='–';$('balKgT').textContent='kg';$('balDays').innerHTML='';
+    $('balNote').textContent='Für diese Woche ist kein Essensplan gespeichert.';return}
+  $('balEat').textContent=r(b.eat);$('balUse').textContent=r(b.use);$('balDiff').textContent=(b.diff>0?'−':'+')+r(Math.abs(b.diff));
+  $('balKg').textContent='≈ '+N(Math.round(Math.abs(b.kg)*10)/10);$('balKgT').textContent=b.diff>=0?'kg Fett verloren':'kg zugenommen';
+  $('balDays').innerHTML='<div class="bd h"><span>Tag</span><span>Gegessen</span><span>Verbraucht</span><span>Differenz</span></div>'+
+    b.days.map(x=>`<div class="bd"><span>${WD[x.d.getDay()].slice(0,2)} ${x.d.getDate()}.</span><span>${r(x.e)}</span><span>${r(x.u)}</span><span class="${x.u-x.e>=0?'plus':'minus'}">${x.u-x.e>=0?'−':'+'}${r(Math.abs(x.u-x.e))}</span></div>`).join('');
+  $('balNote').textContent=`Bis heute ${b.days.length} ${b.days.length===1?'Tag':'Tage'}. Gegessen = dein Plan in der App. Verbraucht = ${N(tdee())} kcal am Tag plus deine Schritte. 7.000 kcal Differenz sind ungefähr 1 kg Fett. Wasser schwankt, darum zeigt die Waage oft etwas anderes.`}
 function weekReport(mo){
   const so=addD(mo,6),ti=today(),f=d=>`${d.getDate()}.${d.getMonth()+1}.`,L=[];
   L.push(`Wochenbilanz „Mein Plan“: ${f(mo)}–${f(so)}${so.getFullYear()}`);
@@ -400,6 +431,7 @@ function weekReport(mo){
     L.push(`Aktueller Essensplan (${plan.titel}): Ø ${N(a('kcal'))} kcal, ${N(a('eiweiss'))} g Eiweiß pro Tag`);
     const pr=plan.mealprep.filter(p=>p.datum>=iso(mo)&&p.datum<=iso(so));
     if(pr.length)L.push(`Mealprep: ${pr.filter((p,i)=>!prepLeft(plan.mealprep.indexOf(p))).length} von ${pr.length} erledigt`)}
+  {const b=balance(mo);if(b.days.length)L.push(`Kalorien-Bilanz (${b.days.length} Tage): gegessen ${N(Math.round(b.eat))}, verbraucht ${N(Math.round(b.use))}, Differenz ${N(Math.round(b.diff))} kcal, ca. ${N(Math.round(b.kg*10)/10)} kg`)}
   if(kcalGoal())L.push(`Kalorienziel: ${N(kcalGoal())} kcal pro Tag`);
   return L.join('\n');
 }
@@ -461,7 +493,8 @@ $('bkFile').onchange=async()=>{const f=$('bkFile').files[0];if(!f)return;let d=n
     me=Object.assign({checks:{},extra:{},weights:[],goal:'',kcalGoal:'',akt:{}},d.daten);save();$('bkMsg').textContent='Sicherung geladen.';render()},'Ja, laden')};
 
 /* ---------- Plan laden: neuer Wochenplan kommt automatisch ---------- */
-function usePlan(p){if(!p||!Array.isArray(p.tage)||!p.gerichte)return false;if(plan&&plan.id!==p.id)sel=null;plan=p;render();return true}
+function usePlan(p){if(!p||!Array.isArray(p.tage)||!p.gerichte)return false;if(plan&&plan.id!==p.id)sel=null;plan=p;
+  me.eaten=me.eaten||{};p.tage.forEach((t,i)=>{me.eaten[iso(dateOf(i))]=dayTotals(t).kcal});save();render();return true}
 try{usePlan(JSON.parse(localStorage.getItem(LSP)||'null'))}catch(e){}
 function load(){fetch('plan.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(p=>{if(usePlan(p))try{localStorage.setItem(LSP,JSON.stringify(p))}catch(e){}})
   .catch(()=>{if(!plan)$('tiles').innerHTML='<p class="msg">Der Plan konnte nicht geladen werden. Bitte einmal mit Internet öffnen.</p>'})}
