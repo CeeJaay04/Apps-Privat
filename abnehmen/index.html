@@ -145,7 +145,7 @@ body{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.or
 .tile{border:1.5px solid var(--goldline);color:var(--cream)}
 .tile .k,.tile .f span,.tile .f b small{color:rgba(255,248,230,.78)}
 .tile .chip{background:rgba(255,248,230,.9);color:var(--aub)}
-.tile.t-fruehstueck{background:var(--teal)}.tile.t-mittag{background:var(--sage)}.tile.t-abend{background:var(--aub)}.tile.t-snack{background:var(--pink)}
+.tile.t-fruehstueck{background:var(--teal)}.tile.t-nachmittag{background:var(--gold)}.tile.t-mittag{background:var(--sage)}.tile.t-abend{background:var(--aub)}.tile.t-snack{background:var(--pink)}
 .tile .n{font-family:Fraunces,Georgia,serif;font-style:italic}
 .dbtn.sel{background:var(--aub);color:var(--cream)}.dbtn.sel small{color:rgba(255,248,230,.75)}
 .dbtn.today:not(.sel){outline:1.5px solid var(--gold)}.dbtn i{background:var(--pink)}
@@ -264,7 +264,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const WD=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
 const MO=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
-const SLOTS=[['fruehstueck','Frühstück'],['mittag','Mittag'],['abend','Abend'],['snack','Snack']];
+const SLOTS=[['fruehstueck','Frühstück'],['mittag','Mittag'],['nachmittag','Nachmittag'],['abend','Abend'],['snack','Snack']];
 const TILE={abend:' big',snack:' slim'};
 const ic=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
 const CHECK=`<span class="box"><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></span>`;
@@ -308,7 +308,7 @@ function renderPlan(){
     return `<button class="dbtn${i===sel?' sel':''}${k===ti?' today':''}" data-day="${i}" aria-label="${esc(longD(dt))}"><small>${WD[dt.getDay()].slice(0,2)}</small><b>${dt.getDate()}</b>${mark?'<i></i>':''}</button>`}).join('');
   const sd=iso(dateOf(sel));$('dayLabel').textContent=sd===ti?'Heute':diff(sd)===1?'Morgen':WD[dateOf(sel).getDay()];
   $('tiles').innerHTML=SLOTS.map(([k,lab],i)=>{const g=dish(day[k]);if(!g)return '';
-    return `<button class="tile t-${k}${TILE[k]||''}" data-dish="${esc(day[k])}" data-slot="${lab}"><span class="k"><span>${lab}</span>${g.prep?'<span class="chip">Prep</span>':''}</span>
+    return `<button class="tile t-${k}${k==='fruehstueck'&&day.nachmittag?' slim':(TILE[k]||'')}" data-dish="${esc(day[k])}" data-slot="${lab}"><span class="k"><span>${lab}</span>${g.prep?'<span class="chip">Prep</span>':''}</span>
      <span class="n">${esc(g.name)}</span><span class="f"><b>${N(g.kcal)}<small>kcal</small></b><span>${N(g.eiweiss)} g Eiweiß</span></span></button>`}).join('');
   $('sum').innerHTML=`<div><b>${N(tot.kcal)}</b><span>kcal</span></div><div><b>${N(tot.eiweiss)}</b><span>Eiweiß</span></div><div><b>${N(tot.kh)}</b><span>Kohlenh.</span></div><div><b>${N(tot.fett)}</b><span>Fett</span></div>`;
   $('goalbar').hidden=!goal;if(goal)$('goalbar').firstChild.style.width=Math.min(100,tot.kcal/goal*100)+'%';
@@ -493,8 +493,12 @@ $('bkFile').onchange=async()=>{const f=$('bkFile').files[0];if(!f)return;let d=n
     me=Object.assign({checks:{},extra:{},weights:[],goal:'',kcalGoal:'',akt:{}},d.daten);save();$('bkMsg').textContent='Sicherung geladen.';render()},'Ja, laden')};
 
 /* ---------- Plan laden: neuer Wochenplan kommt automatisch ---------- */
-function usePlan(p){if(!p||!Array.isArray(p.tage)||!p.gerichte)return false;if(plan&&plan.id!==p.id)sel=null;plan=p;
-  me.eaten=me.eaten||{};p.tage.forEach((t,i)=>{me.eaten[iso(dateOf(i))]=dayTotals(t).kcal});save();render();return true}
+function logEaten(pl){if(!pl||!Array.isArray(pl.tage))return;me.eaten=me.eaten||{};
+  pl.tage.forEach((t,i)=>{let k=0;for(const[s]of SLOTS)k+=Number(pl.gerichte?.[t[s]]?.kcal)||0;me.eaten[iso(addD(pd(pl.start),i))]=k})}
+function usePlan(p){if(!p||!Array.isArray(p.tage)||!p.gerichte)return false;
+  logEaten(p);logEaten(p.naechste);save();
+  if(p.naechste&&Array.isArray(p.naechste.tage)&&today()>=pd(p.naechste.start))p=p.naechste;
+  if(plan&&plan.id!==p.id)sel=null;plan=p;render();return true}
 try{usePlan(JSON.parse(localStorage.getItem(LSP)||'null'))}catch(e){}
 function load(){fetch('plan.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(p=>{if(usePlan(p))try{localStorage.setItem(LSP,JSON.stringify(p))}catch(e){}})
   .catch(()=>{if(!plan)$('tiles').innerHTML='<p class="msg">Der Plan konnte nicht geladen werden. Bitte einmal mit Internet öffnen.</p>'})}

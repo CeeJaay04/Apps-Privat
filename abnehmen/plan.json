@@ -512,28 +512,34 @@
   },
   {
    "datum": "2026-12-19",
-   "fuer": "für Samstag und Sonntag und das Mealprep am Sonntag (Montag bis Mittwoch)",
+   "fuer": "für Samstag und Sonntag und das Mealprep am Sonntag (neuer Plan, Montag bis Mittwoch)",
    "artikel": [
     {
      "kat": "Gefrierfach",
      "name": "Hähnchenbrust auftauen",
-     "menge": "3 Portionen",
-     "tipp": "Aus der 2-kg-Packung vom Mittwoch, am Samstagabend in den Kühlschrank legen."
+     "menge": "ca. 600 g",
+     "tipp": "Am Samstagabend in den Kühlschrank legen. Was im Gefrierfach fehlt, frisch dazukaufen."
+    },
+    {
+     "kat": "Gefrierfach",
+     "name": "3 Zucchini-Hack-Pfannen",
+     "menge": "für Montag bis Mittwoch",
+     "tipp": "Die übrig gebliebenen Pfannen, jeweils am Vorabend auftauen."
     },
     {
      "kat": "Metzger",
      "name": "Rinderhack 5 % Fett",
-     "menge": "850 g"
+     "menge": "400 g"
     },
     {
      "kat": "Gemüse",
      "name": "Zucchini",
-     "menge": "9 Stück (ca. 1,7 kg)"
+     "menge": "4 Stück (ca. 800 g)"
     },
     {
      "kat": "Gemüse",
      "name": "Paprika",
-     "menge": "2 Stück"
+     "menge": "3 Stück"
     },
     {
      "kat": "Gemüse",
@@ -558,22 +564,17 @@
     {
      "kat": "Gemüse",
      "name": "Cherrytomaten",
-     "menge": "2 Schalen (je 250 g)"
-    },
-    {
-     "kat": "Gemüse",
-     "name": "Möhren oder Kohlrabi",
-     "menge": "300 g"
-    },
-    {
-     "kat": "Kühlregal",
-     "name": "Feta",
-     "menge": "1 Packung (200 g)"
+     "menge": "1 Schale (250 g)"
     },
     {
      "kat": "Kühlregal",
      "name": "Eier",
      "menge": "1 Packung (6 Stück)"
+    },
+    {
+     "kat": "Kühlregal",
+     "name": "Feta",
+     "menge": "1 Packung (200 g)"
     },
     {
      "kat": "Kühlregal",
@@ -583,13 +584,13 @@
     {
      "kat": "Kühlregal",
      "name": "Milch 1,5 % laktosefrei",
-     "menge": "1 Liter"
+     "menge": "2 Liter"
     },
     {
      "kat": "Kühlregal",
-     "name": "Skyr natur",
-     "menge": "2 Becher (je 500 g)",
-     "tipp": "Lidl Milbona pur. Für die Soße und den Snack."
+     "name": "Griechischer Joghurt 10 % (Lidl)",
+     "menge": "1 Becher",
+     "tipp": "Für 1–2 EL am Tag zum Essen dazu."
     },
     {
      "kat": "Kühlregal",
@@ -597,19 +598,15 @@
      "menge": "2 Becher (je 200 g)"
     },
     {
-     "kat": "Kühlregal",
-     "name": "Protein-Pudding",
-     "menge": "1 Becher"
-    },
-    {
-     "kat": "Tiefkühl",
-     "name": "Beeren",
-     "menge": "1 Beutel"
+     "kat": "Vorrat",
+     "name": "Walnüsse",
+     "menge": "1 Packung (200 g)",
+     "tipp": "Neu: gegen Heißhunger, 15 g am Tag."
     },
     {
      "kat": "Vorrat",
      "name": "Passierte Tomaten",
-     "menge": "3 Packungen (je 500 g)"
+     "menge": "1 Packung (500 g)"
     },
     {
      "kat": "Vorrat",
@@ -659,16 +656,14 @@
   {
    "datum": "2026-12-20",
    "zeit": "Sonntag",
-   "dauer": "ca. 60 Minuten",
-   "ergebnis": "3 × Bowl, 3 × Zucchini-Hack-Pfanne (Montag bis Mittwoch nächste Woche)",
+   "dauer": "ca. 45 Minuten",
+   "ergebnis": "3 Bowls: je 1 große + 1 kleine Dose (Montag bis Mittwoch, neuer Plan)",
    "schritte": [
-    "Reis kochen: 225 g roh",
-    "540 g Hähnchen würzen und in der Pfanne braten, Paprika und Brokkoli (450 g) mitgaren oder dämpfen",
-    "Skyr-Senf-Soße: 300 g Skyr pur mit 3 EL Senf verrühren, in kleine Döschen füllen",
-    "3 Bowls in Dosen füllen (Soße extra lassen)",
-    "450 g Rinderhack mit Zwiebel anbraten, 900 g Zucchini dazu, 600 g passierte Tomaten, 10 Min köcheln",
-    "In 3 Dosen füllen, Feta (120 g) erst beim Essen darüber bröseln",
-    "Alles beschriften und in den Kühlschrank stellen"
+    "Reis kochen: 240 g roh",
+    "600 g Hähnchen braten, Paprika und Brokkoli (750 g) dämpfen",
+    "Pro Tag 1 große Dose (⅔) für Arbeit/Schule und 1 kleine Dose (⅓) für zu Hause",
+    "7 kleine Tüten mit je 15 g Walnüssen abpacken",
+    "Die Zucchini-Hack-Pfanne für Montag aus dem Gefrierfach in den Kühlschrank stellen"
    ]
   }
  ],
@@ -679,5 +674,370 @@
    "preis": "16,49 € (ca. 8,25 €/kg)",
    "ab": "14.12."
   }
- ]
+ ],
+ "naechste": {
+  "id": "2026-12-21",
+  "titel": "KW 52 · 21.–27. Dezember",
+  "start": "2026-12-21",
+  "kcalZiel": null,
+  "hinweis": "Neuer Plan: 1.400–1.500 kcal, eine Bowl aufgeteilt: ⅔ auf der Arbeit, ⅓ nach dem Heimkommen, Walnüsse und griechischer Joghurt als Snack.",
+  "gerichte": {
+   "shake": {
+    "name": "More Protein Shake mit Milch",
+    "kcal": 240,
+    "eiweiss": 31,
+    "kh": 15,
+    "fett": 5,
+    "zutaten": [
+     {
+      "name": "More Protein Shake (Dark Cookie Crumble oder Hazelnut Crispy)",
+      "menge": "1 Portion"
+     },
+     {
+      "name": "Milch 1,5 % laktosefrei",
+      "menge": "250 ml"
+     }
+    ],
+    "info": "6:00 · in 1 Minute fertig"
+   },
+   "ruehrei": {
+    "name": "Rührei mit Schwarzbrot und Gurke",
+    "kcal": 265,
+    "eiweiss": 17,
+    "kh": 20,
+    "fett": 11,
+    "zutaten": [
+     {
+      "name": "Eier",
+      "menge": "2 Stück"
+     },
+     {
+      "name": "Schwarzbrot",
+      "menge": "1 Scheibe"
+     },
+     {
+      "name": "Gurke",
+      "menge": "½ Stück"
+     }
+    ],
+    "info": "Wochenende"
+   },
+   "bowl": {
+    "name": "Hähnchen-Reis-Bowl, große Dose (⅔)",
+    "kcal": 415,
+    "eiweiss": 37,
+    "kh": 51,
+    "fett": 6,
+    "zutaten": [
+     {
+      "name": "Hähnchenbrustfilet",
+      "menge": "130 g"
+     },
+     {
+      "name": "Reis (roh)",
+      "menge": "55 g"
+     },
+     {
+      "name": "Paprika und Brokkoli",
+      "menge": "170 g"
+     },
+     {
+      "name": "Öl zum Braten",
+      "menge": "etwas"
+     },
+     {
+      "name": "Salz, Pfeffer, Paprikapulver",
+      "menge": "etwas"
+     }
+    ],
+    "info": "Arbeit oder Schule. Eine Bowl, aufgeteilt: ⅔ große Dose, ⅓ kleine Dose für zu Hause.",
+    "prep": true
+   },
+   "bowl2": {
+    "name": "Hähnchen-Reis-Bowl, kleine Dose (⅓)",
+    "kcal": 205,
+    "eiweiss": 19,
+    "kh": 23,
+    "fett": 3,
+    "zutaten": [
+     {
+      "name": "Hähnchenbrustfilet",
+      "menge": "70 g"
+     },
+     {
+      "name": "Reis (roh)",
+      "menge": "25 g"
+     },
+     {
+      "name": "Paprika und Brokkoli",
+      "menge": "80 g"
+     }
+    ],
+    "info": "gleich nach dem Heimkommen, steht fertig im Kühlschrank",
+    "prep": true
+   },
+   "box": {
+    "name": "Heimkomm-Box: Eier, Schafskäse und Gemüse",
+    "kcal": 265,
+    "eiweiss": 20,
+    "kh": 6,
+    "fett": 18,
+    "zutaten": [
+     {
+      "name": "Eier, hart gekocht",
+      "menge": "2 Stück"
+     },
+     {
+      "name": "Schafskäse (Feta)",
+      "menge": "30 g"
+     },
+     {
+      "name": "Gurke und Cherrytomaten",
+      "menge": "200 g"
+     },
+     {
+      "name": "Salz, Pfeffer, Chiliflocken",
+      "menge": "etwas"
+     }
+    ],
+    "info": "gleich nach dem Heimkommen essen, steht fertig im Kühlschrank",
+    "prep": true
+   },
+   "pfanne_tk": {
+    "name": "Zucchini-Hack-Pfanne aus dem Gefrierfach",
+    "kcal": 475,
+    "eiweiss": 45,
+    "kh": 18,
+    "fett": 22,
+    "zutaten": [
+     {
+      "name": "Zucchini-Hack-Pfanne vom letzten Mealprep",
+      "menge": "1 Dose"
+     },
+     {
+      "name": "Feta",
+      "menge": "40 g"
+     }
+    ],
+    "info": "am Vorabend in den Kühlschrank zum Auftauen"
+   },
+   "pfanne": {
+    "name": "Zucchini-Hack-Pfanne, kleine Portion",
+    "kcal": 400,
+    "eiweiss": 37,
+    "kh": 17,
+    "fett": 18,
+    "zutaten": [
+     {
+      "name": "Rinderhack 5 % Fett",
+      "menge": "125 g"
+     },
+     {
+      "name": "Zucchini",
+      "menge": "300 g"
+     },
+     {
+      "name": "Passierte Tomaten",
+      "menge": "200 g"
+     },
+     {
+      "name": "Feta",
+      "menge": "25 g"
+     },
+     {
+      "name": "Zwiebel",
+      "menge": "½ Stück"
+     },
+     {
+      "name": "Öl",
+      "menge": "1 TL"
+     },
+     {
+      "name": "Knoblauch, Oregano",
+      "menge": "etwas"
+     }
+    ],
+    "info": "viel Menge, wenig Kohlenhydrate",
+    "prep": true
+   },
+   "nuesse": {
+    "name": "Walnüsse und griechischer Joghurt",
+    "kcal": 150,
+    "eiweiss": 4,
+    "kh": 3,
+    "fett": 14,
+    "zutaten": [
+     {
+      "name": "Walnüsse",
+      "menge": "15 g"
+     },
+     {
+      "name": "Griechischer Joghurt 10 % (Lidl)",
+      "menge": "2 EL (ca. 40 g)"
+     }
+    ],
+    "info": "wann du willst: Nüsse gegen Heißhunger, Joghurt gern zum Essen dazu"
+   }
+  },
+  "tage": [
+   {
+    "tag": "Montag",
+    "fruehstueck": "shake",
+    "mittag": "bowl",
+    "nachmittag": "bowl2",
+    "abend": "pfanne_tk",
+    "snack": "nuesse"
+   },
+   {
+    "tag": "Dienstag",
+    "fruehstueck": "shake",
+    "mittag": "bowl",
+    "nachmittag": "bowl2",
+    "abend": "pfanne_tk",
+    "snack": "nuesse"
+   },
+   {
+    "tag": "Mittwoch",
+    "fruehstueck": "shake",
+    "mittag": "bowl",
+    "nachmittag": "bowl2",
+    "abend": "pfanne_tk",
+    "snack": "nuesse"
+   },
+   {
+    "tag": "Donnerstag",
+    "fruehstueck": "shake",
+    "mittag": "bowl",
+    "nachmittag": "bowl2",
+    "abend": "pfanne",
+    "snack": "nuesse"
+   },
+   {
+    "tag": "Freitag",
+    "fruehstueck": "shake",
+    "mittag": "bowl",
+    "nachmittag": "bowl2",
+    "abend": "pfanne",
+    "snack": "nuesse"
+   },
+   {
+    "tag": "Samstag",
+    "fruehstueck": "ruehrei",
+    "mittag": "bowl",
+    "nachmittag": "bowl2",
+    "abend": "pfanne",
+    "snack": "nuesse"
+   },
+   {
+    "tag": "Sonntag",
+    "fruehstueck": "ruehrei",
+    "mittag": "bowl",
+    "nachmittag": "bowl2",
+    "abend": "pfanne",
+    "snack": "nuesse"
+   }
+  ],
+  "einkauf": [
+   {
+    "datum": "2026-12-23",
+    "fuer": "für Donnerstag bis Sonntag (Feiertage!) und das Mealprep am Mittwochabend",
+    "artikel": [
+     {
+      "kat": "Gefrierfach",
+      "name": "Hähnchenbrust auftauen",
+      "menge": "Rest aus dem Gefrierfach",
+      "tipp": "Für 4 Bowls (Do bis So) brauchst du ca. 800 g. Was im Gefrierfach fehlt, frisch dazukaufen."
+     },
+     {
+      "kat": "Metzger",
+      "name": "Rinderhack 5 % Fett",
+      "menge": "500 g",
+      "tipp": "Heiligabend schließen viele Läden mittags, 25. und 26. ist zu. Lieber heute alles holen."
+     },
+     {
+      "kat": "Gemüse",
+      "name": "Zucchini",
+      "menge": "6 Stück (ca. 1,2 kg)"
+     },
+     {
+      "kat": "Gemüse",
+      "name": "Paprika",
+      "menge": "2 Stück"
+     },
+     {
+      "kat": "Gemüse",
+      "name": "Brokkoli",
+      "menge": "1 Kopf"
+     },
+     {
+      "kat": "Gemüse",
+      "name": "Zwiebeln",
+      "menge": "nur falls leer"
+     },
+     {
+      "kat": "Gemüse",
+      "name": "Brokkoli extra",
+      "menge": "1 Kopf"
+     },
+     {
+      "kat": "Kühlregal",
+      "name": "Eier",
+      "menge": "1 Packung (6 Stück)"
+     },
+     {
+      "kat": "Kühlregal",
+      "name": "Feta",
+      "menge": "1 Packung (200 g)"
+     },
+     {
+      "kat": "Vorrat",
+      "name": "Reis",
+      "menge": "nur falls leer"
+     },
+     {
+      "kat": "Kühlregal",
+      "name": "Griechischer Joghurt 10 % (Lidl)",
+      "menge": "nur falls leer"
+     },
+     {
+      "kat": "Kühlregal",
+      "name": "Milch 1,5 % laktosefrei",
+      "menge": "1 Liter"
+     },
+     {
+      "kat": "Vorrat",
+      "name": "Passierte Tomaten",
+      "menge": "2 Packungen (je 500 g)"
+     },
+     {
+      "kat": "Vorrat",
+      "name": "Walnüsse",
+      "menge": "nur falls leer"
+     },
+     {
+      "kat": "Vorrat",
+      "name": "Schwarzbrot",
+      "menge": "nur falls leer"
+     }
+    ]
+   }
+  ],
+  "mealprep": [
+   {
+    "datum": "2026-12-23",
+    "zeit": "Mittwochabend",
+    "dauer": "ca. 45 Minuten",
+    "ergebnis": "2 Bowls (je groß + klein), 2 × Pfanne (Donnerstag und Freitag)",
+    "schritte": [
+     "Reis kochen: 160 g roh",
+     "400 g Hähnchen braten, Paprika und Brokkoli (500 g) dämpfen",
+     "Pro Tag 1 große Dose (⅔) für die Arbeit und 1 kleine Dose (⅓) für zu Hause füllen",
+     "250 g Rinderhack mit Zwiebel anbraten, 600 g Zucchini und 400 g passierte Tomaten dazu, 10 Min köcheln",
+     "In 2 Dosen füllen, Feta erst beim Essen",
+     "Alles beschriften und in den Kühlschrank stellen"
+    ]
+   }
+  ],
+  "angebote": []
+ }
 }
