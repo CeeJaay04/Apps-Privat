@@ -366,6 +366,50 @@
     }
    ],
    "info": "Schätzwerte: Köfte ca. 90 kcal pro Stück, je nach Größe"
+  },
+  "brot_gouda": {
+   "name": "Schwarzbrot mit Gouda",
+   "kcal": 375,
+   "eiweiss": 18,
+   "kh": 44,
+   "fett": 13,
+   "zutaten": [
+    {
+     "name": "Schwarzbrot (117 kcal pro Scheibe)",
+     "menge": "2 Scheiben"
+    },
+    {
+     "name": "Gouda jung in Scheiben (Lidl)",
+     "menge": "2 Scheiben"
+    }
+   ],
+   "info": "ohne Butter"
+  },
+  "bowl_pur": {
+   "name": "Hähnchen-Reis-Bowl ohne Soße",
+   "kcal": 580,
+   "eiweiss": 52,
+   "kh": 67,
+   "fett": 12,
+   "zutaten": [
+    {
+     "name": "Reis (roh)",
+     "menge": "75 g"
+    },
+    {
+     "name": "Hähnchenbrustfilet",
+     "menge": "180 g"
+    },
+    {
+     "name": "Paprika und Brokkoli",
+     "menge": "150 g"
+    },
+    {
+     "name": "Öl",
+     "menge": "1 TL"
+    }
+   ],
+   "info": "aus dem Mealprep, ohne Skyr-Senf-Soße"
   }
  },
  "tage": [
@@ -398,8 +442,8 @@
   },
   {
    "tag": "Freitag",
-   "fruehstueck": "koernerbrot",
-   "snack": "huettenkaese"
+   "fruehstueck": "brot_gouda",
+   "mittag": "bowl_pur"
   },
   {
    "tag": "Samstag",
