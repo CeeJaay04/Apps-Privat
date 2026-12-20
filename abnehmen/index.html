@@ -207,14 +207,16 @@ nav{background:rgba(247,240,221,.92);border-top:1px solid var(--goldline)}nav bu
    <button class="primary" style="width:100%">Eintragen</button></form></div>
   <div class="card" id="wList"></div>
   <div class="card pad"><div class="fields" style="margin:0"><label>Zielgewicht (kg)<input id="goal" inputmode="decimal" placeholder="optional"></label><label>Kalorien pro Tag<input id="kcalGoal" inputmode="numeric" placeholder="z. B. 1600"></label></div>
-   <div class="fields" style="margin:14px 0 0;grid-template-columns:1fr"><label>Verbrauch pro Tag ohne Schritte (kcal)<input id="tdee" inputmode="numeric" placeholder="2100"></label></div></div>
+   <div class="fields" style="margin:14px 0 0;grid-template-columns:1fr"><label>Verbrauch pro Tag (kcal)<input id="tdee" inputmode="numeric" placeholder="2100"></label></div></div>
 
+  <div hidden>
   <div class="label"><span>Schritte</span></div>
   <div class="card pad">
    <div class="wk"><button id="wkPrev" aria-label="Woche zurück">‹</button><div><b id="wkTitle"></b><span id="wkSub"></span></div><button id="wkNext" aria-label="Woche vor">›</button></div>
    <div id="stepRows"></div>
    <div class="mini"><div><b id="wkSteps">–</b><span>Schritte</span></div><div><b id="wkKcal">–</b><span>kcal extra</span></div><div><b id="wkKg">–</b><span>kg Fett</span></div></div>
    <p class="note" id="wkNote" style="margin-bottom:0"></p>
+  </div>
   </div>
 
   <div class="label"><span>Kalorien-Bilanz</span><span id="balWeek"></span></div>
@@ -414,7 +416,7 @@ function renderBalance(mo){const b=balance(mo),r=x=>N(Math.round(x/10)*10);
   $('balKg').textContent='≈ '+N(Math.round(Math.abs(b.kg)*10)/10);$('balKgT').textContent=b.diff>=0?'kg Fett verloren':'kg zugenommen';
   $('balDays').innerHTML='<div class="bd h"><span>Tag</span><span>Gegessen</span><span>Verbraucht</span><span>Differenz</span></div>'+
     b.days.map(x=>`<div class="bd"><span>${WD[x.d.getDay()].slice(0,2)} ${x.d.getDate()}.</span><span>${r(x.e)}</span><span>${r(x.u)}</span><span class="${x.u-x.e>=0?'plus':'minus'}">${x.u-x.e>=0?'−':'+'}${r(Math.abs(x.u-x.e))}</span></div>`).join('');
-  $('balNote').textContent=`Bis heute ${b.days.length} ${b.days.length===1?'Tag':'Tage'}. Gegessen = dein Plan in der App. Verbraucht = ${N(tdee())} kcal am Tag plus deine Schritte. 7.000 kcal Differenz sind ungefähr 1 kg Fett. Wasser schwankt, darum zeigt die Waage oft etwas anderes.`}
+  $('balNote').textContent=`Bis heute ${b.days.length} ${b.days.length===1?'Tag':'Tage'}. Gegessen = dein Plan in der App. Verbraucht = ${N(tdee())} kcal am Tag. 7.000 kcal Differenz sind ungefähr 1 kg Fett. Wasser schwankt, darum zeigt die Waage oft etwas anderes.`}
 function weekReport(mo){
   const so=addD(mo,6),ti=today(),f=d=>`${d.getDate()}.${d.getMonth()+1}.`,L=[];
   L.push(`Wochenbilanz „Mein Plan“: ${f(mo)}–${f(so)}${so.getFullYear()}`);
@@ -425,7 +427,7 @@ function weekReport(mo){
   if(w.length)L.push(`Start: ${N(w[0].kg)} kg (${f(pd(w[0].d))})${me.goal?`, Ziel: ${me.goal} kg`:''}`);
   let sum=0,n=0;const days=[];
   for(let i=0;i<7;i++){const d=addD(mo,i),v=me.akt[iso(d)]?.steps;if(d>ti)continue;if(v!=null){sum+=v;n++}days.push(`${WD[d.getDay()].slice(0,2)} ${v!=null?N(v):'–'}`)}
-  L.push(`Schritte: ${days.join(', ')}`);
+  if(n)L.push(`Schritte: ${days.join(', ')}`);
   if(n)L.push(`Schritte gesamt: ${N(sum)} (Ø ${N(Math.round(sum/n))} pro Tag, an ${n} Tagen), ca. ${N(Math.round(sum*KCAL_STEP/10)*10)} kcal extra`);
   if(plan){const tt=plan.tage.map(dayTotals),a=k=>Math.round(tt.reduce((x,t)=>x+t[k],0)/tt.length);
     L.push(`Aktueller Essensplan (${plan.titel}): Ø ${N(a('kcal'))} kcal, ${N(a('eiweiss'))} g Eiweiß pro Tag`);
