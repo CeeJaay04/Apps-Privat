@@ -162,7 +162,7 @@ ${feld('f-kosten', 'Flug und Hotel in Euro (optional)', f.kosten ? punkt(f.koste
 <div class="knoepfe"><button class="voll">${f.id ? 'Speichern' : 'Reise eintragen'}</button>${knopf('abbrechen', 'Abbrechen')}<span class="fehler" role="alert" id="fehler"></span></div></form>`;
 }
 const MENSCH = 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.5a3.5 3.5 0 0 1 0 6.3M18 14.5c2.100.9 3.500 2.800 3.500 5.500';
-const reiseListe = (l) => `<div class="reisen">${l.map((r) => { const a = datum(r.von); return `<button type="button" data-tat="reise" data-id="${r.id}" style="--c:${r.farbe}" class="${V.seite === 'reisen' && reise()?.id === r.id ? 'an' : ''}"><span class="blatt" aria-hidden="true"><i>${MONATE[a.getMonth()].slice(0, 3)}</i>${a.getDate()}</span><span class="wo"><strong>${esc(r.stadt)}</strong><b>${esc(r.land)}</b></span><span class="wann">${zeitraum(r)}</span>${r.mit ? `<span class="mit">${icon(MENSCH)}Mit ${esc(r.mit)}</span>` : ''}</button>`; }).join('')}</div>`;
+const reiseListe = (l) => `<div class="reisen">${l.map((r) => { const a = datum(r.von); return `<button type="button" data-tat="reise" data-id="${r.id}" style="--c:${r.farbe}" class="${V.seite === 'reisen' && reise()?.id === r.id ? 'an' : ''}"><span class="blatt" aria-hidden="true">${a.getDate()}<i>${MONATE[a.getMonth()].slice(0, 3)}</i></span><span class="wo"><strong>${esc(r.stadt)}</strong><b>${esc(r.land)}</b></span><span class="wann">${zeitraum(r)}</span>${r.mit ? `<span class="mit">${icon(MENSCH)}Mit ${esc(r.mit)}</span>` : ''}</button>`; }).join('')}</div>`;
 
 /* ---------- Karte ---------- */
 let KARTE = null, STAEDTE = null;
