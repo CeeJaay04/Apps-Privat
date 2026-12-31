@@ -311,9 +311,10 @@ function aufteilung(x) {
     (rest < 0 ? `<p class="fehler">${eur(-rest)} mehr verteilt, als im Monat kommt.</p>` : zeile(ichIst(person(x.fuer)) ? 'Bleibt mir' : 'Bleibt', eur(rest)));
 }
 const herkunft = (x) => `<b>${esc(x.name || 'Ohne Überschrift')}</b><span class="zahl">${eur(x.summe)} von ${ichIst(person(x.fuer)) ? 'mir' : esc(wen(person(x.fuer)))}</span>`;
+const mitText = (x) => !x.geteilt.length ? 'Mit wem?' : x.geteilt.length === 1 ? wen(person(x.geteilt[0].mit)) : x.geteilt.length + ' Personen';
 function teilen(x) {
   const an = x.geteilt.length > 0 || V.teilen === x.id, andere = S.personen.filter((p) => p.id !== x.fuer);
-  return `<div class="teilen"><label class="haken"><input type="checkbox" data-teilen="${x.id}"${an ? ' checked' : ''}>Teilen</label>${!an ? '' : andere.length ? `<div class="mit" role="group" aria-label="Teilen mit">${andere.map((p) => `<button type="button" data-tat="teilmit" data-id="${x.id}" data-mit="${p.id}" aria-pressed="${x.geteilt.some((g) => g.mit === p.id)}">${esc(wen(p))}</button>`).join('')}</div>` : '<p class="mut">Füge oben zuerst eine Person hinzu.</p>'}</div>`;
+  return `<div class="teilen"><label class="haken"><input type="checkbox" data-teilen="${x.id}"${an ? ' checked' : ''}>Teilen</label>${!an ? '' : andere.length ? `<details class="mit"${x.geteilt.length ? '' : ' open'}><summary><span id="mit-${x.id}">${esc(mitText(x))}</span></summary><div role="group" aria-label="Teilen mit">${andere.map((p) => `<button type="button" data-tat="teilmit" data-id="${x.id}" data-mit="${p.id}" aria-pressed="${x.geteilt.some((g) => g.mit === p.id)}">${esc(wen(p))}</button>`).join('')}</div></details>` : '<span class="mut klein">Erst Person hinzufügen</span>'}</div>`;
 }
 function invNeu() {
   S.personen.forEach((p) => {
@@ -321,7 +322,7 @@ function invNeu() {
     document.querySelectorAll(`option[value="${p.id}"],.ptabs [data-id="${p.id}"],.mit [data-mit="${p.id}"]`).forEach((e) => { e.textContent = wen(p); });
   });
   S.investitionen.forEach((x) => {
-    $('#teil-' + x.id).innerHTML = aufteilung(x);
+    $('#teil-' + x.id).innerHTML = aufteilung(x); const m = $('#mit-' + x.id); if (m) m.textContent = mitText(x);
     x.geteilt.forEach((g) => { $(`#her-${x.id}-${g.mit}`).innerHTML = herkunft(x); });
   });
 }
@@ -415,6 +416,31 @@ function fensterEingabe(el) {
   else f[k] = k === 'wann' ? +w : w;
   sichern();
 }
+/* Ein Link mit #hinzu=… bringt ein fertiges Investment mit. Die Daten stehen nur hinter dem #, sie gehen an keinen Server.
+   Eingetragen wird erst nach einem Klick, vorhandene Einträge werden nie überschrieben. */
+let H0 = null;
+const hinzuFenster = document.createElement('dialog'); hinzuFenster.id = 'hinzufenster'; hinzuFenster.setAttribute('aria-label', 'Investment eintragen'); document.body.append(hinzuFenster);
+function hinzuLesen() {
+  const m = location.hash.match(/^#hinzu=([\w-]+)$/); if (!m) return;
+  history.replaceState(null, '', '#investitionen');
+  try {
+    const o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0))));
+    const x = pruefen({ investitionen: [o] }).investitionen[0]; if (!x.toepfe.length) throw 0;
+    H0 = { x, wem: (S.personen.find(ichIst) || S.personen[0]).id };
+  } catch (_) { melde('Dieser Link ist unvollständig. Kopier ihn noch einmal ganz.', 7000); }
+}
+function hinzuMalen() {
+  const { x, wem } = H0, p = person(wem), namen = (y) => y.toepfe.map((t) => klein(t.name.trim())).sort().join('|'), frei = invVon(p).filter((y) => !y.toepfe.length), da = S.investitionen.some((y) => namen(y) === namen(x));
+  const leer = S.beispiel ? 'Hier stehen gerade nur die Beispiele.' : !S.budget && !S.investitionen.length && !S.immobilien.length ? 'In diesem Browser hast du noch nichts eingetragen.' : '';
+  hinzuFenster.innerHTML = `<div class="fkopf"><h2>${x.toepfe.length} Töpfe eintragen</h2><button type="button" class="x" data-tat="hinzuzu" aria-label="Schließen">×</button></div>
+${leer ? `<p class="hinweis">${leer} Benutzt du sonst einen anderen Browser, dann öffne den Link dort.</p>` : ''}${da ? '<p class="hinweis">Diese Töpfe stehen schon bei dir. Du würdest sie doppelt eintragen.</p>' : ''}
+<div class="aleg">${x.toepfe.map((t) => `<div>${punktT(t)}<span>${esc(topfName(t))}</span><b class="zahl">${eur(topfSumme(t))}</b></div>`).join('')}<div class="hsumme"><span>Gesamt</span><b class="zahl">${eur(summe(x.toepfe.map(topfSumme)))}</b></div></div>
+${S.personen.length > 1 ? `<div class="feld"><label for="hinzu-wem">Bei wem?</label><select id="hinzu-wem">${S.personen.map((q) => `<option value="${q.id}"${q.id === wem ? ' selected' : ''}>${esc(wen(q))}</option>`).join('')}</select></div>` : ''}
+<div class="hknoepfe">${frei.map((y) => knopf('hinzuin', `In „${esc(y.name.trim() || 'Ohne Überschrift')}“ einbauen (${eur(y.summe)})`, 'invneu', `data-id="${y.id}"`)).join('')}${knopf('hinzuneu', 'Als neues Investment eintragen', 'voll')}</div><p class="mut klein">Was du schon eingetragen hast, bleibt erhalten.</p>`;
+}
+function hinzuZeigen() { if (!H0) return; hinzuMalen(); if (!hinzuFenster.open) hinzuFenster.showModal(); }
+function hinzuFertig(id) { V.person = H0.wem; H0 = null; hinzuFenster.close(); if (!sichern()) return; history.pushState(null, '', '#investitionen/' + id); wechsel(); melde('Eingetragen.'); }
+hinzuFenster.addEventListener('close', () => { H0 = null; });
 const invOffen = () => finde('investitionen:' + V.inv);
 
 /* Kreis mit Anfangsbuchstabe, gleiche Person = gleiche Farbe */
@@ -586,8 +612,10 @@ function malen() {
   const g = $('.weltkarte.gross'); if (g) karteBedienen(g);
 }
 function wechsel() {
+  hinzuLesen();
   const [k, i = null] = location.hash.slice(1).split('/'), n = SEITEN.some((s) => s[0] === k) ? k : 'uebersicht';
   if (n !== V.seite || i !== V.inv) { if (topfFenster.open) topfFenster.close(); V.inv = i; formZu(); V.frage = V.setzen = V.sicht = V.autoNeu = null; V.jahr = V.monat = null; V.seite = n; malen(); window.scrollTo({ top: 0, behavior: 'instant' }); $('h1').focus({ preventScroll: true }); }
+  hinzuZeigen();
 }
 function gehe(k) { if (V.seite === k) malen(); else { history.pushState(null, '', '#' + k); wechsel(); } }
 function formZu() { if (V.form?.vorschau) URL.revokeObjectURL(V.form.vorschau); V.form = null; }
@@ -610,10 +638,13 @@ const T = {
     const x = finde('investitionen:' + d.id), da = x.geteilt.some((g) => g.mit === d.mit);
     x.geteilt = da ? x.geteilt.filter((g) => g.mit !== d.mit) : [...x.geteilt, { mit: d.mit, monat: 0 }]; V.teilen = x.id; sichern(); malen();
     if (!da) melde(`Steht jetzt auch bei ${wen(person(d.mit))}. Trag dort den Monatsbetrag ein.`, 6000);
-    $(`[data-tat="teilmit"][data-id="${d.id}"][data-mit="${d.mit}"]`)?.focus({ preventScroll: true });
+    $('#mit-' + x.id)?.parentNode.focus({ preventScroll: true });
   },
   kaltag: (d) => { const f = V.form; if (f.von && !f.bis && d.tag >= f.von) f.bis = d.tag; else { f.von = d.tag; f.bis = ''; } $('#fehler').textContent = ''; kalMalen(`[data-tag="${d.tag}"]`); },
   kalweiter: (d) => { V.form.kal += +d.n; kalMalen(`[data-tat=kalweiter][data-n="${d.n}"]`); },
+  hinzuzu: () => hinzuFenster.close(),
+  hinzuneu: () => { const x = { ...H0.x, fuer: H0.wem }; S.investitionen.push(x); hinzuFertig(x.id); },
+  hinzuin: (d) => { const y = finde('investitionen:' + d.id), { x } = H0; y.toepfe = x.toepfe; y.gebuehr = x.gebuehr; y.fluss = x.fluss; if (!y.summe) y.summe = x.summe; auszahlen(y, false); hinzuFertig(y.id); },
   zuperson: (d) => { V.person = d.id; gehe('investitionen'); },
   personauf: (d) => { V.person = d.id; malen(); $(`.ptabs [data-id="${d.id}"]`)?.focus(); },
   kachel: (d) => { const x = { id: neuId(), name: '', summe: 0, ...{ schulden: { bezahlt: 0 }, ausgaben: { an: '' }, investitionen: { monat: 0, fuer: d.fuer, geteilt: [], toepfe: [], fluss: [], gebuehr: 0 } }[d.art] }; S[d.art].push(x); sichern(); malen(); const e = $(`.titel[data-inv="${x.id}"]`); e.focus(); e.scrollIntoView({ block: 'center' }); },
@@ -641,6 +672,7 @@ const T = {
 };
 document.addEventListener('click', (e) => {
   if (!e.target.closest('#stadtbox')) trefferZu();
+  document.querySelectorAll('details.mit[open]').forEach((m) => { if (!m.parentNode.contains(e.target)) m.open = false; });
   const b = e.target.closest('[data-tat]'); if (b) { T[b.dataset.tat](b.dataset); return; }
   if (V.frage && !e.target.closest('input,label,a,textarea')) { V.frage = null; formLesen(); malen(); }
 });
@@ -668,6 +700,7 @@ document.addEventListener('change', async (e) => {
   const el = e.target;
   if (el.id === 'p-datei') { const l = [...el.files]; el.value = ''; await dateienDazu(l); return; }
   if (el.classList.contains('wert')) { const n = zahl(el.value); el.value = n ? punkt(n) : ''; }
+  if (el.id === 'hinzu-wem') { H0.wem = el.value; hinzuMalen(); return; }
   if (el.id === 'kal-jahr') { V.form.kal = +el.value * 12 + V.form.kal % 12; kalMalen('#kal-jahr'); return; }
   if (el.id === 'f-bild' && el.files[0]) {
     const f = V.form;
@@ -783,5 +816,5 @@ function beispiele() {
 
 window.addEventListener('hashchange', wechsel); window.addEventListener('popstate', wechsel);
 let breit; window.addEventListener('resize', () => { clearTimeout(breit); breit = setTimeout(karteMalen, 80); });
-window.addEventListener('storage', (e) => { if (e.key === KEY && e.newValue && !V.form && !P0 && !Q0) { try { S = pruefen(JSON.parse(e.newValue)); ladeBilder().then(malen); } catch (_) { /* andere Version */ } } });
-ladeBilder().then(() => { const [k, i = null] = location.hash.slice(1).split('/'); if (SEITEN.some((s) => s[0] === k)) { V.seite = k; V.inv = i; } malen(); if (kaputt) melde('Deine Daten waren beschädigt. Lade am besten deine letzte Sicherung.', 9000); });
+window.addEventListener('storage', (e) => { if (e.key === KEY && e.newValue && !V.form && !P0 && !Q0 && !H0) { try { S = pruefen(JSON.parse(e.newValue)); ladeBilder().then(malen); } catch (_) { /* andere Version */ } } });
+ladeBilder().then(() => { hinzuLesen(); const [k, i = null] = location.hash.slice(1).split('/'); if (SEITEN.some((s) => s[0] === k)) { V.seite = k; V.inv = i; } malen(); hinzuZeigen(); if (kaputt) melde('Deine Daten waren beschädigt. Lade am besten deine letzte Sicherung.', 9000); });
