@@ -44,7 +44,7 @@ function zeitraum(r) {
 }
 /* ---------- Speichern ---------- */
 const start = () => ({
-  v: 1, beispiel: false, gesichert: '', budget: 0, immobilien: [], autos: [], personen: [{ id: neuId(), name: 'Ich' }], investitionen: [], schulden: [], ausgaben: [], reisen: []
+  v: 1, beispiel: false, gesichert: '', budget: 0, immobilien: [], autos: [], autoleute: [{ id: neuId(), name: 'Ich' }], personen: [{ id: neuId(), name: 'Ich' }], investitionen: [], schulden: [], ausgaben: [], reisen: []
 });
 /* Nimmt nur bekannte Felder mit dem richtigen Typ an, auch aus Sicherungsdateien. */
 function pruefen(o) {
@@ -66,6 +66,7 @@ function pruefen(o) {
     budget: num(o.budget),
     investitionen: arr(o.investitionen).map((x) => ({ id: id(x.id), name: txt(x.name), summe: num(x.summe), monat: num(x.monat), fuer: txt(x.fuer), an: txt(x.an).trim(), geteilt: arr(x.geteilt).map((g) => ({ mit: txt(g.mit), monat: num(g.monat) })), ...toepfe(x) })),
     personen: arr(o.personen).map((x) => ({ id: id(x.id), name: txt(x.name) })),
+    autoleute: arr(o.autoleute).map((x) => ({ id: id(x.id), name: txt(x.name) })),
     schulden: arr(o.schulden).map((x) => ({ id: id(x.id), name: txt(x.name), summe: num(x.summe), bezahlt: num(x.bezahlt) })),
     ausgaben: arr(o.ausgaben).map((x) => ({ id: id(x.id), name: txt(x.name), summe: num(x.summe), an: txt(x.an) })),
     reisen: arr(o.reisen).map((x, i) => ({
@@ -84,8 +85,15 @@ function pruefen(o) {
     delete x.an;
   }
   for (const x of r.investitionen) x.geteilt = x.geteilt.filter((g, i, l) => g.mit !== x.fuer && r.personen.some((p) => p.id === g.mit) && l.findIndex((h) => h.mit === g.mit) === i);
+  /* Jede Seite hat eigene Personen. Früher teilten sich Autos und Investitionen eine Liste: wer nur ein Auto hat, zieht um. */
+  const faehrt = (p) => r.autos.some((x) => x.fuer === p.id), ich = (p) => klein(p.name.trim()) === 'ich';
+  if (!Array.isArray(o.autoleute)) {
+    r.autoleute = r.personen.filter((p) => faehrt(p) || ich(p)).map((p) => ({ ...p }));
+    r.personen = r.personen.filter((p) => !faehrt(p) || ich(p) || r.investitionen.some((x) => x.fuer === p.id || x.geteilt.some((g) => g.mit === p.id)));
+  }
+  r.autoleute = r.autoleute.filter((p) => faehrt(p) || ich(p));
   if (!r.personen.length) r.personen = start().personen;
-  for (const x of r.autos) if (!r.personen.some((p) => p.id === x.fuer)) x.fuer = '';
+  for (const x of r.autos) if (!r.autoleute.some((p) => p.id === x.fuer)) x.fuer = '';
   return r;
 }
 let S;
@@ -166,7 +174,7 @@ ${kl !== 'fein' ? '' : `<div class="kfuss">${V.frage === key ? knopf('loeschen',
 }
 /* Unten rechts auf der Kachel steht, wem das Auto gehört. */
 const wemAuto = (x) => V.autoNeu === x.id ? `<input class="wem" data-autoneu="${x.id}" placeholder="Name" aria-label="Name der neuen Person" maxlength="60">`
-  : `<select class="wem${x.fuer ? '' : ' offen'}" data-auto="${x.id}" aria-label="${esc(x.name)}: für wen">${x.fuer ? '' : '<option value="" selected>Für wen?</option>'}${S.personen.map((p) => `<option value="${p.id}"${p.id === x.fuer ? ' selected' : ''}>${esc(wen(p))}</option>`).join('')}<option value="+">Neue Person …</option>${x.fuer ? '<option value="">Niemand</option>' : ''}</select>`;
+  : `<select class="wem${x.fuer ? '' : ' offen'}" data-auto="${x.id}" aria-label="${esc(x.name)}: für wen">${x.fuer ? '' : '<option value="" selected>Für wen?</option>'}${S.autoleute.map((p) => `<option value="${p.id}"${p.id === x.fuer ? ' selected' : ''}>${esc(wen(p))}</option>`).join('')}<option value="+">Neue Person …</option>${x.fuer ? '<option value="">Niemand</option>' : ''}</select>`;
 const loesch = (key, t = 'Löschen') => V.frage === key ? knopf('loeschen', 'Wirklich löschen?', 'link weg', `data-key="${key}"`) : knopf('fragen', t, 'link', `data-key="${key}"`);
 const feld = (id, name, wert, extra = '') => `<div class="feld"><label for="${id}">${name}</label><input id="${id}" value="${esc(wert)}" ${extra}></div>`;
 const stadtFeld = (f) => `<div class="feld" id="stadtbox"><label for="f-stadt">Stadt</label><input id="f-stadt" value="${esc(f.stadt)}" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="treffer" aria-autocomplete="list" placeholder="Anfangen zu tippen"><div class="vorschlag" id="treffer" role="listbox" hidden></div></div>`;
@@ -328,7 +336,7 @@ function invNeu() {
 }
 const ausgabenSumme = () => `<section class="income"><div><h2>Insgesamt</h2><strong class="zahl">${eur(summe(S.ausgaben.map((x) => x.summe)))}</strong></div>${jePerson(S.ausgaben, 'summe', 'Trag ein, für wen es ist und was es kostet.')}</section>`;
 const anFeld = (art, x, t) => `<div class="izeile"><label for="an-${x.id}">${t}</label><div class="anwen"><span id="kreis-${x.id}">${gesicht(x.an)}</span><input id="an-${x.id}" data-inv="${x.id}" data-art="${art}" data-f="an" value="${esc(x.an)}" placeholder="Name" maxlength="60" list="leute"></div></div>`;
-const leuteListe = () => `<datalist id="leute">${[...new Set([...S.personen.map((p) => p.name), ...S.ausgaben.map((x) => x.an)].map((n) => n.trim()).filter(Boolean))].map((n) => `<option value="${esc(n)}">`).join('')}</datalist>`;
+const leuteListe = () => `<datalist id="leute">${[...new Set(S.ausgaben.map((x) => x.an).map((n) => n.trim()).filter(Boolean))].map((n) => `<option value="${esc(n)}">`).join('')}</datalist>`;
 /* ---------- Ein Investment von innen: Töpfe und was wann wohin geht ---------- */
 const topfSumme = (t) => summe(t.teile.map((a) => a.summe)), topfName = (t) => t.name.trim() || 'Topf ohne Namen', kurz = (t) => topfName(t).split(':')[0], pz = (n) => n.toLocaleString('de-DE', { maximumFractionDigits: 1 });
 const rund = (n) => { const s = n >= 1e4 ? 1e3 : n >= 1e3 ? 100 : 10; return '≈ ' + eur(Math.round(n / s) * s); };
@@ -632,7 +640,7 @@ const T = {
   abbrechen: () => { formZu(); malen(); },
   bildraus: () => { formLesen(); if (V.form.vorschau) URL.revokeObjectURL(V.form.vorschau); Object.assign(V.form, { vorschau: '', blob: null, ohneBild: true }); malen(); },
   fragen: (d) => { V.frage = d.key; formLesen(); malen(); $(`[data-tat="loeschen"][data-key="${d.key}"],[data-tat="leeren"]`)?.focus(); },
-  loeschen: (d) => { const [a, id] = d.key.split(':'), x = finde(d.key); V.frage = null; S[a] = S[a].filter((y) => y.id !== id); if (a === 'personen') { S.autos.forEach((y) => { if (y.fuer === id) y.fuer = ''; }); S.investitionen = S.investitionen.filter((y) => y.fuer !== id); S.investitionen.forEach((y) => { y.geteilt = y.geteilt.filter((g) => g.mit !== id); }); } if (V.form?.id === id) formZu(); if (a === 'reisen') { V.reise = null; } if (sichern()) { melde('Gelöscht.'); if (x?.bild) bildWeg(x.bild); if (a === 'reisen') anlagen(x).forEach(bildWeg); } malen(); },
+  loeschen: (d) => { const [a, id] = d.key.split(':'), x = finde(d.key); V.frage = null; S[a] = S[a].filter((y) => y.id !== id); if (a === 'personen') { S.investitionen = S.investitionen.filter((y) => y.fuer !== id); S.investitionen.forEach((y) => { y.geteilt = y.geteilt.filter((g) => g.mit !== id); }); } if (V.form?.id === id) formZu(); if (a === 'reisen') { V.reise = null; } if (sichern()) { melde('Gelöscht.'); if (x?.bild) bildWeg(x.bild); if (a === 'reisen') anlagen(x).forEach(bildWeg); } malen(); },
   person: () => { const p = { id: neuId(), name: '' }; S.personen.push(p); V.person = p.id; sichern(); malen(); const e = $(`.titel[data-inv="${p.id}"]`); e.focus(); e.scrollIntoView({ block: 'center' }); },
   teilmit: (d) => {
     const x = finde('investitionen:' + d.id), da = x.geteilt.some((g) => g.mit === d.mit);
@@ -694,7 +702,7 @@ document.addEventListener('input', (e) => {
 document.addEventListener('change', async (e) => {
   if (e.target.dataset.autoneu) {
     const x = finde('autos:' + e.target.dataset.autoneu), n = e.target.value.trim(); V.autoNeu = null;
-    if (n && x) { let p = S.personen.find((y) => klein(y.name.trim()) === klein(n)); if (!p) S.personen.push(p = { id: neuId(), name: n }); x.fuer = p.id; sichern(); }
+    if (n && x) { let p = S.autoleute.find((y) => klein(y.name.trim()) === klein(n)); if (!p) S.autoleute.push(p = { id: neuId(), name: n }); x.fuer = p.id; sichern(); }
     malen(); return;
   }
   const el = e.target;
@@ -800,7 +808,7 @@ function beispiele() {
   const J = new Date().getFullYear() + 1;
   return pruefen({
     ...o, beispiel: true,
-    personen, investitionen: [{ ...inv('Mein Vermögen', 15e5, 45e2, 0), ...depot }, inv('Mietshaus', 9e5, 32e2, 1), inv('Festgeld', 4e5, 9e2, 2), inv('Startup einer Freundin', 1e5, 0, 0)],
+    personen, autoleute: personen, investitionen: [{ ...inv('Mein Vermögen', 15e5, 45e2, 0), ...depot }, inv('Mietshaus', 9e5, 32e2, 1), inv('Festgeld', 4e5, 9e2, 2), inv('Startup einer Freundin', 1e5, 0, 0)],
     immobilien: [h('Mein Haus', 'Hamburg', 'Blankenese', 185e4, 'Traum', 'haus-hamburg', 53.55, 9.99), h('Haus meiner Eltern', 'Antalya', 'Lara', 78e4, 'Geplant', 'haus-antalya', 36.91, 30.7), h('Stadtwohnung', 'New York', 'Brooklyn', 115e4, 'Traum', 'wohnung-newyork', 40.71, -74.01), h('Ferienwohnung', 'Lissabon', 'Alfama', 57e4, 'Traum', 'wohnung-lissabon', 38.72, -9.13)],
     autos: [h('Sportwagen', 'Dunkelblau', '', 145e3, 'Traum', 'auto-coupe'), h('Geländewagen', 'Salbeigrün, mit Dachträger', '', 165e3, 'Traum', 'auto-gelaende'), h('Reisebus', 'Blau-weiß, zum Campen', '', 7e4, 'Geplant', 'auto-bus'), h('Kleiner Stadtwagen', 'Ziegelrot mit weißem Dach', '', 4e4, 'Traum', 'auto-klein')].map((x, i) => ({ ...x, fuer: personen[[0, 0, 1, 2][i]].id })),
     schulden: [['Haus', 24e4, 9e4], ['Auto', 18e3, 18e3]].map(([name, summe, bezahlt]) => ({ id: neuId(), name, summe, bezahlt })),
