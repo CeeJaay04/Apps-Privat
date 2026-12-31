@@ -102,6 +102,7 @@ textarea{padding:10px 12px;min-height:120px;resize:vertical;line-height:1.5}
 .izeile select{justify-self:end;width:auto;max-width:100%;min-height:44px;border-color:transparent;background-color:transparent;font-weight:600;text-align:right}
 .invneu{min-height:52px;border:1px solid var(--linie);border-radius:var(--rund);background:none;color:var(--a);font-weight:600}.invneu:hover{background:#fff}
 .ptabs{display:none}
+.fluss .mut b{display:block;color:var(--ink);font-weight:600}.hplan .fluss{grid-template-columns:minmax(0,1fr) auto}.hplan .fluss .mut{grid-column:1/-1;font-size:13px}.hplan .fluss .mut b{display:inline;margin-left:6px}
 .hinweis{background:#fff4dc;color:#6b4a06;border-radius:12px;padding:10px 14px;font-size:15px}.hsumme{border-top:1px solid var(--linie)}.hknoepfe{display:grid;gap:10px}.hknoepfe .invneu{padding:8px 16px}#hinzufenster h2{font-size:20px}
 .breit{grid-column:1/-1}.kal{border:1px solid var(--linie);border-radius:16px;padding:10px 16px 16px;max-width:700px}.kkopf{display:flex;align-items:center;gap:4px;min-height:48px}.kkopf strong{flex:1;font-size:15px;font-weight:600}.kkopf select{border:0;background:none;min-height:44px;font-size:16px;font-weight:600}
 .kmonate{display:grid;grid-template-columns:1fr 1fr;gap:28px}.kmonat b{display:block;text-align:center;font-size:15px;font-weight:600;margin:4px 0 8px}.ktage{display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px;text-align:center;font-size:12px;color:var(--mut)}
