@@ -25,7 +25,7 @@ nav{display:flex;flex-direction:column;gap:4px;position:sticky;top:20px}
 nav a{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 10px;border-radius:12px;color:inherit;text-decoration:none;font-weight:500}
 nav svg{width:32px;height:32px;padding:6px;border-radius:9px;background:var(--h);color:var(--a);flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav a:hover{background:var(--grund)}
-nav a[aria-current]{background:var(--h);color:var(--a);font-weight:700}
+nav a[aria-current]{background:var(--grund);font-weight:700}
 nav a[aria-current] svg{background:var(--a);color:#fff}
 main{flex:1;padding:36px 36px 56px}
 #seite,footer{max-width:1120px;margin:0 auto}
@@ -35,15 +35,11 @@ section{background:#fff;border-radius:var(--rund);padding:18px 22px 22px;box-sha
 .kopf p{margin-top:6px;color:var(--mut);max-width:62ch}
 .reihe{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 20px;min-height:44px;margin-bottom:10px}
 .knoepfe{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px}
-.voll{border:0;border-radius:23px;background:var(--a);color:#fff;padding:0 22px;min-height:46px;font-weight:600}
-.voll:hover{filter:brightness(.9)}
+.voll{border:0;border-radius:23px;background:var(--ink);color:#fff;padding:0 22px;min-height:46px;font-weight:600}
+.voll:hover{background:#383e44}
 .link{display:inline-flex;align-items:center;border:0;background:none;padding:0;min-height:44px;font-weight:600;color:var(--a);text-decoration:none}
 .link:hover{text-decoration:underline;text-underline-offset:4px}
 .weg{color:#b3262b}
-.zahlen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.zahlen a{display:flex;flex-direction:column;background:var(--h);border-radius:var(--rund);padding:14px 18px;color:var(--a);text-decoration:none;font-size:14px;font-weight:600}
-.zahlen strong{font-size:28px;line-height:1.25;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.zahlen a:hover{filter:brightness(.97)}
 .budget{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--mut);border-radius:10px}.budget input{width:170px;font-weight:700;text-align:right;color:var(--ink)}
 .zwei{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px 44px;align-items:start}
 .zwei.mitte{align-items:center}
@@ -77,23 +73,24 @@ textarea{padding:10px 12px;min-height:120px;resize:vertical;line-height:1.5}
 .foto{min-height:190px;height:100%;border:1.5px dashed var(--rand);border-radius:12px;background:var(--grund);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;overflow:hidden;position:relative;text-align:center;padding:10px}
 .foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .foto input{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}
-.farben{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:2px}.farben legend{padding:0;margin-bottom:5px}
-.farben label{position:relative;width:32px;height:44px;display:grid;place-items:center;cursor:pointer;border-radius:8px}
-.farben input{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;cursor:pointer}
-.farben i{width:22px;height:22px;border-radius:50%;background:var(--c)}
-.farben input:checked+i{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--c)}
 .fehler{color:#b3262b;font-size:15px}
 .vorschlag{position:absolute;top:100%;left:0;right:0;z-index:5;background:#fff;border-radius:12px;box-shadow:0 10px 30px #1d212433;margin-top:4px;padding:5px}
 .vorschlag button{display:block;width:100%;min-height:44px;border:0;border-radius:8px;background:none;text-align:left;padding:6px 10px}.vorschlag button:hover,.vorschlag button.an{background:var(--h)}
 /* Investitionen */
-.inv{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr))}
-.inv article{padding:0 18px 12px;overflow:hidden;gap:12px}
-.inv .titel{width:calc(100% + 36px);margin:0 -18px 2px;min-height:58px;border:0;border-radius:0;padding:0 18px;font-size:20px;font-weight:700;background:color-mix(in srgb,var(--c) 20%,#fff)}
-.inv .titel:focus-visible{outline-offset:-3px}.inv .titel::placeholder{color:#5b6268}
-.euro{position:relative}.euro input{padding-right:36px;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}.euro span{position:absolute;right:13px;top:0;line-height:46px;color:var(--mut)}
-.inv legend{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.inv .farben label{width:27px}.inv .farben i{width:18px;height:18px}
-.gross strong{font-size:44px;line-height:1.15;letter-spacing:-.03em;color:var(--a);font-variant-numeric:tabular-nums}.gross p{color:var(--mut)}
-.wer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;margin-top:10px;overflow-wrap:anywhere}.wer i{grid-column:1/-1;height:8px;border-radius:4px;background:#b8487a}
+.income{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px 48px;align-items:center;padding:24px 26px}
+.income h2{font-size:16px;font-weight:600;color:var(--mut)}.income strong{display:block;font-size:46px;line-height:1.15;letter-spacing:-.035em;font-weight:700}
+.wer{display:flex;align-items:center;gap:12px;min-height:50px}.wer+.wer{border-top:1px solid var(--linie)}.wer span{flex:1;overflow-wrap:anywhere}
+.gesicht{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:700;background:color-mix(in srgb,var(--c) 24%,#fff);color:color-mix(in srgb,var(--c) 60%,#000)}.leerg{background:var(--grund);color:var(--mut)}
+.inv{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.inv article{padding:14px 20px 12px;gap:0}
+.inv input{border-color:transparent;background:none;padding:0 8px;min-height:44px}.inv input:hover,.inv input:focus{background:var(--grund)}
+.ikopf{display:flex;align-items:center;gap:6px}.inv .titel{margin-left:-8px;font-size:17px;font-weight:600}
+.betrag{padding:8px 0 14px}.betrag label,.izeile label{font-size:14px;color:var(--mut)}
+.euro{display:flex;align-items:center}.betrag .euro{width:fit-content;max-width:100%;margin-left:-8px}.betrag input{field-sizing:content;min-width:60px;max-width:220px;font-size:32px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.betrag .euro span{font-size:24px;color:var(--mut)}
+.izeile{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;border-top:1px solid var(--linie);min-height:54px}
+.izeile .euro{justify-content:flex-end;font-weight:700;color:#1f7a4d}.izeile .euro input{field-sizing:content;width:auto;min-width:36px;max-width:150px;text-align:right;padding:0 5px;font-variant-numeric:tabular-nums}
+.anwen{display:flex;align-items:center;justify-content:flex-end;gap:4px}.anwen input{field-sizing:content;width:auto;min-width:70px;max-width:200px;font-weight:600}.anwen input::-webkit-calendar-picker-indicator{display:none!important}
+.x{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--mut);display:grid;place-items:center;font-size:24px;line-height:1}.x:hover{background:var(--grund);color:var(--ink)}.x svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 /* Karte */
 .weltkarte{position:relative;width:100%;aspect-ratio:2/1;overflow:hidden;background:#f3f6f9;border-radius:12px}
 .weltkarte>svg{position:absolute;inset:0;width:100%;height:100%}
@@ -108,12 +105,16 @@ textarea{padding:10px 12px;min-height:120px;resize:vertical;line-height:1.5}
 .punkt{display:inline-flex;align-items:center;gap:8px}.punkt::before{content:"";width:12px;height:12px;border-radius:50%;background:#2f6fca}
 .ort{display:flex;flex-wrap:wrap;gap:22px;align-items:center}.ort img{width:240px;aspect-ratio:4/3;object-fit:cover;border-radius:11px}
 /* Reisen */
-.reisen{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,225px),1fr));gap:14px}
-.reisen button{border:0;border-radius:var(--rund);background:color-mix(in srgb,var(--c) 20%,#fff);padding:16px 18px;text-align:left;display:flex;flex-direction:column;font-size:15px;overflow-wrap:anywhere}
-.reisen strong{font-size:29px;line-height:1.12;letter-spacing:-.02em}.reisen b{font-size:19px;line-height:1.3;font-weight:600;margin-bottom:8px}
-.reisen em{font-style:normal;font-weight:600;margin-top:auto;padding-top:8px;display:flex;align-items:center;gap:8px}.reisen em::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
-.reisen button:hover{background:color-mix(in srgb,var(--c) 28%,#fff)}.reisen button.an{box-shadow:inset 0 0 0 3px var(--c)}
-.halb .reisen{grid-template-columns:repeat(2,minmax(0,1fr))}.halb .reisen strong{font-size:23px}.halb .reisen b{font-size:16px}.halb .reisen button{padding:13px 15px;font-size:14px}
+.reisen{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:16px}
+.reisen button{border:0;border-radius:var(--rund);background:#fff;box-shadow:0 1px 2px #1d212412;padding:18px 20px;text-align:left;display:grid;grid-template-columns:54px minmax(0,1fr);gap:0 16px;align-items:center;overflow-wrap:anywhere;transition:box-shadow .15s}
+.reisen button:hover{box-shadow:0 6px 20px #1d21241c}.reisen button.an{box-shadow:0 0 0 2px var(--ink)}
+.blatt{width:54px;border-radius:12px;background:var(--grund);overflow:hidden;text-align:center;font-size:22px;line-height:34px;font-weight:700;font-variant-numeric:tabular-nums}
+.blatt i{display:block;font-style:normal;font-size:12px;line-height:20px;background:var(--c);color:#fff;text-shadow:0 0 2px #0006}
+.wo strong{display:block;font-size:28px;line-height:1.12;letter-spacing:-.025em}.wo b{font-size:18px;line-height:1.3;font-weight:500;color:var(--mut)}
+.wann,.mit{grid-column:1/-1;font-size:15px}.wann{margin-top:14px;padding-top:12px;border-top:1px solid var(--linie);font-weight:600}
+.mit{display:flex;align-items:center;gap:7px;color:var(--mut);margin-top:3px}.mit svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.halb .reisen{grid-template-columns:1fr;gap:0}.halb .reisen button{box-shadow:none;border-radius:12px;padding:12px 8px;margin:0 -8px}.halb .reisen button:hover{background:var(--grund);box-shadow:none}.halb .wo strong{font-size:22px}.halb .wo b{font-size:16px}
+.halb .wann{grid-column:2;margin-top:4px;padding:0;border:0;font-weight:400}.halb .mit{grid-column:2;margin:0}
 .kalender{padding-bottom:16px}
 .schalter{display:flex;background:var(--grund);border-radius:12px;padding:3px}
 .schalter button{border:0;background:none;border-radius:9px;min-height:38px;padding:0 16px;font-size:15px;font-weight:600}.schalter [aria-pressed=true]{background:#fff;box-shadow:0 1px 3px #1d212433}
@@ -129,8 +130,22 @@ textarea{padding:10px 12px;min-height:120px;resize:vertical;line-height:1.5}
 .woche .heute i{background:#c93a34;color:#fff;font-weight:700}.woche .fremd{color:#6b727a}
 .woche button{border:0;background:color-mix(in srgb,var(--c) 32%,#fff);border-radius:7px;margin:0 3px;padding:0 9px;min-height:26px;font-size:14px;font-weight:600;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .woche .weiterl{border-top-left-radius:0;border-bottom-left-radius:0;margin-left:0}.woche .weiterr{border-top-right-radius:0;border-bottom-right-radius:0;margin-right:0}
-.tag{display:grid;grid-template-columns:minmax(120px,1fr) 4fr;gap:8px 28px;padding:16px 0;border-top:1px solid var(--linie);scroll-margin-top:16px}
-.tag h3{font-size:16px;line-height:30px;display:inline-block;background:color-mix(in srgb,var(--c) 28%,#fff);border-radius:15px;padding:0 13px;margin-bottom:4px}.tag h4{font-size:17px;margin-bottom:4px;overflow-wrap:anywhere}.tag p{overflow-wrap:anywhere;max-width:65ch}
+.tag{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 28px;padding:18px 0;border-top:1px solid var(--linie);scroll-margin-top:16px}
+.tagkopf h3{display:inline;font-size:20px;line-height:44px}.tagkosten{font-size:13px;color:var(--mut);margin-left:8px;font-variant-numeric:tabular-nums;white-space:nowrap}.tagkopf p{margin-top:-8px}
+.tagtitel,.neupunkt input{border-color:transparent;background:none;padding:0 10px;min-height:44px}.tagtitel:hover,.neupunkt input:hover,.tagtitel:focus,.neupunkt input:focus{background:var(--grund);border-color:transparent}
+.tagtitel{font-size:17px;font-weight:700}
+.punktzeile{width:100%;min-height:52px;border:0;background:none;border-radius:10px;padding:7px 10px;display:flex;align-items:center;gap:14px;text-align:left}.punktzeile:hover{background:var(--grund)}
+.punktzeile::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--c)}
+.ptext{flex:1;overflow-wrap:anywhere}.ptext small{display:block;font-size:14px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.punktzeile img{width:44px;height:38px;object-fit:cover;border-radius:7px}.anz{display:flex;align-items:center;gap:3px;font-size:14px;color:var(--mut)}.anz svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}.pfeil{color:var(--mut);font-size:20px}
+.neupunkt{display:flex;gap:8px}.neupunkt input{flex:1}.neupunkt .link{padding:0 10px}.neupunkt:not(:focus-within) .link{opacity:0;pointer-events:none}
+dialog{border:0;border-radius:20px;padding:18px 24px 22px;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 40px);overflow:auto;color:inherit;box-shadow:0 24px 70px #1d212450}dialog[open]{display:flex;flex-direction:column;gap:16px}dialog::backdrop{background:#1d212466}
+.fkopf{display:flex;align-items:center;justify-content:space-between;margin-right:-12px}.ptitel{border-color:transparent;padding:0 10px;margin:-14px -10px 0;width:calc(100% + 20px);font-size:24px;font-weight:700;letter-spacing:-.02em}.ptitel:hover,.ptitel:focus{background:var(--grund);border-color:transparent}
+dialog .euro{position:relative}dialog .euro span{position:absolute;right:14px;color:var(--mut)}dialog .euro input{padding-right:36px;font-variant-numeric:tabular-nums}
+.dateien{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}.datei{position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:var(--grund);display:grid;place-items:center;text-align:center}
+.datei a{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:inherit;text-decoration:none;font-weight:700;padding:8px}.datei img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}.datei small{font-weight:400;font-size:13px;color:var(--mut);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.datei .x{position:absolute;right:0;top:0;color:var(--ink)}.datei .x::before{content:"";position:absolute;inset:8px;border-radius:50%;background:#ffffffd9;z-index:-1}.datei .x{z-index:1}
+.dazu{align-content:center;gap:4px;cursor:pointer;border:1.5px dashed var(--rand)}.dazu svg{width:24px;height:24px;margin:auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.dazu input{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}
 .leer{display:flex;flex-direction:column;gap:14px;align-items:flex-start;padding:26px 24px}
 footer{margin-top:36px;font-size:14px;color:var(--mut)}
 footer p{max-width:75ch}
@@ -138,16 +153,16 @@ footer .leer{background:#fff;border-radius:var(--rund)}
 #meldung{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:24px;max-width:calc(100% - 32px);width:max-content;z-index:20}
 #meldung:empty{display:none}
 [hidden]{display:none!important}
-@media(max-width:1000px){.zahlen{grid-template-columns:repeat(2,minmax(0,1fr))}.jahr{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1000px){.jahr{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:760px){
 aside{position:fixed;left:0;right:0;bottom:0;z-index:9;padding:4px 2px calc(4px + env(safe-area-inset-bottom,0px));border:0;border-top:1px solid var(--linie)}
 aside>p{display:none}nav{flex-direction:row;gap:0}
 nav a,nav a[aria-current]{flex:1;flex-direction:column;justify-content:center;gap:2px;padding:3px 0;font-size:10.5px;min-height:54px;background:none}
-main{padding:26px 14px 100px}.zahlen{gap:10px}.zahlen a{padding:12px 14px}.zahlen strong{font-size:22px}
-section{padding:14px 16px 18px}.halb .reisen strong{font-size:21px}
+main{padding:26px 14px 100px}
+section{padding:14px 16px 18px}
 .jahr{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}.jahr button{padding:6px 3px}.tage{font-size:9.5px;line-height:15px}.jahr b{padding-left:3px}
 .woche button{padding:0 6px;font-size:13px}
-.weltkarte.gross{aspect-ratio:4/3}.tag{grid-template-columns:1fr}
-#meldung{bottom:80px}
+.weltkarte.gross{aspect-ratio:4/3}.tag{grid-template-columns:1fr}.tagtitel,.neupunkt input{margin-left:-10px}.punktzeile{padding:7px 0}.tagtitel{width:calc(100% + 10px)}
+#meldung{bottom:80px}.ptitel{font-size:20px}
 }
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
