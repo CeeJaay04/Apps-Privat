@@ -62,7 +62,7 @@ function pruefen(o) {
     return { toepfe: l, gebuehr: Math.min(20, num(x.gebuehr)), fluss: arr(x.fluss).map((f) => ({ id: id(f.id), von: txt(f.von), nach: txt(f.nach), betrag: num(f.betrag), wann: Number.isInteger(f.wann) && f.wann >= 0 && f.wann <= 12 ? f.wann : 0 })).filter((f) => da(f.von) && da(f.nach) && f.von !== f.nach) };
   };
   const r = {
-    v: 1, beispiel: !!o.beispiel, gesichert: tag(o.gesichert), immobilien: arr(o.immobilien).map(ding), autos: arr(o.autos).map(ding),
+    v: 1, beispiel: !!o.beispiel, gesichert: tag(o.gesichert), immobilien: arr(o.immobilien).map(ding), autos: arr(o.autos).map((x) => ({ ...ding(x), fuer: txt(x.fuer) })),
     budget: num(o.budget),
     investitionen: arr(o.investitionen).map((x) => ({ id: id(x.id), name: txt(x.name), summe: num(x.summe), monat: num(x.monat), fuer: txt(x.fuer), an: txt(x.an).trim(), geteilt: arr(x.geteilt).map((g) => ({ mit: txt(g.mit), monat: num(g.monat) })), ...toepfe(x) })),
     personen: arr(o.personen).map((x) => ({ id: id(x.id), name: txt(x.name) })),
@@ -85,6 +85,7 @@ function pruefen(o) {
   }
   for (const x of r.investitionen) x.geteilt = x.geteilt.filter((g, i, l) => g.mit !== x.fuer && r.personen.some((p) => p.id === g.mit) && l.findIndex((h) => h.mit === g.mit) === i);
   if (!r.personen.length) r.personen = start().personen;
+  for (const x of r.autos) if (!r.personen.some((p) => p.id === x.fuer)) x.fuer = '';
   return r;
 }
 let S;
@@ -152,17 +153,21 @@ const legende = (b) => `<div class="liste">${b.t.map((x, i) => `<a href="#${x.zi
 const kopf = (t, u, k = '') => `<header class="kopf"><div><h1 tabindex="-1">${t}</h1>${u ? `<p>${u}</p>` : ''}</div>${k}</header>`;
 const reihe = (t, k = '') => `<div class="reihe"><h2>${t}</h2>${k}</div>`;
 const knopf = (tat, t, kl = 'link', d = '') => `<button type="button" class="${kl}" data-tat="${tat}" ${d}>${t}</button>`;
-const loesch = (key, t = 'Löschen') => V.frage === key ? knopf('loeschen', 'Wirklich löschen?', 'link weg', `data-key="${key}"`) : knopf('fragen', t, 'link', `data-key="${key}"`);
-function karten(art, liste, kl = '') {
+const STIFT = 'M5 19l1-4L16 5l3 3L9 18ZM14 7l3 3';
+function karten(art, liste, kl = 'fein') {
   const auto = art === 'autos';
   return `<div class="karten ${kl} ${auto ? 'auto' : ''}">${liste.map((x) => {
-    const u = bildUrl(x.bild), d = `data-art="${art}" data-id="${x.id}"`;
-    return `<article>${u ? `<img class="bild" src="${esc(u)}" alt="${esc(x.name)}">` : `<button type="button" class="bild leerbild" data-tat="aendern" ${d}>${icon(SEITEN[auto ? 3 : 2][2])}Bild hinzufügen</button>`}
-<div><h3>${esc(x.name)}</h3><p class="mut klein">${esc([x.stadt, x.ort].filter(Boolean).join(', '))}</p></div>
+    const u = bildUrl(x.bild), d = `data-art="${art}" data-id="${x.id}"`, key = art + ':' + x.id, wo = [x.stadt, x.ort].filter(Boolean).join(', ');
+    return `<article>${u ? `<img class="bild" src="${esc(u)}" alt="${esc(x.name)}">` : `<button type="button" class="bild leerbild" data-tat="aendern" ${d}>${icon(SEITEN.find((y) => y[0] === art)[2])}Bild hinzufügen</button>`}
+<div class="ktext"><h3>${esc(x.name)}</h3>${wo ? `<p class="mut">${esc(wo)}</p>` : ''}</div>
 <div class="unten"><strong class="zahl">${eur(x.preis)}</strong><span class="mut">${esc(x.status)}</span></div>
-${kl ? '' : `<div class="knoepfe">${knopf('aendern', 'Ändern', 'link', d)}${loesch(art + ':' + x.id)}</div>`}</article>`;
+${kl !== 'fein' ? '' : `<div class="kfuss">${V.frage === key ? knopf('loeschen', 'Löschen?', 'link weg', `data-key="${key}"`) : `<button type="button" class="x" data-tat="aendern" ${d} aria-label="${esc(x.name)} ändern" title="Ändern">${icon(STIFT)}</button><button type="button" class="x" data-tat="fragen" data-key="${key}" aria-label="${esc(x.name)} löschen" title="Löschen">${icon(MUELL)}</button>`}${auto ? wemAuto(x) : ''}</div>`}</article>`;
   }).join('')}</div>`;
 }
+/* Unten rechts auf der Kachel steht, wem das Auto gehört. */
+const wemAuto = (x) => V.autoNeu === x.id ? `<input class="wem" data-autoneu="${x.id}" placeholder="Name" aria-label="Name der neuen Person" maxlength="60">`
+  : `<select class="wem${x.fuer ? '' : ' offen'}" data-auto="${x.id}" aria-label="${esc(x.name)}: für wen">${x.fuer ? '' : '<option value="" selected>Für wen?</option>'}${S.personen.map((p) => `<option value="${p.id}"${p.id === x.fuer ? ' selected' : ''}>${esc(wen(p))}</option>`).join('')}<option value="+">Neue Person …</option>${x.fuer ? '<option value="">Niemand</option>' : ''}</select>`;
+const loesch = (key, t = 'Löschen') => V.frage === key ? knopf('loeschen', 'Wirklich löschen?', 'link weg', `data-key="${key}"`) : knopf('fragen', t, 'link', `data-key="${key}"`);
 const feld = (id, name, wert, extra = '') => `<div class="feld"><label for="${id}">${name}</label><input id="${id}" value="${esc(wert)}" ${extra}></div>`;
 const stadtFeld = (f) => `<div class="feld" id="stadtbox"><label for="f-stadt">Stadt</label><input id="f-stadt" value="${esc(f.stadt)}" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="treffer" aria-autocomplete="list" placeholder="Anfangen zu tippen"><div class="vorschlag" id="treffer" role="listbox" hidden></div></div>`;
 function dingForm(art) {
@@ -364,7 +369,7 @@ function invSeite(x) {
 <div class="kk"><span>Auszahlung im Monat</span><b class="gruen">${x.monat ? '+ ' : ''}${eur(x.monat)}</b><span>${aus.length ? 'kommt aus ' + aus.map((y) => esc(kurz(y))).join(' und ') : 'Trag bei einem Topf ein, was er auszahlt.'}</span></div></section>
 <div class="innen"><section><h2>Aufteilung</h2>${aufteilungKreis(x)}</section>
 <section><h2>Meine Töpfe</h2>${t.length ? topfTabelle(x) : '<p class="mut">Teil dein Investment in Töpfe auf, zum Beispiel Sicherheit, Wachstum und Gold. Zu jedem Topf trägst du Bank, Betrag und Erwartung ein.</p>'}
-<div class="unten">${knopf('topfneu', 'Topf hinzufügen', 'invneu')}${t.length ? `<div class="gebuehr"><label for="gebuehr">Gebühren im Jahr</label><div class="euro"><input id="gebuehr" value="${x.gebuehr ? pz(x.gebuehr) : ''}" placeholder="0" inputmode="decimal"><span>%</span></div></div>` : ''}</div></section></div>
+<div class="tunten">${knopf('topfneu', 'Topf hinzufügen', 'invneu')}${t.length ? `<div class="gebuehr"><label for="gebuehr">Gebühren im Jahr</label><div class="euro"><input id="gebuehr" value="${x.gebuehr ? pz(x.gebuehr) : ''}" placeholder="0" inputmode="decimal"><span>%</span></div></div>` : ''}</div></section></div>
 <section class="flussbox"><h2>Was wann wohin geht</h2>${flussZeilen(x)}${t.length > 1 ? knopf('flussneu', 'Umschichtung hinzufügen', 'invneu') : '<p class="mut">Ab zwei Töpfen kannst du hier eintragen, wann wie viel von einem in den anderen geht.</p>'}</section>`;
 }
 /* Fenster zum Ändern eines Topfs oder einer Umschichtung */
@@ -571,7 +576,7 @@ function malen() {
 }
 function wechsel() {
   const [k, i = null] = location.hash.slice(1).split('/'), n = SEITEN.some((s) => s[0] === k) ? k : 'uebersicht';
-  if (n !== V.seite || i !== V.inv) { if (topfFenster.open) topfFenster.close(); V.inv = i; formZu(); V.frage = V.setzen = V.sicht = null; V.jahr = V.monat = null; V.seite = n; malen(); window.scrollTo({ top: 0, behavior: 'instant' }); $('h1').focus({ preventScroll: true }); }
+  if (n !== V.seite || i !== V.inv) { if (topfFenster.open) topfFenster.close(); V.inv = i; formZu(); V.frage = V.setzen = V.sicht = V.autoNeu = null; V.jahr = V.monat = null; V.seite = n; malen(); window.scrollTo({ top: 0, behavior: 'instant' }); $('h1').focus({ preventScroll: true }); }
 }
 function gehe(k) { if (V.seite === k) malen(); else { history.pushState(null, '', '#' + k); wechsel(); } }
 function formZu() { if (V.form?.vorschau) URL.revokeObjectURL(V.form.vorschau); V.form = null; }
@@ -588,7 +593,7 @@ const T = {
   abbrechen: () => { formZu(); malen(); },
   bildraus: () => { formLesen(); if (V.form.vorschau) URL.revokeObjectURL(V.form.vorschau); Object.assign(V.form, { vorschau: '', blob: null, ohneBild: true }); malen(); },
   fragen: (d) => { V.frage = d.key; formLesen(); malen(); $(`[data-tat="loeschen"][data-key="${d.key}"],[data-tat="leeren"]`)?.focus(); },
-  loeschen: (d) => { const [a, id] = d.key.split(':'), x = finde(d.key); V.frage = null; S[a] = S[a].filter((y) => y.id !== id); if (a === 'personen') { S.investitionen = S.investitionen.filter((y) => y.fuer !== id); S.investitionen.forEach((y) => { y.geteilt = y.geteilt.filter((g) => g.mit !== id); }); } if (V.form?.id === id) formZu(); if (a === 'reisen') { V.reise = null; } if (sichern()) { melde('Gelöscht.'); if (x?.bild) bildWeg(x.bild); if (a === 'reisen') anlagen(x).forEach(bildWeg); } malen(); },
+  loeschen: (d) => { const [a, id] = d.key.split(':'), x = finde(d.key); V.frage = null; S[a] = S[a].filter((y) => y.id !== id); if (a === 'personen') { S.autos.forEach((y) => { if (y.fuer === id) y.fuer = ''; }); S.investitionen = S.investitionen.filter((y) => y.fuer !== id); S.investitionen.forEach((y) => { y.geteilt = y.geteilt.filter((g) => g.mit !== id); }); } if (V.form?.id === id) formZu(); if (a === 'reisen') { V.reise = null; } if (sichern()) { melde('Gelöscht.'); if (x?.bild) bildWeg(x.bild); if (a === 'reisen') anlagen(x).forEach(bildWeg); } malen(); },
   person: () => { const p = { id: neuId(), name: '' }; S.personen.push(p); V.person = p.id; sichern(); malen(); const e = $(`.titel[data-inv="${p.id}"]`); e.focus(); e.scrollIntoView({ block: 'center' }); },
   teilmit: (d) => {
     const x = finde('investitionen:' + d.id), da = x.geteilt.some((g) => g.mit === d.mit);
@@ -630,6 +635,7 @@ document.addEventListener('mouseover', (e) => hervor(e.target)); document.addEve
 function hervor(el) { const m = $('#mitte'); if (!m) return; const x = el.closest?.('[data-i]'), i = x ? +x.dataset.i : null; if (m.dataset.i === String(i)) return; m.dataset.i = String(i); m.innerHTML = mitte(teile(), i); document.querySelectorAll('.kreis [data-i]').forEach((c) => c.setAttribute('stroke-width', +c.dataset.i === i ? 52 : 44)); document.querySelectorAll('.liste a').forEach((a) => a.classList.toggle('an', +a.dataset.i === i)); }
 document.addEventListener('input', (e) => {
   const el = e.target, d = el.dataset;
+  if (d.auto) { const x = finde('autos:' + d.auto); if (el.value === '+') V.autoNeu = x.id; else { x.fuer = el.value; sichern(); } malen(); $(`[data-auto="${x.id}"],[data-autoneu="${x.id}"]`)?.focus({ preventScroll: true }); return; }
   if (d.q) { if (Q0) fensterEingabe(el); return; }
   if (el.id === 'gebuehr') { const x = invOffen(); x.gebuehr = Math.min(20, Math.max(0, parseFloat(el.value.replace(',', '.')) || 0)); sichern(); $('#inv-gewinn').innerHTML = gewinnText(x); return; }
   if (d.anteil) { finde('investitionen:' + d.anteil).geteilt.find((g) => g.mit === d.mit).monat = zahl(el.value); sichern(); invNeu(); return; }
@@ -641,6 +647,11 @@ document.addEventListener('input', (e) => {
   if (el.id === 'f-stadt') { V.form.lat = V.form.lon = undefined; V.form.ortVon = null; trefferAuf(el.value); if (!STAEDTE) staedte.then(() => { if ($('#f-stadt') === el) trefferAuf(el.value); }); }
 });
 document.addEventListener('change', async (e) => {
+  if (e.target.dataset.autoneu) {
+    const x = finde('autos:' + e.target.dataset.autoneu), n = e.target.value.trim(); V.autoNeu = null;
+    if (n && x) { let p = S.personen.find((y) => klein(y.name.trim()) === klein(n)); if (!p) S.personen.push(p = { id: neuId(), name: n }); x.fuer = p.id; sichern(); }
+    malen(); return;
+  }
   const el = e.target;
   if (el.id === 'p-datei') { const l = [...el.files]; el.value = ''; await dateienDazu(l); return; }
   if (el.classList.contains('wert')) { const n = zahl(el.value); el.value = n ? punkt(n) : ''; }
@@ -693,6 +704,7 @@ document.addEventListener('submit', async (e) => {
   let bild = f.ohneBild ? '' : altBild;
   if (f.blob) { bild = 'b' + neuId(); try { await idb('readwrite', (s) => s.put(f.blob, bild)); urls[bild] = URL.createObjectURL(f.blob); } catch (_) { f.laeuft = false; return fehler('Das Bild passt nicht mehr in den Speicher des Browsers.', '#f-name'); } }
   const x = pruefen({ [f.art]: [{ ...f, id: f.id || neuId(), bild, tage: alt?.tage || {} }] })[f.art][0];
+  if (f.art === 'autos') x.fuer = alt?.fuer || '';
   if (alt) S[f.art][S[f.art].indexOf(alt)] = x; else S[f.art].push(x);
   if (!sichern()) { if (alt) S[f.art][S[f.art].indexOf(x)] = alt; else S[f.art].pop(); f.laeuft = false; return; }
   if (altBild && altBild !== bild) bildWeg(altBild);
@@ -744,7 +756,7 @@ function beispiele() {
     ...o, beispiel: true,
     personen, investitionen: [{ ...inv('Mein Vermögen', 15e5, 45e2, 0), ...depot }, inv('Mietshaus', 9e5, 32e2, 1), inv('Festgeld', 4e5, 9e2, 2), inv('Startup einer Freundin', 1e5, 0, 0)],
     immobilien: [h('Mein Haus', 'Hamburg', 'Blankenese', 185e4, 'Traum', 'haus-hamburg', 53.55, 9.99), h('Haus meiner Eltern', 'Antalya', 'Lara', 78e4, 'Geplant', 'haus-antalya', 36.91, 30.7), h('Stadtwohnung', 'New York', 'Brooklyn', 115e4, 'Traum', 'wohnung-newyork', 40.71, -74.01), h('Ferienwohnung', 'Lissabon', 'Alfama', 57e4, 'Traum', 'wohnung-lissabon', 38.72, -9.13)],
-    autos: [h('Sportwagen', 'Dunkelblau', '', 145e3, 'Traum', 'auto-coupe'), h('Geländewagen', 'Salbeigrün, mit Dachträger', '', 165e3, 'Traum', 'auto-gelaende'), h('Reisebus', 'Blau-weiß, zum Campen', '', 7e4, 'Geplant', 'auto-bus'), h('Kleiner Stadtwagen', 'Ziegelrot mit weißem Dach', '', 4e4, 'Traum', 'auto-klein')],
+    autos: [h('Sportwagen', 'Dunkelblau', '', 145e3, 'Traum', 'auto-coupe'), h('Geländewagen', 'Salbeigrün, mit Dachträger', '', 165e3, 'Traum', 'auto-gelaende'), h('Reisebus', 'Blau-weiß, zum Campen', '', 7e4, 'Geplant', 'auto-bus'), h('Kleiner Stadtwagen', 'Ziegelrot mit weißem Dach', '', 4e4, 'Traum', 'auto-klein')].map((x, i) => ({ ...x, fuer: personen[[0, 0, 1, 2][i]].id })),
     schulden: [['Haus', 24e4, 9e4], ['Auto', 18e3, 18e3]].map(([name, summe, bezahlt]) => ({ id: neuId(), name, summe, bezahlt })),
     ausgaben: [['Führerschein', 35e2, 'Cousin'], ['Gold', 2e4, 'Familie']].map(([name, summe, an]) => ({ id: neuId(), name, summe, an })),
     reisen: [
