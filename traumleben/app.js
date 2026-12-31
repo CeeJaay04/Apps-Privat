@@ -146,7 +146,7 @@ function kreis(b) {
   const ringe = b.t.map((x, i) => { const l = x.anteil / 100 * U, luecke = l > 5 ? 2.5 : 0.8, s = x.wert ? `<circle data-i="${i}" cx="150" cy="150" r="118" stroke="${x.farbe}" stroke-width="44" stroke-dasharray="${Math.max(0.5, l - luecke)} ${U}" stroke-dashoffset="${-vor}"/>` : ''; vor += l; return s; }).join('');
   return `<div class="kreis"><svg viewBox="0 0 300 300" role="img" aria-label="Budget als Kreis. ${esc(freiText(b))}"><circle cx="150" cy="150" r="118" stroke="#eef1f2" stroke-width="44"/>${ringe}</svg><div id="mitte">${mitte(b)}</div></div>`;
 }
-const mitte = (b, i) => i == null ? `<span>Mein Budget</span><strong>${eur(b.gesamt)}</strong>` : `<span>${esc(b.t[i].name)}</span><strong>${eur(b.t[i].wert)}</strong><span>${b.t[i].pct}</span>`;
+const mitte = (b, i) => i == null ? `<span>Ausgegeben</span><strong>${eur(summe(b.t.filter((x) => x.ziel !== 'uebersicht' && x.name !== 'Noch frei').map((x) => x.wert)))}</strong>` : `<span>${esc(b.t[i].name)}</span><strong>${eur(b.t[i].wert)}</strong><span>${b.t[i].pct}</span>`;
 const legende = (b) => `<div class="liste">${b.t.map((x, i) => `<a href="#${x.ziel}" data-i="${i}"><i style="background:${x.farbe}"></i><span>${esc(x.name)}</span><b class="zahl">${eur(x.wert)}</b><span class="zahl">${x.pct}</span></a>`).join('')}</div>`;
 
 /* ---------- Bausteine ---------- */
@@ -182,12 +182,23 @@ ${feld('f-preis', 'Preis in Euro', f.preis ? punkt(f.preis) : '', 'inputmode="nu
 ${feld('f-status', auto ? 'Notiz' : 'Status', f.status, `maxlength="60" list="stati" placeholder="z. B. Traum"`)}<datalist id="stati"><option>Traum</option><option>Geplant</option><option>Wirklich</option></datalist></div>
 <div class="knoepfe"><button class="voll">${f.id ? 'Speichern' : 'Eintragen'}</button>${knopf('abbrechen', 'Abbrechen')}<span class="fehler" role="alert" id="fehler"></span></div></form>`;
 }
+/* Zeitraum im Kalender anklicken: erst der erste, dann der letzte Tag */
+function kalWahl(f) {
+  const h = new Date(), a = f.von ? datum(f.von) : h, k = f.kal ??= a.getFullYear() * 12 + a.getMonth(), H = iso(h), J = Math.floor(k / 12);
+  const text = !f.von ? 'Klick den ersten Tag an' : !f.bis ? `Ab ${datum(f.von).getDate()}. ${MONATE[datum(f.von).getMonth()]}. Jetzt den letzten Tag anklicken` : `${zeitraum(f)}, ${dauer(f)} ${dauer(f) === 1 ? 'Tag' : 'Tage'}`;
+  const jahre = Array.from({ length: Math.max(16, J - h.getFullYear() + 2) }, (_, i) => h.getFullYear() + i); if (!jahre.includes(J)) jahre.unshift(J);
+  const monat = (m) => { const y = Math.floor(m / 12), n = m % 12, leer = (new Date(y, n, 1).getDay() + 6) % 7;
+    return `<div class="kmonat"><b>${MONATE[n]} ${y}</b><div class="ktage">${['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map((t) => `<span>${t}</span>`).join('')}${Array.from({ length: new Date(y, n + 1, 0).getDate() }, (_, i) => { const t = iso(new Date(y, n, i + 1)), an = t === f.von || t === f.bis;
+      return `<button type="button" data-tat="kaltag" data-tag="${t}"${i ? '' : ` style="grid-column:${leer + 1}"`} class="${an ? 'an' : ''}${f.bis && t >= f.von && t <= f.bis ? ' drin' : ''}${t === f.von ? ' erst' : ''}${t === (f.bis || f.von) ? ' letzt' : ''}${t === H ? ' heute' : ''}" aria-pressed="${an}" aria-label="${i + 1}. ${MONATE[n]} ${y}">${i + 1}</button>`; }).join('')}</div></div>`; };
+  return `<div class="kkopf"><strong role="status">${text}</strong><select id="kal-jahr" aria-label="Jahr">${jahre.map((y) => `<option${y === J ? ' selected' : ''}>${y}</option>`).join('')}</select><button type="button" class="x" data-tat="kalweiter" data-n="-1" aria-label="Früher">‹</button><button type="button" class="x" data-tat="kalweiter" data-n="1" aria-label="Später">›</button></div><div class="kmonate">${monat(k)}${monat(k + 1)}</div>`;
+}
+function kalMalen(fokus) { const f = V.form; $('#f-von').value = f.von; $('#f-bis').value = f.bis; $('#f-kal').innerHTML = kalWahl(f); if (fokus) $(fokus, $('#f-kal'))?.focus({ preventScroll: true }); }
 function reiseForm() {
   const f = V.form; if (!f || f.art !== 'reisen') return '';
   return `<form class="form" id="form" autocomplete="off"><h2>${f.id ? 'Reise ändern' : 'Neue Reise'}</h2><div class="felder">
 ${stadtFeld(f)}${feld('f-land', 'Land', f.land, 'maxlength="60" placeholder="Wird automatisch ergänzt"')}
 ${feld('f-mit', 'Mit wem?', f.mit, 'maxlength="80" placeholder="Mama und Papa"')}
-${feld('f-von', 'Erster Tag', f.von, 'type="date"')}${feld('f-bis', 'Letzter Tag', f.bis, 'type="date"')}
+<div class="feld breit"><span id="kal-name">Wann</span><input type="hidden" id="f-von" value="${f.von}"><input type="hidden" id="f-bis" value="${f.bis}"><div id="f-kal" class="kal" role="group" aria-labelledby="kal-name">${kalWahl(f)}</div></div>
 ${feld('f-kosten', 'Flug und Hotel in Euro (optional)', f.kosten ? punkt(f.kosten) : '', 'inputmode="numeric" class="wert"')}</div>
 <div class="knoepfe"><button class="voll">${f.id ? 'Speichern' : 'Reise eintragen'}</button>${knopf('abbrechen', 'Abbrechen')}<span class="fehler" role="alert" id="fehler"></span></div></form>`;
 }
@@ -601,6 +612,8 @@ const T = {
     if (!da) melde(`Steht jetzt auch bei ${wen(person(d.mit))}. Trag dort den Monatsbetrag ein.`, 6000);
     $(`[data-tat="teilmit"][data-id="${d.id}"][data-mit="${d.mit}"]`)?.focus({ preventScroll: true });
   },
+  kaltag: (d) => { const f = V.form; if (f.von && !f.bis && d.tag >= f.von) f.bis = d.tag; else { f.von = d.tag; f.bis = ''; } $('#fehler').textContent = ''; kalMalen(`[data-tag="${d.tag}"]`); },
+  kalweiter: (d) => { V.form.kal += +d.n; kalMalen(`[data-tat=kalweiter][data-n="${d.n}"]`); },
   zuperson: (d) => { V.person = d.id; gehe('investitionen'); },
   personauf: (d) => { V.person = d.id; malen(); $(`.ptabs [data-id="${d.id}"]`)?.focus(); },
   kachel: (d) => { const x = { id: neuId(), name: '', summe: 0, ...{ schulden: { bezahlt: 0 }, ausgaben: { an: '' }, investitionen: { monat: 0, fuer: d.fuer, geteilt: [], toepfe: [], fluss: [], gebuehr: 0 } }[d.art] }; S[d.art].push(x); sichern(); malen(); const e = $(`.titel[data-inv="${x.id}"]`); e.focus(); e.scrollIntoView({ block: 'center' }); },
@@ -655,7 +668,7 @@ document.addEventListener('change', async (e) => {
   const el = e.target;
   if (el.id === 'p-datei') { const l = [...el.files]; el.value = ''; await dateienDazu(l); return; }
   if (el.classList.contains('wert')) { const n = zahl(el.value); el.value = n ? punkt(n) : ''; }
-  if (el.id === 'f-von' && el.value && (!$('#f-bis').value || $('#f-bis').value < el.value)) $('#f-bis').value = el.value;
+  if (el.id === 'kal-jahr') { V.form.kal = +el.value * 12 + V.form.kal % 12; kalMalen('#kal-jahr'); return; }
   if (el.id === 'f-bild' && el.files[0]) {
     const f = V.form;
     try { const b = await verkleinern(el.files[0]); if (V.form !== f) return; if (f.vorschau) URL.revokeObjectURL(f.vorschau); f.blob = b; f.vorschau = URL.createObjectURL(b); f.ohneBild = false; const v = $('#f-vorschau'); v.src = f.vorschau; v.hidden = false; $('#fehler').textContent = ''; } catch (_) { $('#fehler').textContent = 'Dieses Bild kann der Browser nicht öffnen. Nimm am besten JPG oder PNG.'; }
@@ -694,9 +707,9 @@ document.addEventListener('submit', async (e) => {
   formLesen(); const f = V.form, fehler = (t, id) => { $('#fehler').textContent = t; $(id).focus(); };
   if (f.art === 'reisen' ? !f.stadt : !f.name) return f.art === 'reisen' ? fehler('Bitte eine Stadt eintragen.', '#f-stadt') : fehler('Bitte einen Namen eintragen.', '#f-name');
   if (f.art === 'reisen') {
-    if (!f.von) return fehler('Bitte den ersten Tag wählen.', '#f-von');
-    if (!f.bis || f.bis < f.von) return fehler('Der letzte Tag muss nach dem ersten liegen.', '#f-bis');
-    if (dauer(f) > 366) return fehler('Eine Reise kann höchstens ein Jahr dauern.', '#f-bis');
+    if (!f.von) return fehler('Bitte im Kalender den ersten Tag anklicken.', '#f-kal button');
+    f.bis ||= f.von;
+    if (dauer(f) > 366) return fehler('Eine Reise kann höchstens ein Jahr dauern.', '#f-kal button');
   }
   f.laeuft = true;
   if (f.art !== 'autos' && f.stadt && f.lat == null) { await staedte; const q = klein(f.stadt), s = STAEDTE.find((x) => x.s === q || x.a === q); if (s) { f.lat = s.lat; f.lon = s.lon; if (f.art === 'reisen' && !f.land) f.land = landName(s.land); } }
