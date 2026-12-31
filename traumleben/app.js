@@ -4,7 +4,7 @@
 const KEY = 'traumleben-v1';
 /* Kalenderfarben, werden automatisch vergeben */
 const FARBEN = ['#4a86d8', '#e8903d', '#4fa872', '#d56a9a', '#8d73cf', '#36a3ad', '#d9574f', '#dfb02f'];
-const F = { immobilien: '#5b8def', autos: '#eda745', investitionen: '#b8487a', reisen: '#4fae8a', frei: '#e6e8ec' };
+const F = { immobilien: '#5b8def', autos: '#eda745', investitionen: '#b8487a', reisen: '#4fae8a', schulden: '#d9574f', frei: '#e6e8ec' };
 const naechsteFarbe = (l) => FARBEN.find((f) => !l.some((x) => x.farbe === f)) || FARBEN[l.length % FARBEN.length];
 const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 const WTAG = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
@@ -13,6 +13,7 @@ const SEITEN = [
   ['immobilien', 'Immobilien', 'M4 20V8l7-4v16M11 9h9v11M3 20h18M7 10v0M7 14v0M15 13v0M15 16v0'],
   ['autos', 'Autos', 'M4 16v-4l2-5h12l2 5v4ZM4 12h16M7 16v2M17 16v2'],
   ['investitionen', 'Investitionen', 'M4 19h16M6 16v-4M11 16V9M16 16V5M4 8l5-4 3 2 6-4'],
+  ['schulden', 'Schulden', 'M3 7h18v11H3ZM3 11h18M7 15h4'],
   ['karte', 'Karte', 'M12 21c-4-6-6-8-6-11a6 6 0 0 1 12 0c0 3-2 5-6 11ZM12 10v0'],
   ['reisen', 'Reisen', 'M5 6h14v14H5ZM5 10h14M9 3v5M15 3v5']];
 
@@ -39,7 +40,7 @@ function zeitraum(r) {
 }
 /* ---------- Speichern ---------- */
 const start = () => ({
-  v: 1, beispiel: false, gesichert: '', budget: 0, immobilien: [], autos: [], investitionen: [], reisen: []
+  v: 1, beispiel: false, gesichert: '', budget: 0, immobilien: [], autos: [], investitionen: [], schulden: [], reisen: []
 });
 /* Nimmt nur bekannte Felder mit dem richtigen Typ an, auch aus Sicherungsdateien. */
 function pruefen(o) {
@@ -54,6 +55,7 @@ function pruefen(o) {
     v: 1, beispiel: !!o.beispiel, gesichert: tag(o.gesichert), immobilien: arr(o.immobilien).map(ding), autos: arr(o.autos).map(ding),
     budget: num(o.budget),
     investitionen: arr(o.investitionen).map((x, i) => ({ id: id(x.id), name: txt(x.name), summe: num(x.summe), monat: num(x.monat), an: txt(x.an) })),
+    schulden: arr(o.schulden).map((x) => ({ id: id(x.id), name: txt(x.name), summe: num(x.summe), bezahlt: num(x.bezahlt) })),
     reisen: arr(o.reisen).map((x, i) => ({
       id: id(x.id), stadt: txt(x.stadt), land: txt(x.land), kosten: num(x.kosten), farbe: farbe(x.farbe, i), mit: txt(x.mit), von: tag(x.von), bis: tag(x.bis), ...ort(x),
       tage: Object.fromEntries(Object.entries(x.tage && typeof x.tage === 'object' ? x.tage : {}).filter(([k, t]) => /^\d{1,3}$/.test(k) && t && typeof t === 'object')
@@ -106,7 +108,7 @@ function naechste() { const h = iso(new Date()), k = sortiert().filter((r) => r.
 
 /* ---------- Budget ---------- */
 function teile() {
-  const t = [['Immobilien', summe(S.immobilien.map((x) => x.preis)), 'immobilien'], ['Autos', summe(S.autos.map((x) => x.preis)), 'autos'], ['Investitionen', summe(S.investitionen.map((x) => x.summe)), 'investitionen'], ['Reisen', summe(S.reisen.map(reiseKosten)), 'reisen']]
+  const t = [['Immobilien', summe(S.immobilien.map((x) => x.preis)), 'immobilien'], ['Autos', summe(S.autos.map((x) => x.preis)), 'autos'], ['Investitionen', summe(S.investitionen.map((x) => x.summe)), 'investitionen'], ['Reisen', summe(S.reisen.map(reiseKosten)), 'reisen'], ['Schulden', summe(S.schulden.map(getilgt)), 'schulden']]
     .map(([name, wert, ziel]) => ({ name, wert, ziel, farbe: F[ziel] }));
   const weg = summe(t.map((x) => x.wert)), frei = S.budget - weg;
   t.push({ name: 'Noch frei', wert: Math.max(0, frei), farbe: F.frei, ziel: 'uebersicht' });
@@ -239,6 +241,7 @@ function karteBedienen(box) {
 const finde = (key) => { const [a, id] = key.split(':'); return S[a]?.find((x) => x.id === id); };
 
 /* ---------- Investitionen ---------- */
+const kachelKopf = (art, x, ph) => `<div class="ikopf"><input class="titel" data-inv="${x.id}" data-art="${art}" data-f="name" value="${esc(x.name)}" placeholder="${ph}" aria-label="Überschrift" maxlength="60">${V.frage === art + ':' + x.id ? knopf('loeschen', 'Löschen?', 'link weg', `data-key="${art}:${x.id}"`) : `<button type="button" class="x" data-tat="fragen" data-key="${art}:${x.id}" aria-label="${esc(x.name || 'Kachel')} löschen" title="Löschen">${icon('M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10.500 11v5M13.500 11v5')}</button>`}</div>`;
 function invSumme() {
   const l = S.investitionen, monat = summe(l.map((x) => x.monat)), an = new Map();
   for (const x of l) if (x.monat) { const n = x.an.trim() || 'Noch offen', k = klein(n), a = an.get(k) || { n, w: 0 }; a.w += x.monat; an.set(k, a); }
@@ -251,6 +254,15 @@ function gesicht(n) {
   const alle = [...new Set(S.investitionen.map((x) => klein(x.an.trim())).filter(Boolean))], i = Math.max(0, alle.indexOf(klein(n)));
   return `<i class="gesicht" aria-hidden="true" style="--c:${FARBEN[i % FARBEN.length]}">${esc([...n][0].toLocaleUpperCase('de'))}</i>`;
 }
+
+/* ---------- Schulden: ganze Schuld und wie viel davon abbezahlt ist ---------- */
+const getilgt = (x) => Math.min(x.bezahlt, x.summe), anteil = (a, b) => b ? Math.floor(a / b * 100) : 0;
+function schuldSumme() {
+  const ganz = summe(S.schulden.map((x) => x.summe)), weg = summe(S.schulden.map(getilgt)), p = anteil(weg, ganz);
+  return `<section class="income"><div><h2>Noch offen</h2><strong class="zahl">${eur(ganz - weg)}</strong><p class="mut">von ${eur(ganz)} Schulden</p></div><div><div class="reihe" style="margin:0"><span>${ganz && weg === ganz ? 'Schuldenfrei' : 'Abbezahlt'}</span><b class="zahl">${eur(weg)}</b></div>${balken(p)}</div></section>`;
+}
+const balken = (p) => `<div class="balken" role="img" aria-label="${p} Prozent abbezahlt"><i style="width:${p}%"></i></div>`;
+const schuldStand = (x) => `${balken(anteil(getilgt(x), x.summe))}<p class="stand"><span>${x.summe && getilgt(x) === x.summe ? 'Komplett abbezahlt' : `Noch ${eur(x.summe - getilgt(x))} offen`}</span>${x.summe && getilgt(x) < x.summe ? knopf('allesweg', 'Alles abbezahlt', 'link', `data-id="${x.id}"`) : ''}</p>`;
 
 /* ---------- Seiten ---------- */
 const P = {
@@ -267,13 +279,22 @@ const P = {
   autos: () => ding('autos', 'Autos', 'Auto eintragen', (n) => n === 1 ? '1 Auto' : `${n} Autos`, 'Trag dein erstes Traumauto ein, mit Bild und Preis.'),
   investitionen() {
     const l = S.investitionen;
-    return kopf('Investitionen', '', knopf('kachel', 'Investition eintragen', 'voll')) +
+    return kopf('Investitionen', '', knopf('kachel', 'Investition eintragen', 'voll', 'data-art="investitionen"')) +
       (l.length ? `<div id="invsumme">${invSumme()}</div><div class="inv">${l.map((x) => `<article>
-<div class="ikopf"><input class="titel" data-inv="${x.id}" data-f="name" value="${esc(x.name)}" placeholder="Überschrift" aria-label="Überschrift" maxlength="60">${V.frage === 'investitionen:' + x.id ? knopf('loeschen', 'Löschen?', 'link weg', `data-key="investitionen:${x.id}"`) : `<button type="button" class="x" data-tat="fragen" data-key="investitionen:${x.id}" aria-label="${esc(x.name || 'Investition')} löschen" title="Löschen">${icon('M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10.500 11v5M13.500 11v5')}</button>`}</div>
-<div class="betrag"><label for="summe-${x.id}">Investiert</label><div class="euro"><input id="summe-${x.id}" class="wert" data-inv="${x.id}" data-f="summe" value="${x.summe ? punkt(x.summe) : ''}" placeholder="0" inputmode="numeric"><span>€</span></div></div>
-<div class="izeile"><label for="monat-${x.id}">Im Monat</label><div class="euro plus"><span>+</span><input id="monat-${x.id}" class="wert" data-inv="${x.id}" data-f="monat" value="${x.monat ? punkt(x.monat) : ''}" placeholder="0" inputmode="numeric"><span>€</span></div></div>
-<div class="izeile"><label for="an-${x.id}">Geht an</label><div class="anwen"><span id="kreis-${x.id}">${gesicht(x.an)}</span><input id="an-${x.id}" data-inv="${x.id}" data-f="an" value="${esc(x.an)}" placeholder="Name" maxlength="60" list="leute"></div></div></article>`).join('')}</div><datalist id="leute">${[...new Set(l.map((x) => x.an.trim()).filter(Boolean))].map((n) => `<option value="${esc(n)}">`).join('')}</datalist>`
+${kachelKopf('investitionen', x, 'Überschrift')}
+<div class="betrag"><label for="summe-${x.id}">Investiert</label><div class="euro"><input id="summe-${x.id}" class="wert" data-inv="${x.id}" data-art="investitionen" data-f="summe" value="${x.summe ? punkt(x.summe) : ''}" placeholder="0" inputmode="numeric"><span>€</span></div></div>
+<div class="izeile"><label for="monat-${x.id}">Im Monat</label><div class="euro plus"><span>+</span><input id="monat-${x.id}" class="wert" data-inv="${x.id}" data-art="investitionen" data-f="monat" value="${x.monat ? punkt(x.monat) : ''}" placeholder="0" inputmode="numeric"><span>€</span></div></div>
+<div class="izeile"><label for="an-${x.id}">Geht an</label><div class="anwen"><span id="kreis-${x.id}">${gesicht(x.an)}</span><input id="an-${x.id}" data-inv="${x.id}" data-art="investitionen" data-f="an" value="${esc(x.an)}" placeholder="Name" maxlength="60" list="leute"></div></div></article>`).join('')}</div><datalist id="leute">${[...new Set(l.map((x) => x.an.trim()).filter(Boolean))].map((n) => `<option value="${esc(n)}">`).join('')}</datalist>`
         : '<section class="leer"><p>Trag deine erste Investition ein: wie viel du anlegst, was jeden Monat ausgeschüttet wird und wer es bekommt.</p></section>');
+  },
+  schulden() {
+    const l = S.schulden;
+    return kopf('Schulden', 'Was du abbezahlst, geht von deinem Traumbudget ab.', knopf('kachel', 'Schuld eintragen', 'voll', 'data-art="schulden"')) +
+      (l.length ? `<div id="invsumme">${schuldSumme()}</div><div class="inv">${l.map((x) => `<article>${kachelKopf('schulden', x, 'Haus, Auto …')}
+<div class="betrag"><label for="summe-${x.id}">Ganze Schuld</label><div class="euro"><input id="summe-${x.id}" class="wert" data-inv="${x.id}" data-art="schulden" data-f="summe" value="${x.summe ? punkt(x.summe) : ''}" placeholder="0" inputmode="numeric"><span>€</span></div></div>
+<div class="izeile"><label for="bezahlt-${x.id}">Abbezahlt</label><div class="euro plus"><input id="bezahlt-${x.id}" class="wert" data-inv="${x.id}" data-art="schulden" data-f="bezahlt" value="${x.bezahlt ? punkt(x.bezahlt) : ''}" placeholder="0" inputmode="numeric"><span>€</span></div></div>
+<div id="stand-${x.id}">${schuldStand(x)}</div></article>`).join('')}</div>`
+        : '<section class="leer"><p>Trag ein, was ihr gerade abbezahlt, zum Beispiel Haus und Auto: die ganze Schuld und wie viel davon schon weg ist.</p></section>');
   },
   karte() {
     const l = orte(), sel = l.find((o) => o.key === V.pin) || l.find(hatOrt), ohne = l.filter((o) => !hatOrt(o)), s = V.setzen && l.find((o) => o.key === V.setzen);
@@ -373,7 +394,7 @@ function fuss() {
 }
 function malen() {
   document.body.dataset.seite = V.seite;
-  $('#menue').innerHTML = SEITEN.map(([k, t, d]) => `<a href="#${k}" class="b-${k}" ${V.seite === k ? 'aria-current="page"' : ''}>${icon(d)}<span>${t}</span></a>`).join('');
+  $('#menue').innerHTML = SEITEN.map(([k, t, d]) => `<a href="#${k}" class="b-${k}" ${V.seite === k ? 'aria-current="page"' : ''}>${icon(d)}<span>${k === 'investitionen' ? 'Invest<s>itionen</s>' : t}</span></a>`).join('');
   $('#seite').innerHTML = P[V.seite](); fuss(); karteMalen();
   const g = $('.weltkarte.gross'); if (g) karteBedienen(g);
 }
@@ -397,7 +418,8 @@ const T = {
   bildraus: () => { formLesen(); if (V.form.vorschau) URL.revokeObjectURL(V.form.vorschau); Object.assign(V.form, { vorschau: '', blob: null, ohneBild: true }); malen(); },
   fragen: (d) => { V.frage = d.key; formLesen(); malen(); $(`[data-tat="loeschen"][data-key="${d.key}"],[data-tat="leeren"]`)?.focus(); },
   loeschen: (d) => { const [a, id] = d.key.split(':'), x = finde(d.key); V.frage = null; S[a] = S[a].filter((y) => y.id !== id); if (V.form?.id === id) formZu(); if (a === 'reisen') { V.reise = null; } if (sichern()) { melde('Gelöscht.'); if (x?.bild) bildWeg(x.bild); if (a === 'reisen') anlagen(x).forEach(bildWeg); } malen(); },
-  kachel: () => { const x = { id: neuId(), name: '', summe: 0, monat: 0, an: '' }; S.investitionen.push(x); sichern(); malen(); const e = $(`.titel[data-inv="${x.id}"]`); e.focus(); e.scrollIntoView({ block: 'center' }); },
+  kachel: (d) => { const x = { id: neuId(), name: '', summe: 0, ...(d.art === 'schulden' ? { bezahlt: 0 } : { monat: 0, an: '' }) }; S[d.art].push(x); sichern(); malen(); const e = $(`.titel[data-inv="${x.id}"]`); e.focus(); e.scrollIntoView({ block: 'center' }); },
+  allesweg: (d) => { const x = finde('schulden:' + d.id); x.bezahlt = x.summe; sichern(); malen(); },
   reise: (d) => { V.reise = d.id; V.jahr = V.monat = V.frage = null; if (V.seite !== 'reisen') gehe('reisen'); else malen(); },
   kalender: (d) => { V.reise = d.id; V.frage = null; malen(); $('#tag-' + d.n)?.scrollIntoView({ block: 'start' }); },
   blaettern: (d) => { V.jahr = +d.j; V.monat = +d.m; malen(); }, ansicht: (d) => { V.ansicht = d.k; malen(); }, monatauf: (d) => { V.monat = +d.m; V.ansicht = 'monat'; malen(); $('.kalender').scrollIntoView({ block: 'nearest' }); },
@@ -419,7 +441,7 @@ document.addEventListener('mouseover', (e) => hervor(e.target)); document.addEve
 function hervor(el) { const m = $('#mitte'); if (!m) return; const x = el.closest?.('[data-i]'), i = x ? +x.dataset.i : null; if (m.dataset.i === String(i)) return; m.dataset.i = String(i); m.innerHTML = mitte(teile(), i); document.querySelectorAll('.kreis [data-i]').forEach((c) => c.setAttribute('stroke-width', +c.dataset.i === i ? 52 : 44)); document.querySelectorAll('.liste a').forEach((a) => a.classList.toggle('an', +a.dataset.i === i)); }
 document.addEventListener('input', (e) => {
   const el = e.target, d = el.dataset;
-  if (d.inv) { const x = finde('investitionen:' + d.inv); if (!x) return; x[d.f] = el.classList.contains('wert') ? zahl(el.value) : el.value; sichern(); $('#invsumme').innerHTML = invSumme(); if (d.f === 'an') S.investitionen.forEach((y) => { $('#kreis-' + y.id).innerHTML = gesicht(y.an); }); }
+  if (d.inv) { const x = finde(d.art + ':' + d.inv); if (!x) return; x[d.f] = el.classList.contains('wert') ? zahl(el.value) : el.value; sichern(); $('#invsumme').innerHTML = d.art === 'schulden' ? schuldSumme() : invSumme(); if (d.art === 'schulden') $('#stand-' + x.id).innerHTML = schuldStand(x); if (d.f === 'an') S.investitionen.forEach((y) => { $('#kreis-' + y.id).innerHTML = gesicht(y.an); }); }
   if (d.tagtitel) { const r = reise(); (r.tage[d.tagtitel] ||= { titel: '', punkte: [] }).titel = el.value; sichern(); }
   if (P0 && el.id.startsWith('p-') && el.type !== 'file') { const { p } = P0; if (el.id === 'p-kosten') p.kosten = zahl(el.value); else p[el.id.slice(2)] = el.value; sichern(); }
   if (el.id === 'budget') { S.budget = zahl(el.value); sichern(); const b = teile(); $('#kreis').innerHTML = kreis(b); $('#legende').innerHTML = legende(b); $('#frei').textContent = freiText(b); }
@@ -526,6 +548,7 @@ function beispiele() {
     investitionen: [inv('Aktienfonds', 15e5, 45e2, 'Mich'), inv('Mietshaus', 9e5, 32e2, 'Mama und Papa'), inv('Festgeld', 4e5, 9e2, 'Meine Schwester'), inv('Startup einer Freundin', 1e5, 0, '')],
     immobilien: [h('Mein Haus', 'Hamburg', 'Blankenese', 185e4, 'Traum', 'haus-hamburg', 53.55, 9.99), h('Haus meiner Eltern', 'Antalya', 'Lara', 78e4, 'Geplant', 'haus-antalya', 36.91, 30.7), h('Stadtwohnung', 'New York', 'Brooklyn', 115e4, 'Traum', 'wohnung-newyork', 40.71, -74.01), h('Ferienwohnung', 'Lissabon', 'Alfama', 57e4, 'Traum', 'wohnung-lissabon', 38.72, -9.13)],
     autos: [h('Sportwagen', 'Dunkelblau', '', 145e3, 'Traum', 'auto-coupe'), h('Geländewagen', 'Salbeigrün, mit Dachträger', '', 165e3, 'Traum', 'auto-gelaende'), h('Reisebus', 'Blau-weiß, zum Campen', '', 7e4, 'Geplant', 'auto-bus'), h('Kleiner Stadtwagen', 'Ziegelrot mit weißem Dach', '', 4e4, 'Traum', 'auto-klein')],
+    schulden: [['Haus', 24e4, 9e4], ['Auto', 18e3, 18e3]].map(([name, summe, bezahlt]) => ({ id: neuId(), name, summe, bezahlt })),
     reisen: [
       { stadt: 'Istanbul', land: 'Türkei', mit: 'Mama und Papa', kosten: 24e2, farbe: FARBEN[6], von: `${J}-02-12`, bis: `${J}-02-15`, lat: 41.01, lon: 28.95, tage: {} },
       { stadt: 'New York', land: 'USA', mit: 'meiner Schwester', kosten: 62e2, farbe: FARBEN[0], von: `${J}-05-10`, bis: `${J}-05-16`, lat: 40.71, lon: -74.01, tage: {
