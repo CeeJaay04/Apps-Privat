@@ -56,7 +56,7 @@ function pruefen(o) {
   const r = {
     v: 1, beispiel: !!o.beispiel, gesichert: tag(o.gesichert), immobilien: arr(o.immobilien).map(ding), autos: arr(o.autos).map(ding),
     budget: num(o.budget),
-    investitionen: arr(o.investitionen).map((x) => ({ id: id(x.id), name: txt(x.name), summe: num(x.summe), monat: num(x.monat), fuer: txt(x.fuer), an: txt(x.an).trim() })),
+    investitionen: arr(o.investitionen).map((x) => ({ id: id(x.id), name: txt(x.name), summe: num(x.summe), monat: num(x.monat), fuer: txt(x.fuer), an: txt(x.an).trim(), geteilt: arr(x.geteilt).map((g) => ({ mit: txt(g.mit), monat: num(g.monat) })) })),
     personen: arr(o.personen).map((x) => ({ id: id(x.id), name: txt(x.name) })),
     schulden: arr(o.schulden).map((x) => ({ id: id(x.id), name: txt(x.name), summe: num(x.summe), bezahlt: num(x.bezahlt) })),
     ausgaben: arr(o.ausgaben).map((x) => ({ id: id(x.id), name: txt(x.name), summe: num(x.summe), an: txt(x.an) })),
@@ -75,6 +75,7 @@ function pruefen(o) {
     }
     delete x.an;
   }
+  for (const x of r.investitionen) x.geteilt = x.geteilt.filter((g, i, l) => g.mit !== x.fuer && r.personen.some((p) => p.id === g.mit) && l.findIndex((h) => h.mit === g.mit) === i);
   if (!r.personen.length) r.personen = start().personen;
   return r;
 }
@@ -264,14 +265,32 @@ function jePerson(l, f, leer) {
 }
 /* Jede Person hat ihre eigene Spalte und ihre eigene Rechnung, nichts wird zusammengezählt. */
 const invVon = (p) => S.investitionen.filter((x) => x.fuer === p.id), wen = (p) => p.name.trim() || 'Ohne Namen';
+/* Geteilt: die Anlage gehört einer Person, andere bekommen einen Teil der Ausschüttung. */
+const ichIst = (p) => klein(p.name.trim()) === 'ich', verteilt = (x) => summe(x.geteilt.map((g) => g.monat)), person = (id) => S.personen.find((p) => p.id === id);
+const anteilVon = (p) => S.investitionen.filter((x) => x.geteilt.some((g) => g.mit === p.id));
 function invStand(p) {
-  const l = invVon(p), monat = summe(l.map((x) => x.monat));
+  const l = invVon(p), monat = summe(l.map((x) => Math.max(0, x.monat - verteilt(x)))) + summe(anteilVon(p).map((x) => x.geteilt.find((g) => g.mit === p.id).monat));
   return `<h3>Monthly Income</h3><strong class="zahl">${eur(monat)}</strong><p class="mut">${eur(monat * 12)} im Jahr</p><div class="izeile"><span class="mut">Investiert</span><b class="zahl">${eur(summe(l.map((x) => x.summe)))}</b></div>`;
+}
+function aufteilung(x) {
+  if (!x.geteilt.length) return '';
+  const rest = x.monat - verteilt(x), zeile = (a, b) => `<div class="izeile teil"><span>${a}</span><b class="zahl">${b}</b></div>`;
+  return x.geteilt.map((g) => { const p = person(g.mit); return zeile('An ' + (ichIst(p) ? 'mich' : esc(wen(p))), eur(g.monat)); }).join('') +
+    (rest < 0 ? `<p class="fehler">${eur(-rest)} mehr verteilt, als im Monat kommt.</p>` : zeile(ichIst(person(x.fuer)) ? 'Bleibt mir' : 'Bleibt', eur(rest)));
+}
+const herkunft = (x) => `<b>${esc(x.name || 'Ohne Überschrift')}</b><span class="zahl">${eur(x.summe)} von ${ichIst(person(x.fuer)) ? 'mir' : esc(wen(person(x.fuer)))}</span>`;
+function teilen(x) {
+  const an = x.geteilt.length > 0 || V.teilen === x.id, andere = S.personen.filter((p) => p.id !== x.fuer);
+  return `<div class="teilen"><label class="haken"><input type="checkbox" data-teilen="${x.id}"${an ? ' checked' : ''}>Teilen</label>${!an ? '' : andere.length ? `<div class="mit" role="group" aria-label="Teilen mit">${andere.map((p) => `<button type="button" data-tat="teilmit" data-id="${x.id}" data-mit="${p.id}" aria-pressed="${x.geteilt.some((g) => g.mit === p.id)}">${esc(wen(p))}</button>`).join('')}</div>` : '<p class="mut">Füge oben zuerst eine Person hinzu.</p>'}</div>`;
 }
 function invNeu() {
   S.personen.forEach((p) => {
     $('#stand-' + p.id).innerHTML = invStand(p); $('#kreis-' + p.id).innerHTML = gesicht(p.name);
-    document.querySelectorAll(`option[value="${p.id}"],.ptabs [data-id="${p.id}"]`).forEach((e) => { e.textContent = wen(p); });
+    document.querySelectorAll(`option[value="${p.id}"],.ptabs [data-id="${p.id}"],.mit [data-mit="${p.id}"]`).forEach((e) => { e.textContent = wen(p); });
+  });
+  S.investitionen.forEach((x) => {
+    $('#teil-' + x.id).innerHTML = aufteilung(x);
+    x.geteilt.forEach((g) => { $(`#her-${x.id}-${g.mit}`).innerHTML = herkunft(x); });
   });
 }
 const ausgabenSumme = () => `<section class="income"><div><h2>Insgesamt</h2><strong class="zahl">${eur(summe(S.ausgaben.map((x) => x.summe)))}</strong></div>${jePerson(S.ausgaben, 'summe', 'Trag ein, für wen es ist und was es kostet.')}</section>`;
@@ -315,9 +334,13 @@ const P = {
 <div class="pstand" id="stand-${p.id}">${invStand(p)}</div></div>
 <div class="inv">${invVon(p).map((x) => `<article>
 ${kachelKopf('investitionen', x, 'Überschrift')}
+${teilen(x)}
 <div class="betrag"><label for="summe-${x.id}">Investiert</label><div class="euro"><input id="summe-${x.id}" class="wert" data-inv="${x.id}" data-art="investitionen" data-f="summe" value="${x.summe ? punkt(x.summe) : ''}" placeholder="0" inputmode="numeric"><span>€</span></div></div>
 <div class="izeile"><label for="monat-${x.id}">Im Monat</label><div class="euro plus"><span>+</span><input id="monat-${x.id}" class="wert" data-inv="${x.id}" data-art="investitionen" data-f="monat" value="${x.monat ? punkt(x.monat) : ''}" placeholder="0" inputmode="numeric"><span>€</span></div></div>
-${l.length > 1 ? `<div class="izeile"><label for="fuer-${x.id}">Für</label><select id="fuer-${x.id}" data-inv="${x.id}" data-art="investitionen" data-f="fuer">${l.map((q) => `<option value="${q.id}"${q === p ? ' selected' : ''}>${esc(wen(q))}</option>`).join('')}</select></div>` : ''}</article>`).join('')}
+<div id="teil-${x.id}">${aufteilung(x)}</div>
+${l.length > 1 && !x.geteilt.length ? `<div class="izeile"><label for="fuer-${x.id}">Für</label><select id="fuer-${x.id}" data-inv="${x.id}" data-art="investitionen" data-f="fuer">${l.map((q) => `<option value="${q.id}"${q === p ? ' selected' : ''}>${esc(wen(q))}</option>`).join('')}</select></div>` : ''}</article>`).join('')}
+${anteilVon(p).map((x) => `<article class="anteil"><div id="her-${x.id}-${p.id}" class="her">${herkunft(x)}</div>
+<div class="izeile"><label for="teil-${x.id}-${p.id}">Im Monat</label><div class="euro plus"><span>+</span><input id="teil-${x.id}-${p.id}" class="wert" data-anteil="${x.id}" data-mit="${p.id}" value="${punkt(x.geteilt.find((g) => g.mit === p.id).monat || '')}" placeholder="0" inputmode="numeric"><span>€</span></div></div></article>`).join('')}
 <button type="button" class="invneu" data-tat="kachel" data-art="investitionen" data-fuer="${p.id}">Investition eintragen</button></div></div>`; }).join('')}</div>`;
   },
   schulden() {
@@ -458,10 +481,16 @@ const T = {
   abbrechen: () => { formZu(); malen(); },
   bildraus: () => { formLesen(); if (V.form.vorschau) URL.revokeObjectURL(V.form.vorschau); Object.assign(V.form, { vorschau: '', blob: null, ohneBild: true }); malen(); },
   fragen: (d) => { V.frage = d.key; formLesen(); malen(); $(`[data-tat="loeschen"][data-key="${d.key}"],[data-tat="leeren"]`)?.focus(); },
-  loeschen: (d) => { const [a, id] = d.key.split(':'), x = finde(d.key); V.frage = null; S[a] = S[a].filter((y) => y.id !== id); if (a === 'personen') S.investitionen = S.investitionen.filter((y) => y.fuer !== id); if (V.form?.id === id) formZu(); if (a === 'reisen') { V.reise = null; } if (sichern()) { melde('Gelöscht.'); if (x?.bild) bildWeg(x.bild); if (a === 'reisen') anlagen(x).forEach(bildWeg); } malen(); },
+  loeschen: (d) => { const [a, id] = d.key.split(':'), x = finde(d.key); V.frage = null; S[a] = S[a].filter((y) => y.id !== id); if (a === 'personen') { S.investitionen = S.investitionen.filter((y) => y.fuer !== id); S.investitionen.forEach((y) => { y.geteilt = y.geteilt.filter((g) => g.mit !== id); }); } if (V.form?.id === id) formZu(); if (a === 'reisen') { V.reise = null; } if (sichern()) { melde('Gelöscht.'); if (x?.bild) bildWeg(x.bild); if (a === 'reisen') anlagen(x).forEach(bildWeg); } malen(); },
   person: () => { const p = { id: neuId(), name: '' }; S.personen.push(p); V.person = p.id; sichern(); malen(); const e = $(`.titel[data-inv="${p.id}"]`); e.focus(); e.scrollIntoView({ block: 'center' }); },
+  teilmit: (d) => {
+    const x = finde('investitionen:' + d.id), da = x.geteilt.some((g) => g.mit === d.mit);
+    x.geteilt = da ? x.geteilt.filter((g) => g.mit !== d.mit) : [...x.geteilt, { mit: d.mit, monat: 0 }]; V.teilen = x.id; sichern(); malen();
+    if (!da) melde(`Steht jetzt auch bei ${wen(person(d.mit))}. Trag dort den Monatsbetrag ein.`, 6000);
+    $(`[data-tat="teilmit"][data-id="${d.id}"][data-mit="${d.mit}"]`)?.focus({ preventScroll: true });
+  },
   personauf: (d) => { V.person = d.id; malen(); $(`.ptabs [data-id="${d.id}"]`)?.focus(); },
-  kachel: (d) => { const x = { id: neuId(), name: '', summe: 0, ...{ schulden: { bezahlt: 0 }, ausgaben: { an: '' }, investitionen: { monat: 0, fuer: d.fuer } }[d.art] }; S[d.art].push(x); sichern(); malen(); const e = $(`.titel[data-inv="${x.id}"]`); e.focus(); e.scrollIntoView({ block: 'center' }); },
+  kachel: (d) => { const x = { id: neuId(), name: '', summe: 0, ...{ schulden: { bezahlt: 0 }, ausgaben: { an: '' }, investitionen: { monat: 0, fuer: d.fuer, geteilt: [] } }[d.art] }; S[d.art].push(x); sichern(); malen(); const e = $(`.titel[data-inv="${x.id}"]`); e.focus(); e.scrollIntoView({ block: 'center' }); },
   allesweg: (d) => { const x = finde('schulden:' + d.id); x.bezahlt = x.summe; sichern(); malen(); },
   reise: (d) => { V.reise = d.id; V.jahr = V.monat = V.frage = null; if (V.seite !== 'reisen') gehe('reisen'); else malen(); },
   kalender: (d) => { V.reise = d.id; V.frage = null; malen(); $('#tag-' + d.n)?.scrollIntoView({ block: 'start' }); },
@@ -484,7 +513,9 @@ document.addEventListener('mouseover', (e) => hervor(e.target)); document.addEve
 function hervor(el) { const m = $('#mitte'); if (!m) return; const x = el.closest?.('[data-i]'), i = x ? +x.dataset.i : null; if (m.dataset.i === String(i)) return; m.dataset.i = String(i); m.innerHTML = mitte(teile(), i); document.querySelectorAll('.kreis [data-i]').forEach((c) => c.setAttribute('stroke-width', +c.dataset.i === i ? 52 : 44)); document.querySelectorAll('.liste a').forEach((a) => a.classList.toggle('an', +a.dataset.i === i)); }
 document.addEventListener('input', (e) => {
   const el = e.target, d = el.dataset;
-  if (d.inv) { const x = finde(d.art + ':' + d.inv); if (!x) return; x[d.f] = el.classList.contains('wert') ? zahl(el.value) : el.value; sichern(); if (d.f === 'fuer') { malen(); melde(`Verschoben zu ${wen(finde('personen:' + x.fuer))}.`); return; } if (d.art === 'investitionen' || d.art === 'personen') { invNeu(); return; } $('#invsumme').innerHTML = { schulden: schuldSumme, ausgaben: ausgabenSumme }[d.art](); if (d.art === 'schulden') $('#stand-' + x.id).innerHTML = schuldStand(x); if (d.f === 'an') S[d.art].forEach((y) => { $('#kreis-' + y.id).innerHTML = gesicht(y.an); }); }
+  if (d.anteil) { finde('investitionen:' + d.anteil).geteilt.find((g) => g.mit === d.mit).monat = zahl(el.value); sichern(); invNeu(); return; }
+  if (d.teilen) { const x = finde('investitionen:' + d.teilen); V.teilen = el.checked ? x.id : null; if (!el.checked) x.geteilt = []; sichern(); malen(); $(`[data-teilen="${x.id}"]`)?.focus({ preventScroll: true }); return; }
+  if (d.inv) { const x = finde(d.art + ':' + d.inv); if (!x) return; x[d.f] = el.classList.contains('wert') ? zahl(el.value) : el.value; sichern(); if (d.f === 'fuer') { V.teilen = null; malen(); melde(`Verschoben zu ${wen(finde('personen:' + x.fuer))}.`); return; } if (d.art === 'investitionen' || d.art === 'personen') { invNeu(); return; } $('#invsumme').innerHTML = { schulden: schuldSumme, ausgaben: ausgabenSumme }[d.art](); if (d.art === 'schulden') $('#stand-' + x.id).innerHTML = schuldStand(x); if (d.f === 'an') S[d.art].forEach((y) => { $('#kreis-' + y.id).innerHTML = gesicht(y.an); }); }
   if (d.tagtitel) { const r = reise(); (r.tage[d.tagtitel] ||= { titel: '', punkte: [] }).titel = el.value; sichern(); }
   if (P0 && el.id.startsWith('p-') && el.type !== 'file') { const { p } = P0; if (el.id === 'p-kosten') p.kosten = zahl(el.value); else p[el.id.slice(2)] = el.value; sichern(); }
   if (el.id === 'budget') { S.budget = zahl(el.value); sichern(); const b = teile(); $('#kreis').innerHTML = kreis(b); $('#legende').innerHTML = legende(b); $('#frei').textContent = freiText(b); }
@@ -584,7 +615,7 @@ function beispiele() {
   const h = (name, stadt, ort, preis, status, bild, lat, lon) => ({ id: neuId(), name, stadt, ort, preis, status, bild: `bilder/${bild}.svg`, lat, lon });
   const o = start(); o.budget = 1e7;
   const personen = ['Ich', 'Mama und Papa', 'Meine Schwester'].map((name) => ({ id: neuId(), name }));
-  const inv = (name, summe, monat, i) => ({ id: neuId(), name, summe, monat, fuer: personen[i].id });
+  const inv = (name, summe, monat, i) => ({ id: neuId(), name, summe, monat, fuer: personen[i].id, geteilt: [] });
   const tag = (titel, ...l) => ({ titel, punkte: l.map(([text, kosten = 0, notiz = '']) => ({ id: neuId(), text, kosten, notiz, dateien: [] })) });
   const J = new Date().getFullYear() + 1;
   return pruefen({
