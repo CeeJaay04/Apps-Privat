@@ -5,6 +5,7 @@
 .b-immobilien,[data-seite=immobilien]{--a:#2b62bd;--h:#e4edfd}
 .b-autos,[data-seite=autos]{--a:#955400;--h:#fdefd9}
 .b-investitionen,[data-seite=investitionen]{--a:#a13566;--h:#f9e4ed}
+.b-schulden,[data-seite=schulden]{--a:#a83c35;--h:#fbe6e4}
 .b-karte,[data-seite=karte]{--a:#6a4bb5;--h:#ece6fa}
 .b-reisen,[data-seite=reisen]{--a:#1f7657;--h:#ddf3ea}
 :root{color-scheme:light;--ink:#1d2124;--mut:#5b6268;--rand:#c9ced6;--linie:#e8eaee;--grund:#f4f5f8;--rund:16px}
@@ -23,6 +24,7 @@ aside{flex:0 0 226px;background:#fff;border-right:1px solid var(--linie);padding
 aside>p{margin:0 10px 22px;font-size:18px;line-height:1.2;font-weight:700}
 nav{display:flex;flex-direction:column;gap:4px;position:sticky;top:20px}
 nav a{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 10px;border-radius:12px;color:inherit;text-decoration:none;font-weight:500}
+nav s{text-decoration:none}
 nav svg{width:32px;height:32px;padding:6px;border-radius:9px;background:var(--h);color:var(--a);flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav a:hover{background:var(--grund)}
 nav a[aria-current]{background:var(--grund);font-weight:700}
@@ -91,6 +93,8 @@ textarea{padding:10px 12px;min-height:120px;resize:vertical;line-height:1.5}
 .izeile .euro{justify-content:flex-end;font-weight:700;color:#1f7a4d}.izeile .euro input{field-sizing:content;width:auto;min-width:36px;max-width:150px;text-align:right;padding:0 5px;font-variant-numeric:tabular-nums}
 .anwen{display:flex;align-items:center;justify-content:flex-end;gap:4px}.anwen input{field-sizing:content;width:auto;min-width:70px;max-width:200px;font-weight:600}.anwen input::-webkit-calendar-picker-indicator{display:none!important}
 .x{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--mut);display:grid;place-items:center;font-size:24px;line-height:1}.x:hover{background:var(--grund);color:var(--ink)}.x svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.balken{height:8px;border-radius:4px;background:var(--linie);overflow:hidden}.balken i{display:block;height:100%;border-radius:4px;background:#3f9d68}
+.inv .balken{margin-top:6px}.stand{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;font-size:14px;color:var(--mut)}
 /* Karte */
 .weltkarte{position:relative;width:100%;aspect-ratio:2/1;overflow:hidden;background:#f3f6f9;border-radius:12px}
 .weltkarte>svg{position:absolute;inset:0;width:100%;height:100%}
@@ -156,8 +160,8 @@ footer .leer{background:#fff;border-radius:var(--rund)}
 @media(max-width:1000px){.jahr{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:760px){
 aside{position:fixed;left:0;right:0;bottom:0;z-index:9;padding:4px 2px calc(4px + env(safe-area-inset-bottom,0px));border:0;border-top:1px solid var(--linie)}
-aside>p{display:none}nav{flex-direction:row;gap:0}
-nav a,nav a[aria-current]{flex:1;flex-direction:column;justify-content:center;gap:2px;padding:3px 0;font-size:10.5px;min-height:54px;background:none}
+aside>p,nav s{display:none}nav{flex-direction:row;gap:0}
+nav a,nav a[aria-current]{flex:1 1 auto;flex-direction:column;justify-content:center;gap:2px;padding:3px 0;font-size:10px;min-height:54px;background:none}
 main{padding:26px 14px 100px}
 section{padding:14px 16px 18px}
 .jahr{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}.jahr button{padding:6px 3px}.tage{font-size:9.5px;line-height:15px}.jahr b{padding-left:3px}
