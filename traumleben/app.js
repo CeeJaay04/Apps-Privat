@@ -276,8 +276,16 @@ const invVon = (p) => S.investitionen.filter((x) => x.fuer === p.id), wen = (p) 
 /* Geteilt: die Anlage gehört einer Person, andere bekommen einen Teil der Ausschüttung. */
 const ichIst = (p) => klein(p.name.trim()) === 'ich', verteilt = (x) => summe(x.geteilt.map((g) => g.monat)), person = (id) => S.personen.find((p) => p.id === id);
 const anteilVon = (p) => S.investitionen.filter((x) => x.geteilt.some((g) => g.mit === p.id));
+/* Was bei einer Person im Monat ankommt, je Investment */
+const einnahmen = (p) => [...invVon(p).map((x) => [x, Math.max(0, x.monat - verteilt(x))]), ...anteilVon(p).map((x) => [x, x.geteilt.find((g) => g.mit === p.id).monat])].filter((e) => e[1]);
+function einnahmenListe() {
+  return S.personen.map((p) => {
+    const l = einnahmen(p), n = summe(l.map((e) => e[1])), aus = l.map(([x]) => x.name.trim()).filter(Boolean);
+    return `<button type="button" class="einnahme" data-tat="zuperson" data-id="${p.id}">${gesicht(p.name)}<span class="ep"><b>${esc(wen(p))}</b><span class="mut">${aus.length ? 'aus ' + esc(aus.slice(0, 2).join(' und ')) + (aus.length > 2 ? ` und ${aus.length - 2} mehr` : '') : 'Noch keine Einnahmen'}</span></span><span class="eb"><b class="zahl${n ? ' gruen' : ''}">${n ? '+ ' : ''}${eur(n)}</b><span class="mut zahl">${n ? eur(n * 12) + ' im Jahr' : ''}</span></span></button>`;
+  }).join('');
+}
 function invStand(p) {
-  const l = invVon(p), monat = summe(l.map((x) => Math.max(0, x.monat - verteilt(x)))) + summe(anteilVon(p).map((x) => x.geteilt.find((g) => g.mit === p.id).monat));
+  const l = invVon(p), monat = summe(einnahmen(p).map((e) => e[1]));
   return `<h3>Monthly Income</h3><strong class="zahl">${eur(monat)}</strong><p class="mut">${eur(monat * 12)} im Jahr</p><div class="izeile"><span class="mut">Investiert</span><b class="zahl">${eur(summe(l.map((x) => x.summe)))}</b></div>`;
 }
 function aufteilung(x) {
@@ -413,9 +421,10 @@ const schuldStand = (x) => `${balken(anteil(getilgt(x), x.summe))}<p class="stan
 const P = {
   uebersicht() {
     const b = teile(), leer = !b.basis && !S.reisen.length;
-    if (leer) return kopf('Mein Traumleben', 'Hier siehst du bald alles auf einen Blick.') + `<section class="leer"><h2>Wie groß ist dein Traumbudget?</h2><form id="startform" class="knoepfe"><input id="startbudget" class="wert" inputmode="numeric" placeholder="10.000.000" aria-label="Traumbudget in Euro" style="width:220px"><button class="voll">Los geht es</button></form>${knopf('beispiele', 'Lieber erst Beispiele ansehen')}</section>`;
-    return kopf('Mein Traumleben', '') +
-      `<section>${reihe('Mein Budget', `<label class="budget"><span>Gesamt in Euro</span><input id="budget" class="wert" inputmode="numeric" value="${b.gesamt ? punkt(b.gesamt) : ''}" placeholder="0"></label>`)}<div class="zwei mitte"><div><div id="kreis">${kreis(b)}</div><p id="frei" role="status">${freiText(b)}</p></div><div id="legende">${legende(b)}</div></div></section>
+    if (leer) return kopf('My Finances', '') + `<section class="leer"><h2>Wie groß ist dein Traumbudget?</h2><form id="startform" class="knoepfe"><input id="startbudget" class="wert" inputmode="numeric" placeholder="10.000.000" aria-label="Traumbudget in Euro" style="width:220px"><button class="voll">Los geht es</button></form>${knopf('beispiele', 'Lieber erst Beispiele ansehen')}</section>`;
+    return kopf('My Finances', '') +
+      `<div class="finanzen"><section>${reihe('Mein Budget', `<label class="budget"><span>Gesamt in Euro</span><input id="budget" class="wert" inputmode="numeric" value="${b.gesamt ? punkt(b.gesamt) : ''}" placeholder="0"></label>`)}<div class="zwei mitte"><div><div id="kreis">${kreis(b)}</div><p id="frei" role="status">${freiText(b)}</p></div><div id="legende">${legende(b)}</div></div></section>
+<section>${reihe('Monthly Income', '<a class="link" href="#investitionen">Investitionen</a>')}<div class="einnahmen">${einnahmenListe()}</div></section></div>
 <section>${reihe('Meine Immobilien', '<a class="link" href="#immobilien">Alle ansehen</a>')}${S.immobilien.length ? karten('immobilien', S.immobilien.slice(0, 4), 'vier') : '<p class="mut">Noch keine Immobilie eingetragen.</p>'}</section>
 <div class="halb"><section>${reihe('Wo alles steht', '<a class="link" href="#karte">Karte öffnen</a>')}${kartenBox(false)}</section>
 <section>${reihe('Meine Reisen', '<a class="link" href="#reisen">Kalender öffnen</a>')}${S.reisen.length ? reiseListe(naechste().slice(0, 3)) : '<p class="mut">Noch keine Reise geplant.</p>'}</section></div>`;
@@ -587,6 +596,7 @@ const T = {
     if (!da) melde(`Steht jetzt auch bei ${wen(person(d.mit))}. Trag dort den Monatsbetrag ein.`, 6000);
     $(`[data-tat="teilmit"][data-id="${d.id}"][data-mit="${d.mit}"]`)?.focus({ preventScroll: true });
   },
+  zuperson: (d) => { V.person = d.id; gehe('investitionen'); },
   personauf: (d) => { V.person = d.id; malen(); $(`.ptabs [data-id="${d.id}"]`)?.focus(); },
   kachel: (d) => { const x = { id: neuId(), name: '', summe: 0, ...{ schulden: { bezahlt: 0 }, ausgaben: { an: '' }, investitionen: { monat: 0, fuer: d.fuer, geteilt: [], toepfe: [], fluss: [], gebuehr: 0 } }[d.art] }; S[d.art].push(x); sichern(); malen(); const e = $(`.titel[data-inv="${x.id}"]`); e.focus(); e.scrollIntoView({ block: 'center' }); },
   allesweg: (d) => { const x = finde('schulden:' + d.id); x.bezahlt = x.summe; sichern(); malen(); },

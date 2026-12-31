@@ -102,6 +102,9 @@ textarea{padding:10px 12px;min-height:120px;resize:vertical;line-height:1.5}
 .izeile select{justify-self:end;width:auto;max-width:100%;min-height:44px;border-color:transparent;background-color:transparent;font-weight:600;text-align:right}
 .invneu{min-height:52px;border:1px solid var(--linie);border-radius:var(--rund);background:none;color:var(--a);font-weight:600}.invneu:hover{background:#fff}
 .ptabs{display:none}
+.finanzen{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,370px);gap:18px;align-items:stretch}.finanzen section{margin:0}.finanzen .zwei{grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:20px 26px}.finanzen .kreis{max-width:230px}.finanzen .kreis strong{font-size:18px}
+.finanzen .liste a{grid-template-columns:12px minmax(0,1fr) auto 38px;gap:10px;padding:4px 6px;font-size:15px}.finanzen .liste i{width:12px;height:12px}
+.einnahme{display:flex;align-items:center;gap:12px;width:100%;min-height:78px;padding:12px 0;border:0;border-top:1px solid var(--linie);background:none;text-align:left;line-height:1.4}.einnahme:hover{background:var(--grund)}.einnahme .mut{font-size:13px}.ep{flex:1;min-width:0;overflow-wrap:anywhere}.ep>*,.eb>*{display:block}.eb{text-align:right}.eb b{font-size:19px;letter-spacing:-.02em}
 .innenlink{text-decoration:none;color:var(--a);font-size:15px;font-weight:600;grid-template-columns:1fr auto}.innenlink span{font-size:22px;line-height:1}
 .zur{display:inline-flex;align-items:center;min-height:44px;color:var(--a);font-weight:600;font-size:15px;text-decoration:none}.zur+.kopf{margin-top:0}
 .gruen{color:#1f7a4d}.pt{flex:none;width:11px;height:11px;border-radius:50%;background:var(--c)}
@@ -188,7 +191,7 @@ footer .leer{background:#fff;border-radius:var(--rund)}
 #meldung{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:24px;max-width:calc(100% - 32px);width:max-content;z-index:20}
 #meldung:empty{display:none}
 [hidden]{display:none!important}
-@media(max-width:1000px){.innen{grid-template-columns:minmax(0,1fr)}.jahr{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1000px){.finanzen{grid-template-columns:minmax(0,1fr)}.innen{grid-template-columns:minmax(0,1fr)}.jahr{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:760px){
 aside{position:fixed;left:0;right:0;bottom:0;z-index:9;padding:4px 2px calc(4px + env(safe-area-inset-bottom,0px));border:0;border-top:1px solid var(--linie)}
 aside>p,nav s{display:none}nav span b{display:inline-block}nav span b::first-letter{text-transform:uppercase}nav{flex-direction:row;gap:0}
@@ -199,6 +202,7 @@ section{padding:14px 16px 18px}
 .woche button{padding:0 6px;font-size:13px}
 .weltkarte.gross{aspect-ratio:4/3}.tag{grid-template-columns:1fr}.tagtitel,.neupunkt input{margin-left:-10px}.punktzeile{padding:7px 0}.tagtitel{width:calc(100% + 10px)}
 .ptabs{display:flex;gap:4px;background:#e6e8ee;border-radius:14px;padding:4px;margin-bottom:16px;overflow-x:auto}.ptabs button{flex:1 0 auto;border:0;background:none;border-radius:11px;min-height:44px;padding:0 14px;font-size:15px;font-weight:600}.ptabs [aria-pressed=true]{background:#fff;box-shadow:0 1px 3px #1d212433}.spalte:not(.da){display:none}
+.finanzen,.finanzen .zwei{grid-template-columns:minmax(0,1fr)}.finanzen .kreis{max-width:270px}
 .depot{grid-template-columns:1fr 1fr;gap:18px 14px;padding:18px 16px}.depot .kk:first-child{grid-column:1/-1}.depot .kk>b,.depot #inv-gewinn>b{font-size:21px}.depot .euro b,.kk input{font-size:34px}
 .thead{display:none}.topf>.tr:first-child,.tfuss{grid-template-columns:minmax(0,1fr) auto;gap:3px 12px}.topf>.tr:first-child .c2{grid-area:3/1;padding-left:21px}.tfuss .c2{display:none}.topf>.tr:first-child .c3,.tfuss .c3{grid-area:1/2}.topf>.tr:first-child .c4{grid-area:2/1;padding-left:21px;text-align:left}.tfuss .c4{grid-area:2/1;text-align:left}.topf .c5,.tfuss .c5{grid-area:2/2}.topf .c6,.tfuss .c6{grid-area:3/2}.topf s,.tfuss s{display:inline;text-decoration:none}
 .anl.tr{grid-template-columns:1fr auto;gap:3px 12px}.anl.tr .c2{grid-row:2;grid-column:1;padding-left:21px}.anl.tr .c3{grid-column:2;grid-row:1}
