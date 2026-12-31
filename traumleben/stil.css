@@ -16,7 +16,7 @@ h1,h2,h3,h4,p{margin:0}
 h1{font-size:34px;line-height:1.1;letter-spacing:-.02em;outline:0}
 h2{font-size:20px;line-height:1.25;letter-spacing:-.01em}
 h3{font-size:17px;overflow-wrap:anywhere}
-button,input,textarea{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible,label:focus-within{outline:3px solid var(--a);outline-offset:2px}
 img{display:block;max-width:100%}
@@ -96,6 +96,12 @@ textarea{padding:10px 12px;min-height:120px;resize:vertical;line-height:1.5}
 .x{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--mut);display:grid;place-items:center;font-size:24px;line-height:1}.x:hover{background:var(--grund);color:var(--ink)}.x svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .balken{height:8px;border-radius:4px;background:var(--linie);overflow:hidden}.balken i{display:block;height:100%;border-radius:4px;background:#3f9d68}
 .inv .balken{margin-top:6px}.stand{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;font-size:14px;color:var(--mut)}
+.spalten{display:grid;gap:28px 22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));align-items:start}.spalte{min-width:0;display:grid;gap:14px}
+.pkopf.inv{display:block;background:#fff;border-radius:var(--rund);padding:12px 20px 6px;box-shadow:0 1px 2px #1d21240d}.pkopf .titel{margin-left:0;font-size:19px}
+.pstand h3{margin:8px 0 0;font-size:14px;font-weight:500;color:var(--mut)}.pstand strong{display:block;font-size:36px;line-height:1.2;letter-spacing:-.035em}.pstand .izeile{margin-top:12px}.pstand .izeile b{text-align:right}
+.izeile select{justify-self:end;width:auto;max-width:100%;min-height:44px;border-color:transparent;background-color:transparent;font-weight:600;text-align:right}
+.invneu{min-height:52px;border:1px solid var(--linie);border-radius:var(--rund);background:none;color:var(--a);font-weight:600}.invneu:hover{background:#fff}
+.ptabs{display:none}
 /* Karte */
 .weltkarte{position:relative;width:100%;aspect-ratio:2/1;overflow:hidden;background:#f3f6f9;border-radius:12px}
 .weltkarte>svg{position:absolute;inset:0;width:100%;height:100%}
@@ -168,6 +174,7 @@ section{padding:14px 16px 18px}
 .jahr{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}.jahr button{padding:6px 3px}.tage{font-size:9.5px;line-height:15px}.jahr b{padding-left:3px}
 .woche button{padding:0 6px;font-size:13px}
 .weltkarte.gross{aspect-ratio:4/3}.tag{grid-template-columns:1fr}.tagtitel,.neupunkt input{margin-left:-10px}.punktzeile{padding:7px 0}.tagtitel{width:calc(100% + 10px)}
+.ptabs{display:flex;gap:4px;background:#e6e8ee;border-radius:14px;padding:4px;margin-bottom:16px;overflow-x:auto}.ptabs button{flex:1 0 auto;border:0;background:none;border-radius:11px;min-height:44px;padding:0 14px;font-size:15px;font-weight:600}.ptabs [aria-pressed=true]{background:#fff;box-shadow:0 1px 3px #1d212433}.spalte:not(.da){display:none}
 #meldung{bottom:80px}.ptitel{font-size:20px}
 }
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
