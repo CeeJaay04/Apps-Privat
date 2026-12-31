@@ -2,15 +2,17 @@
 /* Mein Traumleben: alle Daten liegen nur in diesem Browser.
    Texte und Zahlen: localStorage "traumleben-v1". Bilder: IndexedDB "traumleben-bilder". */
 const KEY = 'traumleben-v1';
-const FARBEN = ['#dca9b5', '#5f86a8', '#dcb866', '#6a6f76', '#8a6fa0', '#c4836a', '#3f6f73', '#a3485f', '#98b06a', '#2f4f6f'];
-const F_HAUS = '#7a3a50', F_AUTO = '#5f8d78', F_FREI = '#e9ecee';
+/* Kalenderfarben für Reisen und Investitionen */
+const FARBEN = [['#d9574f', 'Rot'], ['#e8903d', 'Orange'], ['#dfb02f', 'Gelb'], ['#4fa872', 'Grün'], ['#36a3ad', 'Türkis'], ['#4a86d8', 'Blau'], ['#8d73cf', 'Lila'], ['#d56a9a', 'Rosa']];
+const F = { immobilien: '#5b8def', autos: '#eda745', investitionen: '#b8487a', reisen: '#4fae8a', frei: '#e6e8ec' };
+const naechsteFarbe = (l) => (FARBEN.find(([f]) => !l.some((x) => x.farbe === f)) || FARBEN[l.length % FARBEN.length])[0];
 const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 const WTAG = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 const SEITEN = [
   ['uebersicht', 'Übersicht', 'M4 11 12 4l8 7v9h-5v-6H9v6H4Z'],
-  ['budget', 'Budget', 'M12 3a9 9 0 1 0 9 9h-9ZM15 3.5A9 9 0 0 1 20.5 9H15Z'],
   ['immobilien', 'Immobilien', 'M4 20V8l7-4v16M11 9h9v11M3 20h18M7 10v0M7 14v0M15 13v0M15 16v0'],
   ['autos', 'Autos', 'M4 16v-4l2-5h12l2 5v4ZM4 12h16M7 16v2M17 16v2'],
+  ['investitionen', 'Investitionen', 'M4 19h16M6 16v-4M11 16V9M16 16V5M4 8l5-4 3 2 6-4'],
   ['karte', 'Karte', 'M12 21c-4-6-6-8-6-11a6 6 0 0 1 12 0c0 3-2 5-6 11ZM12 10v0'],
   ['reisen', 'Reisen', 'M5 6h14v14H5ZM5 10h14M9 3v5M15 3v5']];
 
@@ -44,9 +46,7 @@ function countdown(r) {
 
 /* ---------- Speichern ---------- */
 const start = () => ({
-  v: 1, beispiel: false, gesichert: '', immobilien: [], autos: [], reisen: [],
-  quellen: ['Lottogewinn', 'Verkauf meiner App', 'Erbe'].map((name) => ({ id: neuId(), name, wert: 0 })),
-  plaene: ['Anlegen', 'Familie', 'Reisen', 'Schulden ablösen'].map((name, i) => ({ id: neuId(), name, wert: 0, farbe: FARBEN[i] }))
+  v: 1, beispiel: false, gesichert: '', budget: 0, immobilien: [], autos: [], investitionen: [], reisen: []
 });
 /* Nimmt nur bekannte Felder mit dem richtigen Typ an, auch aus Sicherungsdateien. */
 function pruefen(o) {
@@ -55,13 +55,14 @@ function pruefen(o) {
   const tag = (s) => typeof s === 'string' && /^\d{4}-\d\d-\d\d$/.test(s) && !isNaN(datum(s)) ? iso(datum(s)) : '';
   const bild = (s) => typeof s === 'string' && /^(bilder\/[\w-]+\.svg|b[\w]{1,40})$/.test(s) ? s : '';
   const ort = (x) => Number.isFinite(x.lat) && Number.isFinite(x.lon) && Math.abs(x.lat) <= 85 && Math.abs(x.lon) <= 180 ? { lat: x.lat, lon: x.lon } : {};
+  const farbe = (f, i) => FARBEN.some(([g]) => g === f) ? f : FARBEN[i % FARBEN.length][0];
   const ding = (x) => ({ id: id(x.id), name: txt(x.name), stadt: txt(x.stadt), ort: txt(x.ort), preis: num(x.preis), status: txt(x.status), bild: bild(x.bild), ...ort(x) });
   const r = {
     v: 1, beispiel: !!o.beispiel, gesichert: tag(o.gesichert), immobilien: arr(o.immobilien).map(ding), autos: arr(o.autos).map(ding),
-    quellen: arr(o.quellen).map((x) => ({ id: id(x.id), name: txt(x.name), wert: num(x.wert) })),
-    plaene: arr(o.plaene).map((x, i) => ({ id: id(x.id), name: txt(x.name), wert: num(x.wert), farbe: /^#[0-9a-f]{6}$/i.test(x.farbe) ? x.farbe : FARBEN[i % FARBEN.length] })),
-    reisen: arr(o.reisen).map((x) => ({
-      id: id(x.id), name: txt(x.name), stadt: txt(x.stadt), notiz: txt(x.notiz), von: tag(x.von), bis: tag(x.bis), ...ort(x),
+    budget: num(o.budget),
+    investitionen: arr(o.investitionen).map((x, i) => ({ id: id(x.id), name: txt(x.name), summe: num(x.summe), monat: num(x.monat), an: txt(x.an), farbe: farbe(x.farbe, i) })),
+    reisen: arr(o.reisen).map((x, i) => ({
+      id: id(x.id), name: txt(x.name), stadt: txt(x.stadt), land: txt(x.land), kosten: num(x.kosten), farbe: farbe(x.farbe, i), notiz: txt(x.notiz), von: tag(x.von), bis: tag(x.bis), ...ort(x),
       tage: Object.fromEntries(Object.entries(x.tage && typeof x.tage === 'object' ? x.tage : {}).filter(([k, t]) => /^\d{1,3}$/.test(k) && t && typeof t === 'object')
         .map(([k, t]) => [k, { titel: txt(t.titel), zeilen: Array.isArray(t.zeilen) ? t.zeilen.map((z) => txt(z, 1000)).filter(Boolean) : [] }]))
     })).filter((x) => x.von && x.bis >= x.von && dauer(x) <= 366)
@@ -101,30 +102,29 @@ async function verkleinern(datei) {
 async function bildWeg(b) { if (!b || b.startsWith('bilder/')) return; try { await idb('readwrite', (s) => s.delete(b)); } catch (e) { /* egal */ } if (urls[b]) { URL.revokeObjectURL(urls[b]); delete urls[b]; } }
 
 /* ---------- Zustand der Ansicht ---------- */
-const V = { seite: 'uebersicht', form: null, reise: null, jahr: null, tag: null, pin: null, setzen: null, frage: null, import: null, sicht: null };
+const V = { seite: 'uebersicht', form: null, reise: null, jahr: null, tag: null, pin: null, setzen: null, frage: null, import: null, sicht: null, ansicht: 'jahr', monat: null };
 const reise = () => S.reisen.find((r) => r.id === V.reise) || naechste()[0] || null;
 const sortiert = () => [...S.reisen].sort((a, b) => a.von < b.von ? -1 : 1);
 function naechste() { const h = iso(new Date()), k = sortiert().filter((r) => r.bis >= h); return k.length ? k : sortiert().reverse(); }
 
 /* ---------- Budget ---------- */
 function teile() {
-  const gesamt = summe(S.quellen.map((q) => q.wert));
-  const t = [{ name: 'Immobilien', wert: summe(S.immobilien.map((x) => x.preis)), farbe: F_HAUS, ziel: 'immobilien' }, { name: 'Autos', wert: summe(S.autos.map((x) => x.preis)), farbe: F_AUTO, ziel: 'autos' },
-    ...S.plaene.map((p) => ({ name: p.name || 'Ohne Namen', wert: p.wert, farbe: p.farbe, ziel: 'budget' }))].sort((a, b) => b.wert - a.wert);
-  const weg = summe(t.map((x) => x.wert)), frei = gesamt - weg;
-  t.push({ name: 'Noch frei', wert: Math.max(0, frei), farbe: F_FREI, ziel: 'budget' });
-  const basis = Math.max(gesamt, weg);
+  const t = [['Immobilien', summe(S.immobilien.map((x) => x.preis)), 'immobilien'], ['Autos', summe(S.autos.map((x) => x.preis)), 'autos'], ['Investitionen', summe(S.investitionen.map((x) => x.summe)), 'investitionen'], ['Reisen', summe(S.reisen.map((x) => x.kosten)), 'reisen']]
+    .map(([name, wert, ziel]) => ({ name, wert, ziel, farbe: F[ziel] }));
+  const weg = summe(t.map((x) => x.wert)), frei = S.budget - weg;
+  t.push({ name: 'Noch frei', wert: Math.max(0, frei), farbe: F.frei, ziel: 'uebersicht' });
+  const basis = Math.max(S.budget, weg);
   t.forEach((x) => { const p = basis ? x.wert / basis * 100 : 0; x.anteil = p; x.pct = (p > 0 && p < 0.5 ? '<1' : Math.round(p)) + ' %'; });
-  return { t, gesamt, frei, basis };
+  return { t, gesamt: S.budget, frei, basis };
 }
-const freiText = (b) => !b.basis ? 'Trag zuerst ein, woher dein Geld kommt.' : b.frei >= 0 ? `Von ${eur(b.gesamt)} sind noch ${eur(b.frei)} frei.` : `Du hast ${eur(-b.frei)} zu viel verplant.`;
+const freiText = (b) => !b.gesamt ? 'Trag ein, wie groß dein Traumbudget ist.' : b.frei >= 0 ? `Noch ${eur(b.frei)} frei` : `${eur(-b.frei)} zu viel verplant`;
 function kreis(b) {
   const U = 2 * Math.PI * 118; let vor = 0;
   const ringe = b.t.map((x, i) => { const l = x.anteil / 100 * U, luecke = l > 5 ? 2.5 : 0.8, s = x.wert ? `<circle data-i="${i}" cx="150" cy="150" r="118" stroke="${x.farbe}" stroke-width="44" stroke-dasharray="${Math.max(0.5, l - luecke)} ${U}" stroke-dashoffset="${-vor}"/>` : ''; vor += l; return s; }).join('');
   return `<div class="kreis"><svg viewBox="0 0 300 300" role="img" aria-label="Budget als Kreis. ${esc(freiText(b))}"><circle cx="150" cy="150" r="118" stroke="#eef1f2" stroke-width="44"/>${ringe}</svg><div id="mitte">${mitte(b)}</div></div>`;
 }
 const mitte = (b, i) => i == null ? `<span>Mein Budget</span><strong>${eur(b.gesamt)}</strong>` : `<span>${esc(b.t[i].name)}</span><strong>${eur(b.t[i].wert)}</strong><span>${b.t[i].pct}</span>`;
-const legende = (b) => `<div class="liste">${b.t.map((x, i) => x.wert || x.name === 'Noch frei' ? `<a href="#${x.ziel}" data-i="${i}"><i style="background:${x.farbe}"></i><span>${esc(x.name)}</span><b class="zahl">${eur(x.wert)}</b><span class="zahl">${x.pct}</span></a>` : '').join('')}</div>`;
+const legende = (b) => `<div class="liste">${b.t.map((x, i) => `<a href="#${x.ziel}" data-i="${i}"><i style="background:${x.farbe}"></i><span>${esc(x.name)}</span><b class="zahl">${eur(x.wert)}</b><span class="zahl">${x.pct}</span></a>`).join('')}</div>`;
 
 /* ---------- Bausteine ---------- */
 const kopf = (t, u, k = '') => `<header class="kopf"><div><h1 tabindex="-1">${t}</h1><p>${u}</p></div>${k}</header>`;
@@ -155,22 +155,24 @@ ${feld('f-preis', 'Preis in Euro', f.preis ? punkt(f.preis) : '', 'inputmode="nu
 ${feld('f-status', auto ? 'Notiz' : 'Status', f.status, `maxlength="60" list="stati" placeholder="z. B. Traum"`)}<datalist id="stati"><option>Traum</option><option>Geplant</option><option>Wirklich</option></datalist></div>
 <div class="knoepfe"><button class="voll">${f.id ? 'Speichern' : 'Eintragen'}</button>${knopf('abbrechen', 'Abbrechen')}<span class="fehler" role="alert" id="fehler"></span></div></form>`;
 }
+const farbwahl = (wahl, extra = '') => `<fieldset class="farben"><legend>Farbe</legend>${FARBEN.map(([f, n]) => `<label title="${n}" style="--c:${f}"><input type="radio" name="farbe${extra}" value="${f}" ${f === wahl ? 'checked' : ''} aria-label="${n}" ${extra ? `data-farbe="${extra}"` : ''}><i></i></label>`).join('')}</fieldset>`;
 function reiseForm() {
   const f = V.form; if (!f || f.art !== 'reisen') return '';
   return `<form class="form" id="form" autocomplete="off"><h2>${f.id ? 'Reise ändern' : 'Neue Reise'}</h2><div class="felder">
-${feld('f-name', 'Name der Reise', f.name, 'maxlength="80" placeholder="Eine Woche New York"')}${stadtFeld(f)}
+${stadtFeld(f)}${feld('f-land', 'Land', f.land, 'maxlength="60" placeholder="Wird automatisch ergänzt"')}
+${feld('f-name', 'Titel (optional)', f.name, 'maxlength="80" placeholder="Sommerurlaub"')}${feld('f-kosten', 'Kosten in Euro (optional)', f.kosten ? punkt(f.kosten) : '', 'inputmode="numeric" class="wert"')}
 ${feld('f-von', 'Erster Tag', f.von, 'type="date"')}${feld('f-bis', 'Letzter Tag', f.bis, 'type="date"')}
-${feld('f-notiz', 'Notiz', f.notiz, 'maxlength="120" placeholder="Mit wem? Wofür?"')}</div>
+${feld('f-notiz', 'Notiz', f.notiz, 'maxlength="120" placeholder="Mit wem? Wofür?"')}${farbwahl(f.farbe)}</div>
 <div class="knoepfe"><button class="voll">${f.id ? 'Speichern' : 'Reise eintragen'}</button>${knopf('abbrechen', 'Abbrechen')}<span class="fehler" role="alert" id="fehler"></span></div></form>`;
 }
-const reiseListe = (l) => `<div class="reisen">${l.map((r) => `<button type="button" data-tat="reise" data-id="${r.id}" class="${V.seite === 'reisen' && reise()?.id === r.id ? 'an' : ''}"><span>${zeitraum(r)}</span><strong>${esc(r.name)}</strong>${r.notiz ? `<span>${esc(r.notiz)}</span>` : ''}<span>${countdown(r)}</span></button>`).join('')}</div>`;
+const reiseListe = (l) => `<div class="reisen">${l.map((r) => `<button type="button" data-tat="reise" data-id="${r.id}" style="--c:${r.farbe}" class="${V.seite === 'reisen' && reise()?.id === r.id ? 'an' : ''}"><strong>${esc(r.stadt || r.name)}</strong>${r.land ? `<b>${esc(r.land)}</b>` : ''}<span>${zeitraum(r)}</span>${r.stadt && r.name && r.name !== r.stadt ? `<span>${esc(r.name)}</span>` : ''}<em>${countdown(r)}</em></button>`).join('')}</div>`;
 
 /* ---------- Karte ---------- */
 let KARTE = null, STAEDTE = null;
 fetch('karte.json').then((r) => r.ok ? r.json() : Promise.reject()).then((k) => { KARTE = k; if (V.seite === 'karte' || V.seite === 'uebersicht') karteMalen(); }).catch(() => melde('Die Karte konnte nicht geladen werden.'));
 const klein = (s) => s.toLocaleLowerCase('de').replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss');
 const staedte = fetch('staedte.txt').then((r) => r.ok ? r.text() : Promise.reject()).then((t) => { STAEDTE = t.split('\n').map((z) => { const [name, land, lat, lon, alt = ''] = z.split('|'); return { name, land, lat: +lat, lon: +lon, s: klein(name), a: klein(alt) }; }); }).catch(() => { STAEDTE = []; });
-let landName = (c) => c; try { const d = new Intl.DisplayNames('de', { type: 'region' }); landName = (c) => d.of(c); } catch (e) { /* Kürzel reicht */ }
+let landName = (c) => c; try { const d = new Intl.DisplayNames('de', { type: 'region' }); landName = (c) => ({ US: 'USA', GB: 'Großbritannien', AE: 'Emirate' })[c] || d.of(c); } catch (e) { /* Kürzel reicht */ }
 function suche(q) {
   q = klein(q.trim()); if (q.length < 2 || !STAEDTE) return [];
   const a = [], b = []; for (const s of STAEDTE) { if (s.s === q || s.a === q) a.push(s); else if (s.s.startsWith(q) || s.a.startsWith(q)) b.push(s); if (b.length > 5) break; }
@@ -182,7 +184,7 @@ const hatOrt = (x) => Number.isFinite(x.lat) && Number.isFinite(x.lon);
 function orte() {
   const h = S.immobilien.map((x) => ({ key: 'immobilien:' + x.id, art: 'immobilien', id: x.id, name: x.name, kurz: x.stadt || x.name, sub: [x.stadt, x.ort].filter(Boolean).join(', '), fuss: eur(x.preis), bild: x.bild, lat: x.lat, lon: x.lon, haus: true }));
   if (V.seite !== 'karte') return h;
-  return h.concat(sortiert().map((r) => ({ key: 'reisen:' + r.id, art: 'reisen', id: r.id, name: r.name, kurz: r.stadt || r.name, sub: [r.stadt, zeitraum(r)].filter(Boolean).join(', '), fuss: r.notiz, bild: '', lat: r.lat, lon: r.lon, haus: false })));
+  return h.concat(sortiert().map((r) => ({ key: 'reisen:' + r.id, art: 'reisen', id: r.id, name: r.name || r.stadt, farbe: r.farbe, kurz: r.stadt || r.name, sub: [r.stadt, zeitraum(r)].filter(Boolean).join(', '), fuss: r.notiz, bild: '', lat: r.lat, lon: r.lon, haus: false })));
 }
 function alleSicht(l) {
   const p = l.filter(hatOrt).map((o) => [mx(o.lon), my(o.lat)]);
@@ -198,7 +200,7 @@ function karteMalen() {
   s.x = Math.max(s.w / 2, Math.min(2000 - s.w / 2, s.x)); s.y = h >= 1000 ? 830 : Math.max(330 + h / 2, Math.min(1330 - h / 2, s.y));
   const x0 = s.x - s.w / 2, y0 = s.y - h / 2;
   let svg = $('svg.land', box);
-  if (!svg && KARTE) { box.insertAdjacentHTML('afterbegin', `<svg class="land" aria-hidden="true" preserveAspectRatio="none"><path d="${KARTE.land}" fill="#cfd8dc"/><path d="${KARTE.grenzen}" fill="none" stroke="#f1f5f7" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>`); svg = $('svg.land', box); }
+  if (!svg && KARTE) { box.insertAdjacentHTML('afterbegin', `<svg class="land" aria-hidden="true" preserveAspectRatio="none"><path d="${KARTE.land}" fill="#d5dce4"/><path d="${KARTE.grenzen}" fill="none" stroke="#f3f6f9" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>`); svg = $('svg.land', box); }
   if (svg) svg.setAttribute('viewBox', `${x0} ${y0} ${s.w} ${h}`);
   const da = {}, pins = l.filter(hatOrt).map((o) => { const k = o.lat.toFixed(2) + o.lon.toFixed(2), n = da[k] = (da[k] ?? -1) + 1; return { ...o, px: (mx(o.lon) - x0) / s.w * W - n * 16, py: (my(o.lat) - y0) / h * H }; }).filter((p) => p.px > 0 && p.px < W && p.py > 0 && p.py < H);
   /* Schilder so legen, dass sie sich nicht verdecken; sonst weglassen (Name steht dann im Tipp und unten). */
@@ -211,7 +213,7 @@ function karteMalen() {
   };
   const text = new Map([...pins].sort((a, b) => (b.key === V.pin) - (a.key === V.pin)).map((p) => [p.key, schild(p)]));
   $('.pins', box).innerHTML = pins.map((p) => {
-    return `<button type="button" class="pin ${V.pin === p.key ? 'an' : ''}" data-tat="pin" data-key="${p.key}" aria-label="${esc(p.name)}" title="${esc(p.name)}" style="left:${p.px}px;top:${p.py}px"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 39C15 29 11 24 11 18a11 11 0 0 1 22 0c0 6-4 11-11 21Z" fill="${p.haus ? '#7a3a50' : '#4a7296'}" stroke="#fff" stroke-width="2"/><circle cx="22" cy="18" r="4" fill="${V.pin === p.key ? '#f3d58c' : '#fff'}"/></svg>${text.get(p.key)}</button>`;
+    return `<button type="button" class="pin ${V.pin === p.key ? 'an' : ''}" data-tat="pin" data-key="${p.key}" aria-label="${esc(p.name)}" title="${esc(p.name)}" style="left:${p.px}px;top:${p.py}px"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 39C15 29 11 24 11 18a11 11 0 0 1 22 0c0 6-4 11-11 21Z" fill="${p.haus ? '#2f6fca' : p.farbe}" stroke="#fff" stroke-width="2"/><circle cx="22" cy="18" r="4" fill="${V.pin === p.key ? '#1d2124' : '#fff'}"/></svg>${text.get(p.key)}</button>`;
   }).join('');
 }
 const kartenBox = (gross) => `<div class="weltkarte ${gross ? 'gross' : ''} ${V.setzen ? 'setzen' : ''}"><div class="pins"></div>${gross ? `<div class="zoom">${knopf('zoom', '+', '', 'data-f="0.6" aria-label="Näher"')}${knopf('zoom', '−', '', 'data-f="1.6" aria-label="Weiter weg"')}</div>` : ''}</div>`;
@@ -239,51 +241,80 @@ function karteBedienen(box) {
 }
 const finde = (key) => { const [a, id] = key.split(':'); return S[a]?.find((x) => x.id === id); };
 
+/* ---------- Investitionen ---------- */
+function invSumme() {
+  const l = S.investitionen, monat = summe(l.map((x) => x.monat)), an = new Map();
+  for (const x of l) if (x.monat) { const n = x.an.trim() || 'Noch offen', k = klein(n), a = an.get(k) || { n, w: 0 }; a.w += x.monat; an.set(k, a); }
+  const leute = [...an.values()].sort((a, b) => b.w - a.w);
+  return `<section class="zwei mitte"><div class="gross"><p>Jeden Monat</p><strong>${eur(monat)}</strong><p>${eur(monat * 12)} im Jahr, ${eur(summe(l.map((x) => x.summe)))} investiert</p></div><div><h2>Wer bekommt wie viel im Monat?</h2>${leute.length ? leute.map((a) => `<div class="wer"><span>${esc(a.n)}</span><b class="zahl">${eur(a.w)}</b><i style="width:${a.w / leute[0].w * 100}%"></i></div>`).join('') : '<p class="mut">Sobald du eine Ausschüttung einträgst, siehst du es hier.</p>'}</div></section>`;
+}
+
 /* ---------- Seiten ---------- */
 const P = {
   uebersicht() {
-    const b = teile(), leer = !b.basis && !S.reisen.length;
-    if (leer) return kopf('Mein Traumleben', 'Hier siehst du bald alles auf einen Blick.') + `<div class="leer"><h2>Womit fängst du an?</h2><p>Trag dein Traumbudget ein und verteile es. Oder schau dir erst an, wie die Seite mit Beispielen aussieht.</p><div class="knoepfe"><a class="voll" style="display:inline-flex;align-items:center;text-decoration:none" href="#budget">Budget eintragen</a>${knopf('beispiele', 'Beispiele ansehen')}</div></div>`;
-    return kopf('Mein Traumleben', freiText(b)) +
-      `<section>${reihe('So ist mein Budget verplant', '<a class="link" href="#budget">Budget ändern</a>')}<div class="zwei mitte">${kreis(b)}${legende(b)}</div></section>
-<section>${reihe('Diese Immobilien besitze ich', '<a class="link" href="#immobilien">Alle ansehen</a>')}${S.immobilien.length ? karten('immobilien', S.immobilien.slice(0, 4), 'vier') : `<p class="mut">Noch keine Immobilie eingetragen.</p>`}</section>
+    const b = teile(), leer = !b.basis && !S.reisen.length, inv = S.investitionen;
+    if (leer) return kopf('Mein Traumleben', 'Hier siehst du bald alles auf einen Blick.') + `<section class="leer"><h2>Wie groß ist dein Traumbudget?</h2><form id="startform" class="knoepfe"><input id="startbudget" class="wert" inputmode="numeric" placeholder="10.000.000" aria-label="Traumbudget in Euro" style="width:220px"><button class="voll">Los geht es</button></form>${knopf('beispiele', 'Lieber erst Beispiele ansehen')}</section>`;
+    const naechst = naechste()[0], h = iso(new Date());
+    return kopf('Mein Traumleben', 'Alles auf einen Blick.') +
+      `<div class="zahlen">${[['immobilien', 'Immobilien', S.immobilien.length, eur(b.t[0].wert)], ['autos', 'Autos', S.autos.length, eur(b.t[1].wert)], ['investitionen', 'Monatlich ausgeschüttet', eur(summe(inv.map((x) => x.monat))), `${eur(b.t[2].wert)} investiert`], ['reisen', naechst && naechst.bis >= h ? 'Nächste Reise' : 'Reisen', naechst && naechst.bis >= h ? naechst.stadt || naechst.name : S.reisen.length, naechst && naechst.bis >= h ? countdown(naechst) : 'Noch nichts geplant']].map(([k, t, z, u]) => `<a href="#${k}" class="b-${k}"><span>${t}</span><strong>${esc(z)}</strong><span>${esc(u)}</span></a>`).join('')}</div>
+<section>${reihe('Mein Budget', `<label class="budget"><span>Gesamt in Euro</span><input id="budget" class="wert" inputmode="numeric" value="${b.gesamt ? punkt(b.gesamt) : ''}" placeholder="0"></label>`)}<div class="zwei mitte"><div><div id="kreis">${kreis(b)}</div><p id="frei" role="status">${freiText(b)}</p></div><div id="legende">${legende(b)}</div></div></section>
+<section>${reihe('Meine Immobilien', '<a class="link" href="#immobilien">Alle ansehen</a>')}${S.immobilien.length ? karten('immobilien', S.immobilien.slice(0, 4), 'vier') : '<p class="mut">Noch keine Immobilie eingetragen.</p>'}</section>
 <div class="halb"><section>${reihe('Wo alles steht', '<a class="link" href="#karte">Karte öffnen</a>')}${kartenBox(false)}</section>
 <section>${reihe('Meine Reisen', '<a class="link" href="#reisen">Kalender öffnen</a>')}${S.reisen.length ? reiseListe(naechste().slice(0, 4)) : '<p class="mut">Noch keine Reise geplant.</p>'}</section></div>`;
   },
-  budget() {
-    const b = teile(), zeilen = (art) => S[art].map((x) => `<div class="geld"><input data-art="${art}" data-id="${x.id}" data-f="name" value="${esc(x.name)}" aria-label="Name" maxlength="60" placeholder="Name"><input class="wert" data-art="${art}" data-id="${x.id}" data-f="wert" value="${x.wert ? punkt(x.wert) : ''}" placeholder="0" inputmode="numeric" aria-label="Betrag für ${esc(x.name || 'neue Zeile')} in Euro">${V.frage === art + ':' + x.id ? `<button type="button" class="x weg" data-tat="loeschen" data-key="${art}:${x.id}" aria-label="${esc(x.name)} wirklich löschen" title="Wirklich löschen">✓</button>` : `<button type="button" class="x" data-tat="fragen" data-key="${art}:${x.id}" aria-label="${esc(x.name)} löschen" title="Löschen">×</button>`}</div>`).join('');
-    return kopf('Budget', 'Trag ein, woher das Geld kommt und wofür es weggeht. Der Kreis rechnet sofort mit.') +
-      `<div class="zwei"><div><div id="kreis">${kreis(b)}</div><p id="frei" role="status" style="margin:20px 0;text-align:center;font-weight:600">${freiText(b)}</p><div id="legende">${legende(b)}</div></div>
-<div style="display:flex;flex-direction:column;gap:32px"><section><h2>Woher das Geld kommt</h2><p class="mut klein">Beträge in Euro. Auf den Namen klicken, um ihn zu ändern.</p>${zeilen('quellen')}<p style="display:flex;justify-content:space-between;margin-top:12px;font-weight:700"><span>Zusammen</span><span class="zahl" id="gesamt">${eur(b.gesamt)}</span></p>${knopf('zeile', 'Zeile hinzufügen', 'link', 'data-art="quellen"')}</section>
-<section><h2>Wofür ich es einplane</h2>${zeilen('plaene')}<p class="mut klein" style="margin-top:12px">Immobilien und Autos zählen automatisch aus deinen Listen.</p>${knopf('zeile', 'Zeile hinzufügen', 'link', 'data-art="plaene"')}</section></div></div>`;
-  },
   immobilien: () => ding('immobilien', 'Immobilien', 'Immobilie eintragen', (n) => n === 1 ? '1 Adresse' : `${n} Adressen`, 'Trag dein erstes Traumhaus ein, mit Bild, Stadt und Preis.'),
   autos: () => ding('autos', 'Autos', 'Auto eintragen', (n) => n === 1 ? '1 Auto' : `${n} Autos`, 'Trag dein erstes Traumauto ein, mit Bild und Preis.'),
+  investitionen() {
+    const l = S.investitionen;
+    return kopf('Investitionen', 'Klicke in ein Feld und schreib los. Alles speichert sich von selbst.', knopf('kachel', 'Investition eintragen', 'voll')) +
+      (l.length ? `<div id="invsumme">${invSumme()}</div><div class="inv">${l.map((x) => `<article style="--c:${x.farbe}"><input class="titel" data-inv="${x.id}" data-f="name" value="${esc(x.name)}" placeholder="Überschrift" aria-label="Überschrift" maxlength="60">
+${[['summe', 'Investiert', 1], ['monat', 'Ausschüttung im Monat', 1], ['an', 'Geht an', 0]].map(([k, t, geld]) => `<div class="feld"><label for="${k}-${x.id}">${t}</label>${geld ? `<div class="euro"><input id="${k}-${x.id}" class="wert" data-inv="${x.id}" data-f="${k}" value="${x[k] ? punkt(x[k]) : ''}" placeholder="0" inputmode="numeric"><span>€</span></div>` : `<input id="${k}-${x.id}" data-inv="${x.id}" data-f="${k}" value="${esc(x[k])}" placeholder="z. B. Mama" maxlength="60" list="leute">`}</div>`).join('')}
+<div class="unten">${farbwahl(x.farbe, x.id)}${loesch('investitionen:' + x.id)}</div></article>`).join('')}</div><datalist id="leute">${[...new Set(l.map((x) => x.an.trim()).filter(Boolean))].map((n) => `<option value="${esc(n)}">`).join('')}</datalist>`
+        : '<section class="leer"><p>Trag deine erste Investition ein: wie viel du anlegst, was jeden Monat ausgeschüttet wird und wer es bekommt.</p></section>');
+  },
   karte() {
     const l = orte(), sel = l.find((o) => o.key === V.pin) || l.find(hatOrt), ohne = l.filter((o) => !hatOrt(o)), s = V.setzen && l.find((o) => o.key === V.setzen);
     const u = sel && bildUrl(sel.bild);
     return kopf('Karte', s ? `Klicke jetzt auf die Karte, wo der Pin für „${esc(s.name)}“ hin soll.` : 'Klicke auf einen Pin, dann siehst du unten, was dort steht. Ziehen verschiebt die Karte.', `<div class="knoepfe">${s ? knopf('nichtsetzen', 'Abbrechen') : knopf('sicht', 'Meine Orte', 'link', 'data-s="alle"') + knopf('sicht', 'Ganze Welt', 'link', 'data-s="welt"')}</div>`) +
-      `<div>${kartenBox(true)}<div class="knoepfe klein mut" style="margin-top:12px"><span class="punkt">Immobilie</span><span class="punkt r">Reiseziel</span><span>Städte: <a href="https://www.geonames.org" style="color:inherit">GeoNames</a> (CC BY 4.0)</span></div></div>` +
+      `<div>${kartenBox(true)}<div class="knoepfe klein mut" style="margin-top:12px"><span class="punkt">Immobilie</span><span>Reiseziele haben die Farbe ihrer Reise.</span><span>Städte: <a href="https://www.geonames.org" style="color:inherit">GeoNames</a> (CC BY 4.0)</span></div></div>` +
       (sel ? `<section class="ort" aria-live="polite">${u ? `<img src="${esc(u)}" alt="${esc(sel.name)}">` : ''}<div><h2>${esc(sel.name)}</h2><p class="mut">${esc(sel.sub)}</p><p style="font-weight:600">${esc(sel.fuss)}</p><div class="knoepfe">${sel.haus ? knopf('aendern', 'Ändern', 'link', `data-art="immobilien" data-id="${sel.id}"`) : knopf('reise', 'Tagebuch öffnen', 'link', `data-id="${sel.id}"`)}${knopf('setzen', 'Pin verschieben', 'link', `data-key="${sel.key}"`)}</div></div></section>` : '') +
       (ohne.length ? `<section><h2>Noch ohne Pin</h2>${ohne.map((o) => `<div class="reihe" style="margin:0;border-bottom:1px solid var(--linie)"><span>${esc(o.name)}</span>${knopf('setzen', 'Pin setzen', 'link', `data-key="${o.key}"`)}</div>`).join('')}</section>` : '') +
-      (!l.length ? '<div class="leer"><p>Sobald du eine Immobilie oder Reise mit Stadt einträgst, erscheint hier ihr Pin.</p></div>' : '');
+      (!l.length ? '<section class="leer"><p>Sobald du eine Immobilie oder Reise mit Stadt einträgst, erscheint hier ihr Pin.</p></section>' : '');
   },
   reisen() {
-    const r = reise(), J = V.jahr ?? (r ? datum(r.von).getFullYear() : new Date().getFullYear()), H = iso(new Date());
-    const monate = MONATE.map((name, m) => {
-      let z = '<span></span>'.repeat((new Date(J, m, 1).getDay() + 6) % 7);
-      for (let d = 1; d <= new Date(J, m + 1, 0).getDate(); d++) {
-        const t = iso(new Date(J, m, d)), treffer = S.reisen.filter((x) => x.von <= t && x.bis >= t), x = treffer.find((y) => y.id === r?.id) || treffer[0], h = t === H ? 'heute' : '';
-        z += x ? `<button type="button" class="${x.id === r?.id ? 'an' : ''} ${h}" data-tat="kalender" data-id="${x.id}" data-n="${tageZw(datum(x.von), new Date(J, m, d))}" aria-label="${d}. ${name}, ${esc(x.name)}" title="${esc(x.name)}">${d}</button>` : `<span class="${h}">${d}</span>`;
-      }
-      return `<div><h3>${name}</h3><div class="tage">${z}</div></div>`;
-    }).join('');
+    const r = reise();
+    if (V.jahr == null) { const d = r ? datum(r.von) : new Date(); V.jahr = d.getFullYear(); V.monat ??= d.getMonth(); }
+    const J = V.jahr, monatlich = V.ansicht === 'monat', n = (k) => monatlich ? new Date(J, V.monat + k, 1) : new Date(J + k, V.monat, 1);
+    const pfeil = (k, z, t) => `<button type="button" class="rund" data-tat="blaettern" data-j="${n(k).getFullYear()}" data-m="${n(k).getMonth()}" aria-label="${t}">${z}</button>`;
     return kopf('Reisen', S.reisen.length ? 'Wähle eine Reise aus. Unter dem Kalender steht ihr Tagebuch.' : 'Dein Kalender und dein Reisetagebuch.', knopf('neu', 'Reise eintragen', 'voll', 'data-art="reisen"')) + reiseForm() +
-      (S.reisen.length ? reiseListe(sortiert()) : V.form ? '' : '<div class="leer"><p>Trag deine erste Traumreise ein. Danach bekommt jeder Reisetag eine eigene Seite im Tagebuch.</p></div>') +
-      `<section><div class="reihe"><h2>Kalender ${J}</h2><div class="knoepfe">${knopf('jahr', String(J - 1), 'link', `data-j="${J - 1}"`)}${knopf('jahr', String(J + 1), 'link', `data-j="${J + 1}"`)}</div></div><div class="jahr">${monate}</div></section>` +
-      (r ? `<section id="tagebuch"><div class="reihe" style="margin:0"><h2>Reisetagebuch: ${esc(r.name)}</h2><div class="knoepfe">${knopf('aendern', 'Reise ändern', 'link', `data-art="reisen" data-id="${r.id}"`)}${loesch('reisen:' + r.id, 'Reise löschen')}</div></div><p class="mut" style="margin-bottom:12px">${[r.stadt, zeitraum(r)].filter(Boolean).map(esc).join(', ')}</p>${Array.from({ length: dauer(r) }, (_, i) => tagHtml(r, i)).join('')}</section>` : '');
+      (S.reisen.length ? reiseListe(sortiert()) : V.form ? '' : '<section class="leer"><p>Trag deine erste Traumreise ein. Danach bekommt jeder Reisetag eine eigene Seite im Tagebuch.</p></section>') +
+      `<section class="kalender"><div class="reihe"><h2>${monatlich ? MONATE[V.monat] + ' ' : ''}${J}</h2><div class="knoepfe" style="gap:8px 16px"><div class="schalter">${[['monat', 'Monat'], ['jahr', 'Jahr']].map(([k, t]) => `<button type="button" data-tat="ansicht" data-k="${k}" aria-pressed="${V.ansicht === k}">${t}</button>`).join('')}</div><div style="display:flex;gap:6px">${pfeil(-1, '‹', 'Zurück')}${pfeil(1, '›', 'Weiter')}</div></div></div>${monatlich ? monatHtml(J, V.monat) : jahrHtml(J)}</section>` +
+      (r ? `<section id="tagebuch" style="--c:${r.farbe}"><div class="reihe" style="margin:0"><h2>Reisetagebuch: ${esc(r.stadt || r.name)}</h2><div class="knoepfe">${knopf('aendern', 'Reise ändern', 'link', `data-art="reisen" data-id="${r.id}"`)}${loesch('reisen:' + r.id, 'Reise löschen')}</div></div><p class="mut" style="margin-bottom:12px">${[r.land, r.name !== r.stadt && r.name, zeitraum(r), r.notiz, r.kosten && eur(r.kosten)].filter(Boolean).map(esc).join(', ')}</p>${Array.from({ length: dauer(r) }, (_, i) => tagHtml(r, i)).join('')}</section>` : '');
   }
 };
+const reiseAm = (t) => S.reisen.filter((x) => x.von <= t && x.bis >= t);
+function jahrHtml(J) {
+  const H = iso(new Date()), akt = reise()?.id;
+  return `<div class="jahr">${MONATE.map((name, m) => {
+    let z = '<span></span>'.repeat((new Date(J, m, 1).getDay() + 6) % 7); const da = new Set();
+    for (let d = 1; d <= new Date(J, m + 1, 0).getDate(); d++) { const t = iso(new Date(J, m, d)), l = reiseAm(t), x = l.find((y) => y.id === akt) || l[0]; if (x) da.add(x.stadt || x.name); z += `<span class="${x ? 'r' : ''} ${t === H ? 'heute' : ''}" ${x ? `style="--c:${x.farbe}"` : ''}>${d}</span>`; }
+    return `<button type="button" data-tat="monatauf" data-m="${m}" aria-label="${name} ${J} öffnen${da.size ? ', Reisen: ' + esc([...da].join(', ')) : ''}"><b>${name}</b><span class="tage">${z}</span></button>`;
+  }).join('')}</div>`;
+}
+function monatHtml(J, M) {
+  const H = iso(new Date()), start = plus(new Date(J, M, 1), -((new Date(J, M, 1).getDay() + 6) % 7)), wochen = Math.ceil(((new Date(J, M, 1).getDay() + 6) % 7 + new Date(J, M + 1, 0).getDate()) / 7);
+  let html = `<div class="monat"><div class="wtage">${['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map((t) => `<span>${t}</span>`).join('')}</div>`;
+  for (let w = 0; w < wochen; w++) {
+    const a = plus(start, w * 7), von = iso(a), bis = iso(plus(a, 6)), spuren = [];
+    const zahlen = Array.from({ length: 7 }, (_, i) => { const d = plus(a, i); return `<span class="${d.getMonth() !== M ? 'fremd' : ''} ${iso(d) === H ? 'heute' : ''}" style="grid-column:${i + 1}"><i>${d.getDate()}</i></span>`; }).join('');
+    const balken = sortiert().filter((x) => x.von <= bis && x.bis >= von).map((x) => {
+      const s = Math.max(0, tageZw(a, datum(x.von))), e = Math.min(6, tageZw(a, datum(x.bis))); let z = spuren.findIndex((l) => l < s); if (z < 0) z = spuren.length; spuren[z] = e;
+      return `<button type="button" data-tat="kalender" data-id="${x.id}" data-n="${tageZw(datum(x.von), plus(a, s))}" class="${x.von < von ? 'weiterl' : ''} ${x.bis > bis ? 'weiterr' : ''}" style="--c:${x.farbe};grid-column:${s + 1}/${e + 2};grid-row:${z + 2}" title="${esc(x.stadt || x.name)}, ${zeitraum(x)}">${esc(x.stadt || x.name)}</button>`;
+    }).join('');
+    html += `<div class="woche">${zahlen}${balken}</div>`;
+  }
+  return html + '</div>';
+}
 function tagHtml(r, i) {
   const t = r.tage[i], d = plus(datum(r.von), i), auf = V.tag === i;
   return `<div class="tag" id="tag-${i}"><div><h3>Tag ${i + 1}</h3><p class="mut klein">${WTAG[d.getDay()]}, ${d.getDate()}. ${MONATE[d.getMonth()]}</p></div><div>${auf
@@ -292,7 +323,7 @@ function tagHtml(r, i) {
 }
 function ding(art, titel, neu, wieviel, leer) {
   const l = S[art];
-  return kopf(titel, l.length ? `${wieviel(l.length)}, zusammen ${eur(summe(l.map((x) => x.preis)))}.` : 'Noch leer.', knopf('neu', neu, 'voll', `data-art="${art}"`)) + dingForm(art) + (l.length ? karten(art, l) : V.form ? '' : `<div class="leer"><p>${leer}</p></div>`);
+  return kopf(titel, l.length ? `${wieviel(l.length)}, zusammen ${eur(summe(l.map((x) => x.preis)))}.` : 'Noch leer.', knopf('neu', neu, 'voll', `data-art="${art}"`)) + dingForm(art) + (l.length ? karten(art, l) : V.form ? '' : `<section class="leer"><p>${leer}</p></section>`);
 }
 function fuss() {
   const alt = S.gesichert ? `Letzte Sicherung: ${datum(S.gesichert).toLocaleDateString('de-DE')}.` : 'Noch keine Sicherung gespeichert.';
@@ -301,21 +332,22 @@ function fuss() {
     `<p>Deine Daten und Bilder liegen nur in diesem Browser. Browser können sie nach längerer Pause löschen, deshalb speichere ab und zu eine Sicherung. ${alt}</p><div class="knoepfe">${knopf('export', 'Sicherung speichern')}<label class="link" style="position:relative;cursor:pointer">Sicherung laden<input id="importdatei" type="file" accept=".json,application/json" style="position:absolute;inset:0;opacity:0;min-height:0;height:100%;cursor:pointer"></label></div>`;
 }
 function malen() {
-  $('#menue').innerHTML = SEITEN.map(([k, t, d]) => `<a href="#${k}" ${V.seite === k ? 'aria-current="page"' : ''}>${icon(d)}<span>${t}</span></a>`).join('');
+  document.body.dataset.seite = V.seite;
+  $('#menue').innerHTML = SEITEN.map(([k, t, d]) => `<a href="#${k}" class="b-${k}" ${V.seite === k ? 'aria-current="page"' : ''}>${icon(d)}<span>${t}</span></a>`).join('');
   $('#seite').innerHTML = P[V.seite](); fuss(); karteMalen();
   const g = $('.weltkarte.gross'); if (g) karteBedienen(g);
 }
 function wechsel() {
   const k = location.hash.slice(1), n = SEITEN.some((s) => s[0] === k) ? k : 'uebersicht';
-  if (n !== V.seite) { formZu(); V.tag = V.frage = V.setzen = V.sicht = null; V.jahr = null; V.seite = n; malen(); window.scrollTo({ top: 0, behavior: 'instant' }); $('h1').focus({ preventScroll: true }); }
+  if (n !== V.seite) { formZu(); V.tag = V.frage = V.setzen = V.sicht = null; V.jahr = V.monat = null; V.seite = n; malen(); window.scrollTo({ top: 0, behavior: 'instant' }); $('h1').focus({ preventScroll: true }); }
 }
 function gehe(k) { if (V.seite === k) malen(); else { history.pushState(null, '', '#' + k); wechsel(); } }
 function formZu() { if (V.form?.vorschau) URL.revokeObjectURL(V.form.vorschau); V.form = null; }
-function formLesen() { const f = V.form; if (!f || !$('#form')) return; for (const [id, k] of [['f-name', 'name'], ['f-stadt', 'stadt'], ['f-stadt2', 'stadt'], ['f-ort', 'ort'], ['f-status', 'status'], ['f-notiz', 'notiz'], ['f-von', 'von'], ['f-bis', 'bis']]) { const e = $('#' + id); if (e) f[k] = e.value.trim(); } if ($('#f-preis')) f.preis = zahl($('#f-preis').value); }
+function formLesen() { const f = V.form; if (!f || !$('#form')) return; for (const [id, k] of [['f-name', 'name'], ['f-stadt', 'stadt'], ['f-stadt2', 'stadt'], ['f-ort', 'ort'], ['f-status', 'status'], ['f-notiz', 'notiz'], ['f-land', 'land'], ['f-von', 'von'], ['f-bis', 'bis']]) { const e = $('#' + id); if (e) f[k] = e.value.trim(); } if ($('#f-preis')) f.preis = zahl($('#f-preis').value); if ($('#f-kosten')) f.kosten = zahl($('#f-kosten').value); const c = $('#form [name=farbe]:checked'); if (c) f.farbe = c.value; }
 function formAuf(art, x) {
-  formZu(); V.frage = null; V.form = x ? { ...x, art } : { art, name: '', stadt: '', ort: '', status: '', notiz: '', preis: 0, bild: '', von: '', bis: '' };
+  formZu(); V.frage = null; V.form = x ? { ...x, art } : { art, name: '', stadt: '', ort: '', status: '', notiz: '', preis: 0, bild: '', von: '', bis: '', land: '', kosten: 0, farbe: naechsteFarbe(S.reisen) };
   if (V.form.lat != null) V.form.ortVon = V.form.stadt;
-  gehe(art); $('#form').scrollIntoView({ block: 'start' }); $('#f-name').focus({ preventScroll: true });
+  gehe(art); $('#form').scrollIntoView({ block: 'start' }); (art === 'reisen' ? $('#f-stadt') : $('#f-name')).focus({ preventScroll: true });
 }
 
 /* ---------- Klicks ---------- */
@@ -325,10 +357,10 @@ const T = {
   bildraus: () => { formLesen(); if (V.form.vorschau) URL.revokeObjectURL(V.form.vorschau); Object.assign(V.form, { vorschau: '', blob: null, ohneBild: true }); malen(); },
   fragen: (d) => { V.frage = d.key; formLesen(); malen(); $(`[data-tat="loeschen"][data-key="${d.key}"],[data-tat="leeren"]`)?.focus(); },
   loeschen: (d) => { const [a, id] = d.key.split(':'), x = finde(d.key); V.frage = null; S[a] = S[a].filter((y) => y.id !== id); if (V.form?.id === id) formZu(); if (a === 'reisen') { V.reise = V.tag = null; } if (sichern()) { melde('Gelöscht.'); if (x?.bild) bildWeg(x.bild); } malen(); },
-  zeile: (d) => { const x = { id: neuId(), name: '', wert: 0 }; if (d.art === 'plaene') x.farbe = FARBEN.find((f) => !S.plaene.some((p) => p.farbe === f)) || '#b9c4cc'; S[d.art].push(x); sichern(); malen(); $(`input[data-id="${x.id}"][data-f="name"]`).focus(); },
-  reise: (d) => { V.reise = d.id; V.jahr = V.tag = V.frage = null; if (V.seite !== 'reisen') gehe('reisen'); else malen(); },
-  kalender: (d) => { V.reise = d.id; V.tag = V.frage = null; V.jahr = V.jahr ?? null; malen(); $('#tag-' + d.n)?.scrollIntoView({ block: 'start' }); },
-  jahr: (d) => { V.jahr = +d.j; malen(); }, tagauf: (d) => { V.tag = +d.n; malen(); $('#t-titel').focus(); }, tagzu: () => { V.tag = null; malen(); },
+  kachel: () => { const x = { id: neuId(), name: '', summe: 0, monat: 0, an: '', farbe: naechsteFarbe(S.investitionen) }; S.investitionen.push(x); sichern(); malen(); const e = $(`.titel[data-inv="${x.id}"]`); e.focus(); e.scrollIntoView({ block: 'center' }); },
+  reise: (d) => { V.reise = d.id; V.jahr = V.monat = V.tag = V.frage = null; if (V.seite !== 'reisen') gehe('reisen'); else malen(); },
+  kalender: (d) => { V.reise = d.id; V.tag = V.frage = null; malen(); $('#tag-' + d.n)?.scrollIntoView({ block: 'start' }); },
+  blaettern: (d) => { V.jahr = +d.j; V.monat = +d.m; malen(); }, ansicht: (d) => { V.ansicht = d.k; malen(); }, monatauf: (d) => { V.monat = +d.m; V.ansicht = 'monat'; malen(); $('.kalender').scrollIntoView({ block: 'nearest' }); }, tagauf: (d) => { V.tag = +d.n; malen(); $('#t-titel').focus(); }, tagzu: () => { V.tag = null; malen(); },
   pin: (d) => { V.pin = d.key; if (V.seite === 'karte') malen(); else gehe('karte'); },
   setzen: (d) => { V.setzen = V.pin = d.key; malen(); window.scrollTo({ top: 0 }); }, nichtsetzen: () => { V.setzen = null; malen(); },
   zoom: (d) => { V.sicht.w *= +d.f; karteMalen(); }, sicht: (d) => { V.sicht = d.s === 'welt' ? { x: 1000, y: 800, w: 2000 } : null; karteMalen(); },
@@ -344,11 +376,13 @@ document.addEventListener('mouseover', (e) => hervor(e.target)); document.addEve
 function hervor(el) { const m = $('#mitte'); if (!m) return; const x = el.closest?.('[data-i]'), i = x ? +x.dataset.i : null; if (m.dataset.i === String(i)) return; m.dataset.i = String(i); m.innerHTML = mitte(teile(), i); document.querySelectorAll('.kreis [data-i]').forEach((c) => c.setAttribute('stroke-width', +c.dataset.i === i ? 52 : 44)); document.querySelectorAll('.liste a').forEach((a) => a.classList.toggle('an', +a.dataset.i === i)); }
 document.addEventListener('input', (e) => {
   const el = e.target, d = el.dataset;
-  if (d.f && d.id) { const x = finde(d.art + ':' + d.id); if (!x) return; if (d.f === 'wert') x.wert = zahl(el.value); else x.name = el.value; sichern(); const b = teile(); $('#kreis').innerHTML = kreis(b); $('#legende').innerHTML = legende(b); $('#frei').textContent = freiText(b); $('#gesamt').textContent = eur(b.gesamt); }
+  if (d.inv) { const x = finde('investitionen:' + d.inv); if (!x) return; x[d.f] = el.classList.contains('wert') ? zahl(el.value) : el.value; sichern(); $('#invsumme').innerHTML = invSumme(); }
+  if (el.id === 'budget') { S.budget = zahl(el.value); sichern(); const b = teile(); $('#kreis').innerHTML = kreis(b); $('#legende').innerHTML = legende(b); $('#frei').textContent = freiText(b); }
   if (el.id === 'f-stadt') { V.form.lat = V.form.lon = undefined; V.form.ortVon = null; trefferAuf(el.value); if (!STAEDTE) staedte.then(() => { if ($('#f-stadt') === el) trefferAuf(el.value); }); }
 });
 document.addEventListener('change', async (e) => {
   const el = e.target;
+  if (el.dataset.farbe) { const x = finde('investitionen:' + el.dataset.farbe); x.farbe = el.value; sichern(); el.closest('article').style.setProperty('--c', el.value); }
   if (el.classList.contains('wert')) { const n = zahl(el.value); el.value = n ? punkt(n) : ''; }
   if (el.id === 'f-von' && el.value && (!$('#f-bis').value || $('#f-bis').value < el.value)) $('#f-bis').value = el.value;
   if (el.id === 'f-bild' && el.files[0]) {
@@ -369,7 +403,7 @@ function trefferAuf(q) {
   const t = $('#treffer'); treffer = suche(q); wahl = -1; t.hidden = !treffer.length; $('#f-stadt').setAttribute('aria-expanded', String(!!treffer.length));
   t.innerHTML = treffer.map((s, i) => `<button type="button" role="option" tabindex="-1" id="tr-${i}" data-stadt="${i}">${esc(s.name)} <span class="mut">${esc(landName(s.land))}</span></button>`).join('');
 }
-function nimm(i) { const s = treffer[i]; if (!s) return; Object.assign(V.form, { lat: s.lat, lon: s.lon, ortVon: s.name }); $('#f-stadt').value = s.name; trefferZu(); $('#f-stadt').focus(); }
+function nimm(i) { const s = treffer[i]; if (!s) return; Object.assign(V.form, { lat: s.lat, lon: s.lon, ortVon: s.name }); $('#f-stadt').value = s.name; if ($('#f-land')) $('#f-land').value = landName(s.land); trefferZu(); $('#f-stadt').focus(); }
 document.addEventListener('mousedown', (e) => { const b = e.target.closest('[data-stadt]'); if (b) { e.preventDefault(); nimm(+b.dataset.stadt); } });
 document.addEventListener('keydown', (e) => {
   if (e.target.id !== 'f-stadt' || !treffer.length) return;
@@ -385,16 +419,18 @@ document.addEventListener('submit', async (e) => {
     if (titel || zeilen.length) r.tage[n] = { titel, zeilen }; else delete r.tage[n];
     V.tag = null; if (sichern()) melde('Gespeichert.'); malen(); return;
   }
+  if (e.target.id === 'startform') { const n = zahl($('#startbudget').value); if (!n) { $('#startbudget').focus(); return; } S.budget = n; sichern(); malen(); return; }
   if (e.target.id !== 'form' || V.form.laeuft) return;
   formLesen(); const f = V.form, fehler = (t, id) => { $('#fehler').textContent = t; $(id).focus(); };
-  if (!f.name) return fehler('Bitte einen Namen eintragen.', '#f-name');
+  if (f.art === 'reisen' && !f.name) f.name = f.stadt;
+  if (!f.name) return f.art === 'reisen' ? fehler('Bitte eine Stadt oder einen Titel eintragen.', '#f-stadt') : fehler('Bitte einen Namen eintragen.', '#f-name');
   if (f.art === 'reisen') {
     if (!f.von) return fehler('Bitte den ersten Tag wählen.', '#f-von');
     if (!f.bis || f.bis < f.von) return fehler('Der letzte Tag muss nach dem ersten liegen.', '#f-bis');
     if (dauer(f) > 366) return fehler('Eine Reise kann höchstens ein Jahr dauern.', '#f-bis');
   }
   f.laeuft = true;
-  if (f.art !== 'autos' && f.stadt && f.lat == null) { await staedte; const q = klein(f.stadt), s = STAEDTE.find((x) => x.s === q || x.a === q); if (s) { f.lat = s.lat; f.lon = s.lon; } }
+  if (f.art !== 'autos' && f.stadt && f.lat == null) { await staedte; const q = klein(f.stadt), s = STAEDTE.find((x) => x.s === q || x.a === q); if (s) { f.lat = s.lat; f.lon = s.lon; if (f.art === 'reisen' && !f.land) f.land = landName(s.land); } }
   const alt = f.id ? finde(f.art + ':' + f.id) : null, altBild = alt?.bild || '';
   let bild = f.ohneBild ? '' : altBild;
   if (f.blob) { bild = 'b' + neuId(); try { await idb('readwrite', (s) => s.put(f.blob, bild)); urls[bild] = URL.createObjectURL(f.blob); } catch (_) { f.laeuft = false; return fehler('Das Bild passt nicht mehr in den Speicher des Browsers.', '#f-name'); } }
@@ -402,7 +438,7 @@ document.addEventListener('submit', async (e) => {
   if (alt) S[f.art][S[f.art].indexOf(alt)] = x; else S[f.art].push(x);
   if (!sichern()) { if (alt) S[f.art][S[f.art].indexOf(x)] = alt; else S[f.art].pop(); f.laeuft = false; return; }
   if (altBild && altBild !== bild) bildWeg(altBild);
-  if (f.art === 'reisen') { V.reise = x.id; V.jahr = null; } V.sicht = null;
+  if (f.art === 'reisen') { V.reise = x.id; V.jahr = V.monat = null; } V.sicht = null;
   formZu(); malen(); navigator.storage?.persist?.().catch(() => {});
   melde(f.art !== 'autos' && f.stadt && x.lat == null ? 'Gespeichert. Diese Stadt kenne ich nicht, setz den Pin einfach auf der Karte.' : 'Gespeichert.', x.lat == null && f.art !== 'autos' && f.stadt ? 7000 : 3500);
 });
@@ -428,24 +464,26 @@ async function importieren() {
     }
     const alt = S; S = neu; if (!sichern()) { S = alt; malen(); return; }
     for (const x of [...alt.immobilien, ...alt.autos]) await bildWeg(x.bild);
-    formZu(); V.reise = V.pin = V.sicht = V.tag = V.jahr = null; await ladeBilder(); malen(); melde('Sicherung geladen.');
+    formZu(); V.reise = V.pin = V.sicht = V.tag = V.jahr = V.monat = null; await ladeBilder(); malen(); melde('Sicherung geladen.');
   } catch (_) { malen(); melde('Die Sicherung konnte nicht geladen werden. Deine Daten sind unverändert.', 7000); }
 }
 
 /* ---------- Beispiele ---------- */
 function beispiele() {
   const h = (name, stadt, ort, preis, status, bild, lat, lon) => ({ id: neuId(), name, stadt, ort, preis, status, bild: `bilder/${bild}.svg`, lat, lon });
-  const o = start(); [6e6, 3.5e6, 5e5].forEach((w, i) => { o.quellen[i].wert = w; }); [3e6, 9e5, 245e3, 85e3].forEach((w, i) => { o.plaene[i].wert = w; });
+  const o = start(); o.budget = 1e7;
+  const inv = (name, summe, monat, an, i) => ({ id: neuId(), name, summe, monat, an, farbe: FARBEN[i][0] });
   const J = new Date().getFullYear() + 1;
   return pruefen({
     ...o, beispiel: true,
+    investitionen: [inv('Aktienfonds', 15e5, 45e2, 'Mich', 5), inv('Mietshaus', 9e5, 32e2, 'Mama und Papa', 3), inv('Festgeld', 4e5, 9e2, 'Meine Schwester', 6), inv('Startup einer Freundin', 1e5, 0, '', 1)],
     immobilien: [h('Mein Haus', 'Hamburg', 'Blankenese', 185e4, 'Traum', 'haus-hamburg', 53.55, 9.99), h('Haus meiner Eltern', 'Antalya', 'Lara', 78e4, 'Geplant', 'haus-antalya', 36.91, 30.7), h('Stadtwohnung', 'New York', 'Brooklyn', 115e4, 'Traum', 'wohnung-newyork', 40.71, -74.01), h('Ferienwohnung', 'Lissabon', 'Alfama', 57e4, 'Traum', 'wohnung-lissabon', 38.72, -9.13)],
     autos: [h('Sportwagen', 'Dunkelblau', '', 145e3, 'Traum', 'auto-coupe'), h('Geländewagen', 'Salbeigrün, mit Dachträger', '', 165e3, 'Traum', 'auto-gelaende'), h('Reisebus', 'Blau-weiß, zum Campen', '', 7e4, 'Geplant', 'auto-bus'), h('Kleiner Stadtwagen', 'Ziegelrot mit weißem Dach', '', 4e4, 'Traum', 'auto-klein')],
     reisen: [
-      { name: 'Istanbul', stadt: 'Istanbul', notiz: 'Mit meinen Eltern', von: `${J}-02-12`, bis: `${J}-02-15`, lat: 41.01, lon: 28.95, tage: {} },
-      { name: 'New York', stadt: 'New York', notiz: 'Eine Woche in der eigenen Wohnung', von: `${J}-05-10`, bis: `${J}-05-16`, lat: 40.71, lon: -74.01, tage: {
+      { name: 'Mit meinen Eltern', stadt: 'Istanbul', land: 'Türkei', kosten: 6e3, farbe: FARBEN[0][0], notiz: '', von: `${J}-02-12`, bis: `${J}-02-15`, lat: 41.01, lon: 28.95, tage: {} },
+      { name: 'Eine Woche Großstadt', stadt: 'New York', land: 'USA', kosten: 18e3, farbe: FARBEN[5][0], notiz: 'Eine Woche in der eigenen Wohnung', von: `${J}-05-10`, bis: `${J}-05-16`, lat: 40.71, lon: -74.01, tage: {
         0: { titel: 'Ankommen', zeilen: ['Flug nach New York', 'Schlüssel holen, Koffer auspacken in Brooklyn', 'Abends am Wasser entlang mit Blick auf Manhattan'] }, 1: { titel: 'Manhattan zu Fuß', zeilen: ['Grand Central und Bryant Park', 'Sonnenuntergang vom Empire State Building'] }, 2: { titel: 'Kunst und Park', zeilen: ['Vormittags ins MoMA', 'Nachmittags durch den Central Park'] } } },
-      { name: 'Zwei Wochen Japan', stadt: 'Tokio', notiz: 'Mit Kyoto', von: `${J}-10-01`, bis: `${J}-10-14`, lat: 35.69, lon: 139.69, tage: {} }]
+      { name: 'Zwei Wochen Herbst', stadt: 'Tokio', land: 'Japan', kosten: 32e3, farbe: FARBEN[7][0], notiz: 'Mit Kyoto', von: `${J}-10-01`, bis: `${J}-10-14`, lat: 35.69, lon: 139.69, tage: {} }]
   });
 }
 
