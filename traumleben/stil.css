@@ -2,6 +2,7 @@
 @font-face{font-family:"Libre Franklin";src:url(fonts/libre-franklin-latin-ext-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+1E00-1E9F,U+20A0-20AB,U+2C60-2C7F}
 /* Jeder Bereich hat seine eigene Farbe: --a dunkel (Knöpfe, Schrift), --h hell (Flächen) */
 :root,.b-uebersicht,[data-seite=uebersicht]{--a:#3c4654;--h:#e8ebf0}
+.b-konten,[data-seite=konten]{--a:#4a5a9a;--h:#e6e9f7}
 .b-immobilien,[data-seite=immobilien]{--a:#2b62bd;--h:#e4edfd}
 .b-autos,[data-seite=autos]{--a:#955400;--h:#fdefd9}
 .b-investitionen,[data-seite=investitionen]{--a:#a13566;--h:#f9e4ed}
@@ -202,6 +203,17 @@ dialog .euro{position:relative}dialog .euro span{position:absolute;right:14px;co
 .datei .x{position:absolute;right:0;top:0;color:var(--ink)}.datei .x::before{content:"";position:absolute;inset:8px;border-radius:50%;background:#ffffffd9;z-index:-1}.datei .x{z-index:1}
 .dazu{align-content:center;gap:4px;cursor:pointer;border:1.5px dashed var(--rand)}.dazu svg{width:24px;height:24px;margin:auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.dazu input{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}
 .leer{display:flex;flex-direction:column;gap:14px;align-items:flex-start;padding:26px 24px}
+/* Konten */
+.kges{display:flex;justify-content:space-between;align-items:center;gap:18px 40px;flex-wrap:wrap}.kges strong{display:block;font-size:40px;line-height:1.2;letter-spacing:-.035em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.kges .mut{font-size:14px}
+.kst{flex:1;max-width:460px;min-width:min(100%,250px)}.kbar{display:flex;gap:3px;height:10px}.kbar i{border-radius:5px;background:var(--b);min-width:4px}.kleg{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:13px;color:var(--mut)}.kleg span{display:flex;align-items:center;gap:7px;min-width:0;overflow-wrap:anywhere}.kleg span::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--b);flex:none}
+.kbanken{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start;margin-top:18px}.kbanken section{margin:0;padding-bottom:10px}
+.kbk{display:flex;align-items:center;gap:12px;margin-bottom:12px}.kbk h2{margin:0;flex:1;min-width:0;font-size:18px;overflow-wrap:anywhere}.kbk>b{font-size:18px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kl{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-weight:700;font-size:16px;color:var(--b);background:var(--h);flex:none}
+.kz{display:flex;align-items:center;gap:12px;width:100%;border:0;border-top:1px solid var(--linie);background:none;padding:13px 0;text-align:left;font-size:15px;color:inherit}.kz span{flex:1;min-width:0;overflow-wrap:anywhere}.kz small{display:block;color:var(--mut);font-size:13px}.kz b{font-variant-numeric:tabular-nums;white-space:nowrap}.kz::after{content:"›";color:var(--mut);font-size:18px}.kz:hover b{color:var(--a)}
+.kneu{border:0;border-top:1px solid var(--linie);background:none;width:100%;text-align:left;color:var(--a);font-weight:600;font-size:14px;min-height:46px;padding:0;overflow-wrap:anywhere}
+.kdash{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.kdash button{border:1px solid var(--linie);border-radius:14px;padding:14px;background:none;text-align:left;color:inherit;min-width:0}.kdash button:hover{border-color:var(--rand)}.kdash .kl{width:30px;height:30px;border-radius:9px;font-size:13px;margin-bottom:10px}.kdash small{display:block;color:var(--mut);font-size:13px;overflow-wrap:anywhere}.kdash b{font-size:18px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#kontofenster h2{margin:0;font-size:20px}
+@media(max-width:760px){.kbanken{grid-template-columns:minmax(0,1fr)}.kges strong{font-size:34px}.kdash{grid-template-columns:repeat(2,minmax(0,1fr))}}
 footer{margin-top:36px;font-size:14px;color:var(--mut)}
 footer p{max-width:75ch}
 footer .leer{background:#fff;border-radius:var(--rund)}
@@ -213,8 +225,8 @@ footer .leer{background:#fff;border-radius:var(--rund)}
 @media(max-width:1000px){.finanzen{grid-template-columns:minmax(0,1fr)}.innen{grid-template-columns:minmax(0,1fr)}.jahr{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:760px){
 aside{position:fixed;left:0;right:0;bottom:0;z-index:9;padding:4px 2px calc(4px + env(safe-area-inset-bottom,0px));border:0;border-top:1px solid var(--linie)}
-aside>p,nav s{display:none}nav span b{display:inline-block}nav span b::first-letter{text-transform:uppercase}nav{flex-direction:row;gap:0}
-nav a,nav a[aria-current]{flex:1 1 auto;flex-direction:column;justify-content:center;gap:2px;padding:3px 0;font-size:10px;min-height:54px;background:none}
+aside>p,nav s{display:none}nav span b{display:inline-block}nav span b::first-letter{text-transform:uppercase}nav{flex-direction:row;gap:0;overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+nav a,nav a[aria-current]{flex:1 0 auto;min-width:62px;flex-direction:column;justify-content:center;gap:2px;padding:3px 0;font-size:10px;min-height:54px;background:none}
 main{padding:26px 14px 100px}
 section{padding:14px 16px 18px}
 .jahr{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}.jahr button{padding:6px 3px}.tage{font-size:9.5px;line-height:15px}.jahr b{padding-left:3px}
