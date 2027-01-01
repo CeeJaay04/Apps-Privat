@@ -28,6 +28,15 @@ const zahl = (s) => Math.min(1e12, Number(String(s).split(',')[0].replace(/\D/g,
 const punkt = (n) => Math.round(n).toLocaleString('de-DE');
 const eur = (n) => punkt(n) + ' €';
 const summe = (a) => a.reduce((x, y) => x + y, 0);
+/* Diese drei braucht schon pruefen() beim Laden. */
+const topfSumme = (t) => summe(t.teile.map((a) => a.summe));
+const ARTEN = { aktien: 'Aktien', anleihen: 'Anleihen', gold: 'Gold', geld: 'Geldmarkt, Tagesgeld' };
+/* Die Art erkennt die Seite am Text, man kann sie im Topf ändern. */
+function artVon(t) {
+  if (t.art) return t.art;
+  const w = klein(t.name + ' ' + t.teile.map((a) => a.worin).join(' '));
+  return /aktie|etf|msci|dividende/.test(w) ? 'aktien' : /anleihe|bond/.test(w) ? 'anleihen' : /gold|krise/.test(w) ? 'gold' : /geldmarkt|tagesgeld|festgeld|liquid|konto/.test(w) ? 'geld' : /stabil|sicher/.test(w) ? 'anleihen' : 'aktien';
+}
 const icon = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 
 /* ---------- Datum ---------- */
@@ -55,14 +64,27 @@ function pruefen(o) {
   const ort = (x) => Number.isFinite(x.lat) && Number.isFinite(x.lon) && Math.abs(x.lat) <= 85 && Math.abs(x.lon) <= 180 ? { lat: x.lat, lon: x.lon } : {};
   const farbe = (f, i) => FARBEN.includes(f) ? f : FARBEN[i % FARBEN.length];
   const ding = (x) => ({ id: id(x.id), name: txt(x.name), stadt: txt(x.stadt), ort: txt(x.ort), preis: num(x.preis), status: txt(x.status), bild: bild(x.bild), ...ort(x) });
+  const proz = (n) => Math.min(100, num(n));
   const toepfe = (x) => {
-    const l = arr(x.toepfe).slice(0, 40).map((t, i) => ({ id: id(t.id), name: txt(t.name, 60), erwartung: txt(t.erwartung, 60), farbe: Number.isInteger(t.farbe) && TOPFFARBEN[t.farbe] ? t.farbe : i % TOPFFARBEN.length, teile: arr(t.teile).map((a) => ({ id: id(a.id), bank: txt(a.bank, 60), summe: num(a.summe), worin: txt(a.worin) })) }));
+    const l = arr(x.toepfe).slice(0, 40).map((t, i) => ({ id: id(t.id), name: txt(t.name, 60), zins: proz(t.zins), kurs: proz(t.kurs), ziel: txt(t.ziel, 40), art: ARTEN[t.art] ? t.art : '', farbe: Number.isInteger(t.farbe) && TOPFFARBEN[t.farbe] ? t.farbe : i % TOPFFARBEN.length, teile: arr(t.teile).map((a) => ({ id: id(a.id), bank: txt(a.bank, 60), summe: num(a.summe), worin: txt(a.worin) })) }));
     l.forEach((t) => { if (!t.teile.length) t.teile.push({ id: neuId(), bank: '', summe: 0, worin: '' }); });
     const da = (k) => l.some((t) => t.id === k), fluss = arr(x.fluss).map((f) => ({ id: id(f.id), von: txt(f.von), nach: txt(f.nach), betrag: num(f.betrag), wann: Number.isInteger(f.wann) && f.wann >= 0 && f.wann <= 12 ? f.wann : 0, wenn: ['gut', 'schlecht', 'not'].includes(f.wenn) ? f.wenn : '' })).filter((f) => da(f.von) && da(f.nach) && f.von !== f.nach && (f.betrag || f.wenn));
     /* Früher konnte jeder Topf direkt auszahlen. Jetzt kommt die Entnahme nur aus dem ersten Topf, die anderen Beträge fließen dorthin. */
     const alt = arr(x.toepfe).slice(0, 40).map((t) => num(t.auszahlung)), zahler = alt.filter(Boolean).length;
     alt.forEach((n, i) => { if (i && n && !fluss.some((f) => f.von === l[i].id && !f.wann && !f.wenn)) fluss.push({ id: neuId(), von: l[i].id, nach: l[0].id, betrag: n, wann: 0, wenn: '' }); });
-    return { ...(zahler > 1 ? { monat: 0 } : {}), toepfe: l, gebuehr: Math.min(20, num(x.gebuehr)), fluss };
+    /* Früher gab es nur ein Wachstum als Text und feste Monatsbeträge. Daraus werden Zinsen (gehen weiter) und Kurszuwachs (bleibt im Topf). */
+    arr(x.toepfe).slice(0, 40).forEach((a, i) => {
+      const t = l[i]; if (Number.isFinite(a.zins) || Number.isFinite(a.kurs)) return;
+      const z = (txt(a.erwartung, 60).match(/\d+(?:[.,]\d+)?/g) || []).slice(0, 2).map((n) => Math.min(100, parseFloat(n.replace(',', '.')))), e = z.length ? summe(z) / z.length : 0;
+      const v = topfSumme(t), f = i ? fluss.find((g) => g.von === t.id && !g.wann && !g.wenn) : null;
+      if (f && v && e) {
+        const p = [2, 3, 4, 6].map((k) => +(f.betrag * 1200 / v).toFixed(k)).find((q) => Math.abs(v * q / 1200 - f.betrag) <= 1);
+        if (p && p <= e + 0.01) { t.zins = p; t.kurs = Math.max(0, +(e - p).toFixed(2)); t.ziel = f.nach === l[0].id ? '' : f.nach; fluss.splice(fluss.indexOf(f), 1); return; }
+      }
+      t[!i || ['geld', 'anleihen'].includes(artVon(t)) ? 'zins' : 'kurs'] = e;
+    });
+    l.forEach((t) => { if (t.ziel && t.ziel !== 'bleibt' && (t.ziel === t.id || !da(t.ziel))) t.ziel = ''; });
+    return { ...(zahler > 1 ? { monat: 0 } : {}), toepfe: l, gebuehr: Math.min(20, num(x.gebuehr)), voll: num(x.voll), fluss };
   };
   const r = {
     v: 1, beispiel: !!o.beispiel, gesichert: tag(o.gesichert), immobilien: arr(o.immobilien).map(ding), autos: arr(o.autos).map((x) => ({ ...ding(x), fuer: txt(x.fuer) })),
@@ -341,15 +363,17 @@ const ausgabenSumme = () => `<section class="income"><div><h2>Insgesamt</h2><str
 const anFeld = (art, x, t) => `<div class="izeile"><label for="an-${x.id}">${t}</label><div class="anwen"><span id="kreis-${x.id}">${gesicht(x.an)}</span><input id="an-${x.id}" data-inv="${x.id}" data-art="${art}" data-f="an" value="${esc(x.an)}" placeholder="Name" maxlength="60" list="leute"></div></div>`;
 const leuteListe = () => `<datalist id="leute">${[...new Set(S.ausgaben.map((x) => x.an).map((n) => n.trim()).filter(Boolean))].map((n) => `<option value="${esc(n)}">`).join('')}</datalist>`;
 /* ---------- Ein Investment von innen: Töpfe und was wann wohin geht ---------- */
-const topfSumme = (t) => summe(t.teile.map((a) => a.summe)), topfName = (t) => t.name.trim() || 'Topf ohne Namen', kurz = (t) => topfName(t).split(/:| [-–] /)[0], pz = (n) => n.toLocaleString('de-DE', { maximumFractionDigits: 1 });
+const topfName = (t) => t.name.trim() || 'Topf ohne Namen', kurz = (t) => topfName(t).split(/:| [-–] /)[0], pz = (n) => n.toLocaleString('de-DE', { maximumFractionDigits: 1 });
 const rund = (n) => { const s = n >= 1e4 ? 1e3 : n >= 1e3 ? 100 : 10; return '≈ ' + eur(Math.round(n / s) * s); };
-/* „3–3,5 %“ ergibt die Mitte 3,25. Ohne Zahl, zum Beispiel „schwankt“, wird nichts gerechnet. */
-function erwartet(t) { const z = (t.erwartung.match(/\d+(?:[.,]\d+)?/g) || []).slice(0, 2).map((n) => Math.min(100, parseFloat(n.replace(',', '.')))); return z.length ? summe(z) / z.length : null; }
-const gewinn = (t) => topfSumme(t) * (erwartet(t) || 0) / 100, punktT = (t) => `<i class="pt" style="--c:${TOPFFARBEN[t.farbe]}"></i>`;
+const erwartet = (t) => t.zins + t.kurs, pz2 = (n) => n.toLocaleString('de-DE', { maximumFractionDigits: 2 });
+const gewinn = (t) => topfSumme(t) * erwartet(t) / 100, punktT = (t) => `<i class="pt" style="--c:${TOPFFARBEN[t.farbe]}"></i>`;
 const wannText = (n) => n ? 'Jedes Jahr im ' + MONATE[n - 1] : 'Jeden Monat';
 const WENN = { '': 'Immer', gut: 'In guten Jahren', schlecht: 'In schlechten Jahren', not: 'Nur im Notfall' };
 /* Die Entnahme trägt man selbst ein, sie kommt immer aus dem ersten Topf. Das Wachstum ändert daran nichts. */
-const quelle = (x) => x.toepfe[0], monatlichWeg = (x, t) => x.fluss.find((f) => f.von === t.id && !f.wann && !f.wenn);
+const quelle = (x) => x.toepfe[0];
+/* Wohin die Zinsen eines Topfs gehen: normal in den ersten Topf. */
+const zielVon = (x, t) => t === quelle(x) || t.ziel === 'bleibt' ? t : x.toepfe.find((q) => q.id === t.ziel) || quelle(x);
+const zinsMonat = (t) => topfSumme(t) * t.zins / 1200;
 /* Heißen zwei Töpfe gleich, steht die Bank dabei. */
 const topfEin = (x, t) => topfName(t) + (x.toepfe.some((q) => q !== t && klein(topfName(q)) === klein(topfName(t))) && t.teile[0].bank.trim() ? ` (${t.teile[0].bank.trim()})` : '');
 function restText(x) {
@@ -366,9 +390,9 @@ const zusatz = (t) => `<s>${t}</s>`;
 function topfZeile(x, t) {
   const e = erwartet(t), g = gewinn(t), eins = t.teile.length === 1, bank = (a) => a.bank.trim() ? `<span class="bank">${esc(a.bank)}</span>` : '';
   return `<button type="button" class="topf" data-tat="topf" data-id="${t.id}" aria-label="${esc(topfName(t))} ändern"><span class="tr"><span class="c1">${punktT(t)}<b>${esc(topfName(t))}</b></span><span class="c2">${eins ? bank(t.teile[0]) : ''}</span><b class="c3 zahl">${eur(topfSumme(t))}</b>
-<span class="c4 zahl">${e != null ? esc(t.erwartung.replace(/[≈%*]/g, '').trim()) + ' %' : esc(t.erwartung)}</span><span class="c5 zahl">${g ? '+ ' + rund(g).slice(2) + zusatz(' im Jahr') : ''}</span><span class="c6 zahl">${g ? '+ ' + rund(g / 12).slice(2) + zusatz(' im Monat') : ''}</span></span>
+<span class="c4 zahl">${e ? pz2(e) + ' %' : ''}</span><span class="c5 zahl">${g ? '+ ' + rund(g).slice(2) + zusatz(' im Jahr') : ''}</span><span class="c6 zahl">${g ? '+ ' + rund(g / 12).slice(2) + zusatz(' im Monat') : ''}</span></span>
 ${t.teile.map((a) => eins ? (a.worin.trim() ? `<span class="anl"><span>${esc(a.worin)}</span></span>` : '') : `<span class="anl tr"><span class="c1">${esc(a.worin)}</span><span class="c2">${bank(a)}</span><span class="c3 zahl">${eur(a.summe)}</span></span>`).join('')}
-${t === quelle(x) && x.monat ? `<span class="aus">Entnahme ${eur(x.monat)} im Monat</span>` : ''}${x.fluss.filter((f) => f.von === t.id && !f.wann && !f.wenn && f.betrag).map((f) => `<span class="aus weiter">${eur(f.betrag)} im Monat in ${esc(kurz(x.toepfe.find((q) => q.id === f.nach)))}</span>`).join('')}</button>`;
+${t === quelle(x) && x.monat ? `<span class="aus">Entnahme ${eur(x.monat)} im Monat</span>` : ''}${t.zins && topfSumme(t) && zielVon(x, t) !== t ? `<span class="aus weiter">${eur(zinsMonat(t))} im Monat in ${esc(kurz(zielVon(x, t)))}</span>` : ''}${x.fluss.filter((f) => f.von === t.id && !f.wann && !f.wenn && f.betrag).map((f) => `<span class="aus weiter">${eur(f.betrag)} im Monat in ${esc(kurz(x.toepfe.find((q) => q.id === f.nach)))}</span>`).join('')}</button>`;
 }
 function topfTabelle(x) {
   const t = x.toepfe, v = summe(t.map(topfSumme)), g = summe(t.map(gewinn));
@@ -381,20 +405,68 @@ function aufteilungKreis(x) {
   return `<div class="akreis"><svg viewBox="0 0 200 200" aria-hidden="true"><g transform="rotate(-90 100 100)">${t.map((y) => { const l = topfSumme(y) / v * U, c = `<circle cx="100" cy="100" r="80" stroke="${TOPFFARBEN[y.farbe]}" stroke-dasharray="${Math.max(1, l - (t.length > 1 ? 2.5 : 0))} ${U}" stroke-dashoffset="${-vor}"/>`; vor += l; return c; }).join('')}</g></svg><div><span class="mut">Gesamt</span><b class="zahl">${eur(v)}</b></div></div>
 <div class="aleg">${t.map((y) => `<div>${punktT(y)}<span>${esc(topfName(y))}</span><b class="zahl">${pz(topfSumme(y) / v * 100)} %</b></div>`).join('')}</div>`;
 }
-function flussZeilen(x, nurLesen) {
+function flussZeilen(x, alles) {
   const pfeil = icon('M4 12h16M14 6l6 6-6 6'), topf = (id) => x.toepfe.find((t) => t.id === id), z = (w, a, b, n, k = '') => `<span class="mut">${w}</span><span class="fv">${a}${pfeil}${b}</span><b class="zahl ${k}">${n}</b>`, n = (t) => `<span class="ft">${punktT(t)}${esc(topfEin(x, t))}</span>`;
   const aus = x.monat && x.toepfe.length ? [quelle(x)] : [], rest = x.monat - verteilt(x), an = (id) => esc(wen(person(id)));
   const ziele = () => rest >= 0 ? [[x.fuer, rest], ...x.geteilt.map((g) => [g.mit, g.monat])].filter(([, m]) => m) : [[x.fuer, x.monat]];
-  return aus.map((t) => ziele(t).map(([id, m]) => `<div class="fluss">${z('Jeden Monat', n(t), an(id), '+ ' + eur(m), 'gruen')}</div>`).join('')).join('') +
+  return (!alles ? '' : aus.map((t) => ziele(t).map(([id, m]) => `<div class="fluss">${z('Jeden Monat', n(t), an(id), '+ ' + eur(m), 'gruen')}</div>`).join('')).join('') +
+    x.toepfe.filter((t) => t.zins && zielVon(x, t) !== t).map((t) => `<div class="fluss">${z('Jeden Monat', n(t), n(zielVon(x, t)), eur(zinsMonat(t)))}</div>`).join('')) +
     [...x.fluss].sort((a, b) => a.wann - b.wann || Object.keys(WENN).indexOf(a.wenn) - Object.keys(WENN).indexOf(b.wenn)).map((f) => {
       const t = z(wannText(f.wann) + (f.wenn ? `<b>${WENN[f.wenn]}</b>` : ''), n(topf(f.von)), n(topf(f.nach)), !f.betrag ? 'nach Bedarf' : (f.wenn ? '≈ ' : '') + eur(f.betrag));
-      return nurLesen ? `<div class="fluss">${t}</div>` : `<button type="button" class="fluss" data-tat="fluss" data-id="${f.id}">${t}</button>`;
+      return alles ? `<div class="fluss">${t}</div>` : `<button type="button" class="fluss" data-tat="fluss" data-id="${f.id}">${t}</button>`;
     }).join('');
 }
+const ampel = (k, t) => `<span class="ampel ${k}">${t}</span>`, quoteText = (p) => p > 4 ? 'zu hoch' : p > 3.5 ? 'Achtung' : p < 2.5 ? 'sehr gut' : 'gesund';
+/* Ein Jahr durchgerechnet. Schlecht heißt: Aktien −30 %, Anleihen höchstens 2 % Zinsen, Gold +10 %. */
+const INFLATION = 2, KRISE = { aktien: -30, anleihen: 2, gold: 10 };
+function einJahr(x, schlecht) {
+  const T = x.toepfe, n = T.length, s = T.map(topfSumme), art = T.map((t, i) => i ? artVon(t) : ''), null0 = () => Array(n).fill(0), zins = null0(), um = null0(), auf = null0();
+  const kurs = T.map((t, i) => s[i] * (schlecht && art[i] === 'aktien' ? KRISE.aktien : schlecht && art[i] === 'gold' ? KRISE.gold : t.kurs) / 100), geb = s.map((v) => v * x.gebuehr / 100);
+  T.forEach((t, i) => { zins[T.indexOf(zielVon(x, t))] += s[i] * (schlecht && art[i] === 'anleihen' ? Math.min(t.zins, KRISE.anleihen) : t.zins) / 100; });
+  x.fluss.filter((f) => !f.wenn || f.wenn === (schlecht ? 'schlecht' : 'gut')).forEach((f) => { const b = f.betrag * (f.wann ? 1 : 12), i = (k) => T.findIndex((t) => t.id === k); um[i(f.von)] -= b; um[i(f.nach)] += b; });
+  const aus = x.monat * 12, ende = T.map((_, i) => s[i] + kurs[i] - geb[i] + zins[i] + um[i] - (i ? 0 : aus)), vorher = ende[0], voll = x.voll || s[0];
+  let fehlt = Math.max(0, voll - vorher); const bedarf = fehlt;
+  /* Nimmt den Fehlbetrag nach Größe verteilt aus Töpfen dieser Art, aber nie mehr als erlaubt. */
+  const nimm = (arten, darf) => {
+    const l = T.map((_, i) => i).filter((i) => i && arten.includes(art[i])), frei = l.map((i) => Math.max(0, Math.min(ende[i], darf(i))));
+    for (let k = 0; k <= l.length && fehlt > 0.005; k++) {
+      const g = summe(l.map((i, j) => frei[j] > 0.005 ? s[i] : 0)), rest = fehlt; if (!g) break;
+      l.forEach((i, j) => { if (frei[j] <= 0.005) return; const b = Math.min(frei[j], rest * s[i] / g); frei[j] -= b; ende[i] -= b; auf[i] -= b; ende[0] += b; auf[0] += b; fehlt -= b; });
+    }
+  };
+  if (!schlecht) nimm(['aktien'], (i) => kurs[i] - geb[i]);
+  nimm(['anleihen', 'geld'], () => Infinity); nimm(['gold'], () => Infinity);
+  return { s, art, kurs, geb, zins, um, auf, aus, ende, vorher, voll, bedarf, offen: fehlt > 0.5 ? fehlt : 0, start: summe(s), gesamt: summe(ende) };
+}
+const mitZ = (n) => Math.round(n) ? (n < 0 ? '− ' : '+ ') + eur(Math.abs(n)) : '–';
+function planHtml(x) {
+  const T = x.toepfe, q = T[0];
+  if (T.length < 2 || !T.some(topfSumme)) return '<section class="plankarte"><h2>So läuft dein Jahr</h2><p class="mut">Sobald du zwei Töpfe mit Beträgen hast, rechnet die Seite hier aus, was jeden Monat und im Dezember passiert.</p></section>';
+  const schlecht = V.jahrArt === 'schlecht', d = einJahr(x, schlecht), nm = (t) => esc(topfEin(x, t)), zeile = (t, name, klein2, wert, k = '') => `<div class="pz ${k}">${t ? punktT(t) : ''}<span>${name}${klein2 ? `<small>${klein2}</small>` : ''}</span><b>${wert}</b></div>`;
+  const rein = T.filter((t) => t.zins && topfSumme(t) && zielVon(x, t) === q), fl = x.fluss.filter((f) => !f.wann && !f.wenn && (f.von === q.id || f.nach === q.id)), gebM = topfSumme(q) * x.gebuehr / 1200;
+  const netto = summe(rein.map(zinsMonat)) + summe(fl.map((f) => f.nach === q.id ? f.betrag : -f.betrag)) - x.monat - gebM, monate = x.monat ? topfSumme(q) / x.monat : 0;
+  const rest = x.monat - verteilt(x), wer = x.geteilt.length && rest >= 0 ? [[x.fuer, rest], ...x.geteilt.map((g) => [g.mit, g.monat])].filter(([, m]) => m).map(([id, m]) => `${esc(wen(person(id)))} ${eur(m)}`).join(', ') : '';
+  const monat = `<section class="plankarte"><h2>Jeden Monat</h2>${x.monat ? `<p class="mut">${esc(kurz(q))} reicht für</p><b class="pgross">${pz(monate)} Monate</b>${ampel(monate < 12 ? 'rot' : monate < 18 ? 'gelb' : 'gruen', monate < 12 ? 'zu wenig, füll den Topf auf' : monate < 18 ? 'wird knapp' : 'alles gut')}` : '<p class="mut">Trag oben deine Entnahme ein, dann siehst du hier, wie lange der erste Topf reicht.</p>'}
+<div class="pliste">${rein.map((t) => zeile(t, nm(t), `${artVon(t) === 'aktien' && t !== q ? 'Dividenden' : 'Zinsen'} in ${esc(kurz(q))}`, '+ ' + eur(zinsMonat(t)), 'gut')).join('')}${fl.map((f) => { const t = T.find((y) => y.id === (f.nach === q.id ? f.von : f.nach)); return zeile(t, nm(t), 'Umbuchung', (f.nach === q.id ? '+ ' : '− ') + eur(f.betrag)); }).join('')}
+${x.monat ? zeile(null, 'Entnahme', wer, '− ' + eur(x.monat)) : ''}${Math.round(gebM) ? zeile(null, `Gebühren von ${esc(kurz(q))}`, '', '− ' + eur(gebM)) : ''}${zeile(null, `<strong>${esc(kurz(q))} ${netto < 0 ? 'sinkt' : 'wächst'} im Monat um</strong>`, netto < -0.5 ? 'im Dezember wird aufgefüllt' : '', eur(Math.abs(netto)), 'ende')}</div>${knopf('flussneu', 'Andere Umbuchung eintragen', 'link')}</section>`;
+  const aktien = d.art.includes('aktien'), ausAktien = d.auf.some((a, i) => a < 0 && d.art[i] === 'aktien'), sonst = d.auf.some((a, i) => a < 0 && d.art[i] !== 'aktien'), gold = T.find((_, i) => d.art[i] === 'gold' && topfSumme(T[i]) && !d.auf[i]);
+  const dez = `<section class="plankarte"><div class="pkopfz"><h2>Im Dezember</h2><div class="schalter">${[['gut', 'Gutes Jahr'], ['schlecht', 'Schlechtes Jahr']].map(([k, t]) => `<button type="button" data-tat="jahrart" data-k="${k}" aria-pressed="${(k === 'schlecht') === schlecht}">${t}</button>`).join('')}</div></div>
+${d.bedarf < 0.5 ? `<p class="mut">${esc(kurz(q))} ist noch voll, es wird nichts aufgefüllt.</p>` : `<p class="mut">In ${esc(kurz(q))} fehlen dann</p><b class="pgross">${eur(d.bedarf)}</b>${d.offen ? ampel('rot', `${eur(d.offen)} davon sind nicht da`) : schlecht ? ampel('gelb', aktien ? 'Aktien im Minus, sie werden nicht verkauft' : 'wird aus den sicheren Töpfen aufgefüllt') : ampel(sonst ? 'gelb' : 'gruen', ausAktien ? (sonst ? 'Die Aktiengewinne reichen nicht ganz' : 'Aktien im Plus, nur Gewinne werden verkauft') : 'wird aus den anderen Töpfen aufgefüllt')}${x.monat && d.vorher < x.monat * 12 ? ampel('rot', `Vorher fällt ${esc(kurz(q))} unter 12 Monate, dann sofort auffüllen`) : ''}
+<div class="pliste">${T.map((t, i) => i && d.auf[i] < -0.5 ? zeile(t, nm(t), `geht in ${esc(kurz(q))}`, eur(-d.auf[i])) : '').join('')}${zeile(q, `<strong>${nm(q)}</strong>`, d.offen ? 'danach' : 'danach wieder voll', eur(d.ende[0]), 'ende')}${schlecht && gold ? zeile(gold, nm(gold), 'nur wenn der Rest nicht reicht', 'Reserve', 'blass') : ''}</div>`}</section>`;
+  const um = d.um.some((n) => Math.round(n)), real = d.gesamt - d.start * (1 + INFLATION / 100), quote = d.gesamt > 0 ? d.aus / d.gesamt * 100 : 0, sp = (n, k = ' class="np"') => `<td${k}>${n}</td>`;
+  const reihe = (name, a) => `<tr><th scope="row">${name}</th>${sp(eur(a[0]), '')}${sp(mitZ(a[1]))}${sp(mitZ(-a[2]))}${sp(mitZ(a[3]))}${um ? sp(mitZ(a[4])) : ''}${sp(mitZ(-a[5]))}${sp(mitZ(a[6]))}${sp(eur(a[7]), '')}</tr>`;
+  const jahr = `<section class="plankarte pjahr"><div class="pkopfz"><h2>Nach einem Jahr</h2><span class="mut">${schlecht ? `Krise: Aktien − 30 %, Anleihen höchstens 2 % Zinsen, Gold + 10 %` : 'Gerechnet mit deinen Prozenten'}</span></div>
+<table><thead><tr><th scope="col">Topf</th><th scope="col">Start</th><th scope="col" class="np">Kurs</th><th scope="col" class="np">Gebühren</th><th scope="col" class="np">Zinsen, Dividenden</th>${um ? '<th scope="col" class="np">Umbuchung</th>' : ''}<th scope="col" class="np">Entnahme</th><th scope="col" class="np">Auffüllen</th><th scope="col">Ende</th></tr></thead>
+<tbody>${T.map((t, i) => reihe(punktT(t) + nm(t), [d.s[i], d.kurs[i], d.geb[i], d.zins[i], d.um[i], i ? 0 : d.aus, d.auf[i], d.ende[i]])).join('')}</tbody><tfoot>${reihe('Gesamt', [d.start, summe(d.kurs), summe(d.geb), summe(d.zins), 0, d.aus, 0, d.gesamt])}</tfoot></table>
+<div class="perg"><div>Entnommen im Jahr<b>${eur(d.aus)}</b></div><div>Entnahmequote<b>${pz(quote)} %</b>${d.aus ? ampel(quote > 4 ? 'rot' : quote > 3.5 ? 'gelb' : 'gruen', quoteText(quote)) : ''}</div><div>Mit ${INFLATION} % Inflation verglichen<b>${mitZ(real)}</b><span>Ziel wären ${eur(d.start * (1 + INFLATION / 100))}</span></div></div><p class="mut klein">Alle Renditen sind Annahmen, keine Garantie.</p></section>`;
+  const mehr = x.fluss.length ? `<section class="plankarte flussbox"><h2>Andere Umbuchungen</h2>${flussZeilen(x)}</section>` : '';
+  return `<div class="planzwei">${monat}${dez}</div>${jahr}${mehr}`;
+}
+const planNeu = (x) => { $('#plan').innerHTML = planHtml(x); };
 /* Über 4 % im Jahr zu entnehmen, geht auf Dauer ans Vermögen. */
 function entnahme(x) {
   const p = x.summe ? x.monat * 12 / x.summe * 100 : 0, aus = x.toepfe.length ? `<span>kommt aus ${esc(kurz(quelle(x)))}</span>` : '';
-  return !x.monat ? '<span>Trag ein, was du jeden Monat rausnimmst.</span>' : aus + (!p ? '' : p > 4 ? `<span class="fehler">${pz(p)} % im Jahr. Über 4 % schrumpft das Vermögen auf Dauer.</span>` : `<span>${pz(p)} % vom Vermögen im Jahr</span>`);
+  return !x.monat ? '<span>Trag ein, was du jeden Monat rausnimmst.</span>' : aus + (!p ? '' : p > 4 ? `<span class="fehler">${pz(p)} % im Jahr. Über 4 % schrumpft das Vermögen auf Dauer.</span>` : ampel(p > 3.5 ? 'gelb' : 'gruen', `${pz(p)} % vom Vermögen im Jahr, ${quoteText(p)}`));
 }
 function invSeite(x) {
   const t = x.toepfe;
@@ -403,22 +475,24 @@ function invSeite(x) {
 <div class="kk"><span>Wachstum im Jahr, erwartet</span><div id="inv-gewinn">${gewinnText(x)}</div></div>
 <div class="kk"><label for="inv-monat">Entnahme im Monat</label><div class="euro"><input id="inv-monat" class="wert" style="--z:${punkt(x.monat || 0).length}" data-inv="${x.id}" data-art="investitionen" data-f="monat" value="${x.monat ? punkt(x.monat) : ''}" placeholder="0" inputmode="numeric"><b>€</b></div><div id="entnahme">${entnahme(x)}</div></div></section>
 <div class="innen"><section><h2>Aufteilung</h2>${aufteilungKreis(x)}</section>
-<section><h2>Meine Töpfe</h2>${t.length ? `<div id="topftab">${topfTabelle(x)}</div>` : '<p class="mut">Teil dein Investment in Töpfe auf, zum Beispiel Sicherheit, Wachstum und Gold. Zu jedem Topf trägst du Bank, Betrag und Erwartung ein.</p>'}
+<section><h2>Meine Töpfe</h2>${t.length ? `<div id="topftab">${topfTabelle(x)}</div>` : '<p class="mut">Teil dein Investment in Töpfe auf, zum Beispiel Sicherheit, Wachstum und Gold. Zu jedem Topf trägst du Bank, Betrag, Zinsen und Kurszuwachs ein.</p>'}
 <div class="tunten">${knopf('topfneu', 'Topf hinzufügen', 'invneu')}${t.length ? `<div class="gebuehr"><label for="gebuehr">Gebühren im Jahr</label><div class="euro"><input id="gebuehr" value="${x.gebuehr ? pz(x.gebuehr) : ''}" placeholder="0" inputmode="decimal"><span>%</span></div></div>` : ''}</div></section></div>
-<section class="flussbox"><h2>Was wann wohin geht</h2><div id="fluesse">${flussZeilen(x)}</div>${t.length > 1 ? knopf('flussneu', 'Umschichtung hinzufügen', 'invneu') : '<p class="mut">Ab zwei Töpfen kannst du hier eintragen, wann wie viel von einem in den anderen geht.</p>'}</section>`;
+<div id="plan">${planHtml(x)}</div>`;
 }
 /* Fenster zum Ändern eines Topfs oder einer Umschichtung */
 let Q0 = null; /* { x, t } oder { x, f } */
 const topfFenster = document.createElement('dialog'); topfFenster.id = 'topffenster'; topfFenster.setAttribute('aria-label', 'Ändern'); document.body.append(topfFenster);
 const euroFeld = (id, name, n, extra) => `<div class="feld"><label for="${id}">${name}</label><div class="euro"><input id="${id}" class="wert" value="${n ? punkt(n) : ''}" placeholder="0" inputmode="numeric" ${extra}><span>€</span></div></div>`;
+const prozFeld = (id, name, t, k) => `<div class="feld"><label for="${id}">${name}</label><div class="euro"><input id="${id}" value="${t[k] ? pz2(t[k]) : ''}" placeholder="0" inputmode="decimal" data-q="${k}" aria-describedby="${id}-h"><span>%</span></div><span class="mut klein" id="${id}-h">${prozHinweis(t, k)}</span></div>`;
+const prozHinweis = (t, k) => { const n = topfSumme(t) * t[k] / 1200; return n ? `${eur(n)} im Monat${k === 'kurs' ? ', bleibt im Topf' : ''}` : 'im Jahr'; };
 function fensterMalen() {
-  const { x, t, f, frage } = Q0, wahl = (id, name, k, l) => `<div class="feld"><label for="${id}">${name}</label><select id="${id}" data-q="${k}">${l.map(([w, n]) => `<option value="${w}"${String(f[k]) === String(w) ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></div>`, alle = x.toepfe.map((y) => [y.id, topfEin(x, y)]), weg = t && monatlichWeg(x, t);
+  const { x, t, f, frage } = Q0, wahl = (id, name, k, l) => `<div class="feld"><label for="${id}">${name}</label><select id="${id}" data-q="${k}">${l.map(([w, n]) => `<option value="${w}"${String(f[k]) === String(w) ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></div>`, alle = x.toepfe.map((y) => [y.id, topfEin(x, y)]);
   topfFenster.innerHTML = `<div class="fkopf"><p class="mut klein">${esc(x.name || 'Investment')}</p><button type="button" class="x" data-tat="fensterzu" aria-label="Schließen">×</button></div>` + (t ? `
 ${feld('q-name', 'Name', t.name, 'data-q="name" maxlength="60" placeholder="z. B. Topf 1: Sicherheit"')}
 ${t.teile.map((a, i) => `<fieldset class="bankteil"><legend>${t.teile.length > 1 ? `Anlage ${i + 1}` : 'Wo es liegt'}</legend><div class="zweier">${feld('q-bank' + i, 'Bank', a.bank, `data-q="bank" data-i="${i}" maxlength="60" list="banken"`)}${euroFeld('q-summe' + i, 'Betrag', a.summe, `data-q="summe" data-i="${i}"`)}</div>${feld('q-worin' + i, 'Worin investiert', a.worin, `data-q="worin" data-i="${i}" maxlength="300" placeholder="z. B. weltweite Aktien-ETFs"`)}${t.teile.length > 1 ? knopf('teilweg', 'Anlage entfernen', 'link', `data-nr="${i}"`) : ''}</fieldset>`).join('')}
 ${knopf('teilneu', 'Weitere Bank in diesem Topf', 'invneu')}
-${feld('q-erwartung', 'Wachstum pro Jahr', t.erwartung, 'data-q="erwartung" maxlength="60" placeholder="z. B. 3–3,5 %"')}
-${t === quelle(x) ? euroFeld('q-aus', 'Entnahme im Monat', x.monat, 'data-q="monat"') : `<div class="zweier">${euroFeld('q-weg', 'Geht jeden Monat raus', weg?.betrag, 'data-q="weg"')}<div class="feld"><label for="q-ziel">In welchen Topf?</label><select id="q-ziel" data-q="ziel">${alle.filter(([k]) => k !== t.id).map(([k, n]) => `<option value="${k}"${k === (weg?.nach || quelle(x).id) ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></div></div>`}
+<div class="zweier">${prozFeld('q-zins', 'Zinsen, Dividenden', t, 'zins')}${t === quelle(x) && !t.kurs ? euroFeld('q-voll', 'Im Dezember auffüllen auf', x.voll, `data-q="voll"`) : prozFeld('q-kurs', 'Kurszuwachs', t, 'kurs')}</div>
+${t === quelle(x) ? euroFeld('q-aus', 'Entnahme im Monat', x.monat, 'data-q="monat"') : `<div class="zweier"><div class="feld"><label for="q-ziel">Zinsen gehen in</label><select id="q-ziel" data-q="ziel">${[...alle.filter(([k]) => k !== t.id), ['bleibt', 'Bleiben im Topf']].map(([k, n]) => `<option value="${k}"${k === (zielVon(x, t) === t ? 'bleibt' : zielVon(x, t).id) ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></div><div class="feld"><label for="q-art">Art</label><select id="q-art" data-q="art">${Object.entries(ARTEN).map(([k, n]) => `<option value="${k}"${k === artVon(t) ? ' selected' : ''}>${n}</option>`).join('')}</select></div></div>`}
 <datalist id="banken">${[...new Set(S.investitionen.flatMap((y) => y.toepfe.flatMap((z) => z.teile.map((a) => a.bank.trim()))).filter(Boolean))].map((n) => `<option value="${esc(n)}">`).join('')}</datalist>` : `
 ${euroFeld('q-betrag', 'Wie viel', f.betrag, 'data-q="betrag"')}
 ${wahl('q-wann', 'Wann', 'wann', Array.from({ length: 13 }, (_, i) => [i, wannText(i)]))}
@@ -428,22 +502,23 @@ ${wahl('q-wenn', 'Gilt', 'wenn', Object.entries(WENN))}
 function fensterAuf(q, fokus) { Q0 = q; fensterMalen(); topfFenster.showModal(); $(fokus, topfFenster).focus(); }
 topfFenster.addEventListener('close', () => {
   const { x, t, f } = Q0; Q0 = null;
-  if (t && !t.name.trim() && !topfSumme(t) && !t.erwartung.trim() && t.teile.every((a) => !a.bank.trim() && !a.worin.trim())) topfWeg(x, t);
+  if (t && !t.name.trim() && !topfSumme(t) && !t.zins && !t.kurs && t.teile.every((a) => !a.bank.trim() && !a.worin.trim())) topfWeg(x, t);
   x.fluss = x.fluss.filter((y) => y.betrag || y.wenn);
   sichern(); malen(); $(`[data-tat="${t ? 'topf' : 'fluss'}"][data-id="${(t || f).id}"]`)?.focus({ preventScroll: true });
 });
 topfFenster.addEventListener('click', (e) => { if (e.target === topfFenster) topfFenster.close(); });
-function topfWeg(x, t) { x.toepfe = x.toepfe.filter((y) => y !== t); x.fluss = x.fluss.filter((f) => f.von !== t.id && f.nach !== t.id); }
+function topfWeg(x, t) { x.toepfe = x.toepfe.filter((y) => y !== t); x.toepfe.forEach((y) => { if (y.ziel === t.id) y.ziel = ''; }); x.fluss = x.fluss.filter((f) => f.von !== t.id && f.nach !== t.id); }
 function fensterEingabe(el) {
   const { x, t, f } = Q0, k = el.dataset.q, w = el.classList.contains('wert') ? zahl(el.value) : el.value;
-  if (t && k === 'monat') x.monat = w;
-  else if (t && (k === 'weg' || k === 'ziel')) {
-    let g = monatlichWeg(x, t); if (!g) x.fluss.push(g = { id: neuId(), von: t.id, nach: $('#q-ziel').value, betrag: 0, wann: 0, wenn: '' });
-    if (k === 'weg') g.betrag = w; else g.nach = w;
+  if (t && (k === 'monat' || k === 'voll')) x[k] = w;
+  else if (t && (k === 'zins' || k === 'kurs')) t[k] = Math.min(100, Math.max(0, parseFloat(w.replace(',', '.')) || 0));
+  else if (t) {
+    (el.dataset.i ? t.teile[+el.dataset.i] : t)[k] = w;
+    if (!t.art && $('#q-art')) $('#q-art').value = artVon(t);
   }
-  else if (t) (el.dataset.i ? t.teile[+el.dataset.i] : t)[k] = w;
   else if (k === 'von' || k === 'nach') { const g = k === 'von' ? 'nach' : 'von'; if (f[g] === w) { f[g] = f[k]; $('#q-' + g).value = f[g]; } f[k] = w; }
   else f[k] = k === 'wann' ? +w : w;
+  if (t) ['zins', 'kurs'].forEach((n) => { const h = $(`#q-${n}-h`); if (h) h.textContent = prozHinweis(t, n); });
   sichern();
 }
 /* Ein Link mit #hinzu=… bringt ein fertiges Investment mit. Die Daten stehen nur hinter dem #, sie gehen an keinen Server.
@@ -477,7 +552,7 @@ function hinzuLesen() {
     const x = pruefen({ investitionen: [o] }).investitionen[0]; if (!x.toepfe.length) throw 0;
     const teil = o.teil && o.teil.monat > 0 && o.teil.monat <= x.monat && typeof o.teil.name === 'string' ? { name: o.teil.name.slice(0, 60), monat: o.teil.monat } : null;
     /* Stehen die Töpfe schon da, bekommen sie nur, was neu ist: Erwartung, Auszahlung, Gebühren und Flüsse. */
-    const ziele = x.fluss.length ? S.investitionen.filter((y) => paare(x, y)) : [];
+    const ziele = o.fluss?.length ? S.investitionen.filter((y) => paare(x, y)) : [];
     H0 = { x, teil, ziele, wem: ziele[0]?.fuer || (S.personen.find(ichIst) || S.personen[0]).id }; hinzuMit();
   } catch (_) { melde('Dieser Link ist unvollständig. Kopier ihn noch einmal ganz.', 7000); }
 }
@@ -496,7 +571,7 @@ function hinzuPlan() {
   const { x, ziele, wem } = H0;
   hinzuFenster.innerHTML = `<div class="fkopf"><h2>Was wann wohin geht</h2><button type="button" class="x" data-tat="hinzuzu" aria-label="Schließen">×</button></div>
 <div class="hplan">${flussZeilen({ ...x, fuer: wem, geteilt: [] }, true)}</div>${mitWahl()}
-<div class="hknoepfe">${ziele.map((y) => knopf('hinzuplan', `In „${esc(y.name.trim() || 'Ohne Überschrift')}“ eintragen`, 'voll', `data-id="${y.id}"`)).join('')}</div><p class="mut klein">Deine Töpfe, Banken und Beträge bleiben, wie sie sind. Erwartung, Auszahlung und Gebühren werden angepasst.</p>`;
+<div class="hknoepfe">${ziele.map((y) => knopf('hinzuplan', `In „${esc(y.name.trim() || 'Ohne Überschrift')}“ eintragen`, 'voll', `data-id="${y.id}"`)).join('')}</div><p class="mut klein">Deine Töpfe, Banken und Beträge bleiben, wie sie sind. Prozente, Entnahme und Gebühren werden angepasst.</p>`;
 }
 function hinzuZeigen() { if (!H0) return; hinzuMalen(); if (!hinzuFenster.open) hinzuFenster.showModal(); }
 function hinzuFertig(id) { V.person = H0.wem; H0 = null; hinzuFenster.close(); if (!sichern()) return; history.pushState(null, '', '#investitionen/' + id); wechsel(); melde('Eingetragen.'); }
@@ -707,7 +782,7 @@ const T = {
   hinzuin: (d) => { const y = finde('investitionen:' + d.id), { x } = H0; y.toepfe = x.toepfe; y.gebuehr = x.gebuehr; y.fluss = x.fluss; if (!y.summe) y.summe = x.summe; if (x.monat) y.monat = x.monat; hinzuTeilen(y); hinzuFertig(y.id); },
   hinzuplan: (d) => {
     const y = finde('investitionen:' + d.id), { x } = H0, m = paare(x, y), neu = (id) => m.get(x.toepfe.find((t) => t.id === id)).id;
-    m.forEach((q, t) => { if (topfKern(q) === topfKern(t)) q.name = t.name; q.erwartung = t.erwartung; });
+    m.forEach((q, t) => { if (topfKern(q) === topfKern(t)) q.name = t.name; q.zins = t.zins; q.kurs = t.kurs; q.art = t.art; q.ziel = m.get(x.toepfe.find((z) => z.id === t.ziel))?.id || (t.ziel === 'bleibt' ? 'bleibt' : ''); });
     x.fluss.forEach((f) => { const g = { ...f, von: neu(f.von), nach: neu(f.nach) }; y.fluss = y.fluss.filter((q) => ['von', 'nach', 'wann', 'wenn'].some((k) => q[k] !== g[k])); y.fluss.push(g); });
     y.gebuehr = x.gebuehr; if (x.monat) y.monat = x.monat; hinzuTeilen(y); hinzuFertig(y.id);
   },
@@ -719,11 +794,12 @@ const T = {
   kalender: (d) => { V.reise = d.id; V.frage = null; malen(); $('#tag-' + d.n)?.scrollIntoView({ block: 'start' }); },
   blaettern: (d) => { V.jahr = +d.j; V.monat = +d.m; malen(); }, ansicht: (d) => { V.ansicht = d.k; malen(); }, monatauf: (d) => { V.monat = +d.m; V.ansicht = 'monat'; malen(); $('.kalender').scrollIntoView({ block: 'nearest' }); },
   topf: (d) => { const x = invOffen(); fensterAuf({ x, t: x.toepfe.find((t) => t.id === d.id) }, '#q-name'); },
-  topfneu: () => { const x = invOffen(), n = TOPFFARBEN.findIndex((_, i) => !x.toepfe.some((t) => t.farbe === i)), t = { id: neuId(), name: '', erwartung: '', farbe: n < 0 ? x.toepfe.length % TOPFFARBEN.length : n, teile: [{ id: neuId(), bank: '', summe: 0, worin: '' }] }; x.toepfe.push(t); fensterAuf({ x, t }, '#q-name'); },
+  topfneu: () => { const x = invOffen(), n = TOPFFARBEN.findIndex((_, i) => !x.toepfe.some((t) => t.farbe === i)), t = { id: neuId(), name: '', zins: 0, kurs: 0, ziel: '', art: '', farbe: n < 0 ? x.toepfe.length % TOPFFARBEN.length : n, teile: [{ id: neuId(), bank: '', summe: 0, worin: '' }] }; x.toepfe.push(t); fensterAuf({ x, t }, '#q-name'); },
   teilneu: () => { const { t } = Q0; t.teile.push({ id: neuId(), bank: '', summe: 0, worin: '' }); sichern(); fensterMalen(); $('#q-bank' + (t.teile.length - 1)).focus(); },
   teilweg: (d) => { Q0.t.teile.splice(+d.nr, 1); sichern(); fensterMalen(); },
   fluss: (d) => { const x = invOffen(); fensterAuf({ x, f: x.fluss.find((f) => f.id === d.id) }, '#q-betrag'); },
-  flussneu: () => { const x = invOffen(), f = { id: neuId(), von: x.toepfe[1].id, nach: x.toepfe[0].id, betrag: 0, wann: 1, wenn: '' }; x.fluss.push(f); fensterAuf({ x, f }, '#q-betrag'); },
+  jahrart: (d) => { V.jahrArt = d.k; planNeu(invOffen()); $(`[data-tat=jahrart][data-k=${d.k}]`).focus({ preventScroll: true }); },
+  flussneu: () => { const x = invOffen(), f = { id: neuId(), von: x.toepfe[1].id, nach: x.toepfe[0].id, betrag: 0, wann: 0, wenn: '' }; x.fluss.push(f); fensterAuf({ x, f }, '#q-betrag'); },
   fensterzu: () => topfFenster.close(), qfrage: () => { Q0.frage = true; fensterMalen(); $('[data-tat=qweg]').focus(); },
   qweg: () => { const { x, t, f } = Q0; if (t) topfWeg(x, t); else x.fluss = x.fluss.filter((y) => y !== f); topfFenster.close(); melde('Gelöscht.'); },
   summesetzen: () => { const x = invOffen(); x.summe = summe(x.toepfe.map(topfSumme)); sichern(); malen(); },
@@ -748,11 +824,11 @@ document.addEventListener('input', (e) => {
   const el = e.target, d = el.dataset;
   if (d.auto) { const x = finde('autos:' + d.auto); if (el.value === '+') V.autoNeu = x.id; else { x.fuer = el.value; sichern(); } malen(); $(`[data-auto="${x.id}"],[data-autoneu="${x.id}"]`)?.focus({ preventScroll: true }); return; }
   if (d.q) { if (Q0) fensterEingabe(el); return; }
-  if (el.id === 'gebuehr') { const x = invOffen(); x.gebuehr = Math.min(20, Math.max(0, parseFloat(el.value.replace(',', '.')) || 0)); sichern(); $('#inv-gewinn').innerHTML = gewinnText(x); return; }
+  if (el.id === 'gebuehr') { const x = invOffen(); x.gebuehr = Math.min(20, Math.max(0, parseFloat(el.value.replace(',', '.')) || 0)); sichern(); $('#inv-gewinn').innerHTML = gewinnText(x); planNeu(x); return; }
   if (d.anteil) { finde('investitionen:' + d.anteil).geteilt.find((g) => g.mit === d.mit).monat = zahl(el.value); sichern(); invNeu(); return; }
   if (d.teilen) { const x = finde('investitionen:' + d.teilen); V.teilen = el.checked ? x.id : null; if (!el.checked) x.geteilt = []; sichern(); malen(); $(`[data-teilen="${x.id}"]`)?.focus({ preventScroll: true }); return; }
   if (d.inv) { const x = finde(d.art + ':' + d.inv); if (!x) return; x[d.f] = el.classList.contains('wert') ? zahl(el.value) : el.value; sichern(); if (el.id === 'inv-summe') { $('#inv-rest').innerHTML = restText(x); $('#entnahme').innerHTML = entnahme(x); return; }
-    if (el.id === 'inv-monat') { $('#entnahme').innerHTML = entnahme(x); $('#fluesse').innerHTML = flussZeilen(x); if (x.toepfe.length) $('#topftab').innerHTML = topfTabelle(x); return; } if (d.f === 'fuer') { V.teilen = null; malen(); melde(`Verschoben zu ${wen(finde('personen:' + x.fuer))}.`); return; } if (d.art === 'investitionen' || d.art === 'personen') { invNeu(); return; } $('#invsumme').innerHTML = { schulden: schuldSumme, ausgaben: ausgabenSumme }[d.art](); if (d.art === 'schulden') $('#stand-' + x.id).innerHTML = schuldStand(x); if (d.f === 'an') S[d.art].forEach((y) => { $('#kreis-' + y.id).innerHTML = gesicht(y.an); }); }
+    if (el.id === 'inv-monat') { $('#entnahme').innerHTML = entnahme(x); planNeu(x); if (x.toepfe.length) $('#topftab').innerHTML = topfTabelle(x); return; } if (d.f === 'fuer') { V.teilen = null; malen(); melde(`Verschoben zu ${wen(finde('personen:' + x.fuer))}.`); return; } if (d.art === 'investitionen' || d.art === 'personen') { invNeu(); return; } $('#invsumme').innerHTML = { schulden: schuldSumme, ausgaben: ausgabenSumme }[d.art](); if (d.art === 'schulden') $('#stand-' + x.id).innerHTML = schuldStand(x); if (d.f === 'an') S[d.art].forEach((y) => { $('#kreis-' + y.id).innerHTML = gesicht(y.an); }); }
   if (d.tagtitel) { const r = reise(); (r.tage[d.tagtitel] ||= { titel: '', punkte: [] }).titel = el.value; sichern(); }
   if (P0 && el.id.startsWith('p-') && el.type !== 'file') { const { p } = P0; if (el.id === 'p-kosten') p.kosten = zahl(el.value); else p[el.id.slice(2)] = el.value; sichern(); }
   if (el.id === 'budget') { S.budget = zahl(el.value); sichern(); const b = teile(); $('#kreis').innerHTML = kreis(b); $('#legende').innerHTML = legende(b); $('#frei').textContent = freiText(b); }
@@ -859,9 +935,9 @@ async function importieren() {
 function beispiele() {
   const h = (name, stadt, ort, preis, status, bild, lat, lon) => ({ id: neuId(), name, stadt, ort, preis, status, bild: `bilder/${bild}.svg`, lat, lon });
   const o = start(); o.budget = 1e7;
-  const topf = (name, erwartung, farbe, ...teile) => ({ id: neuId(), name, erwartung, farbe, teile: teile.map(([bank, summe, worin]) => ({ id: neuId(), bank, summe, worin })) });
-  const tt = [topf('Topf 1: Sicherheit', '2 %', 0, ['Hausbank', 2e5, 'Tagesgeld']), topf('Topf 2: Stabilität', '3–3,5 %', 1, ['Hausbank', 5e5, 'Staatsanleihen, gestaffelt über 1–10 Jahre']), topf('Topf 3: Wachstum', '6–7 %', 2, ['Hausbank', 3e5, 'Aktien-ETFs mit Dividenden'], ['Direktbank', 4e5, 'Weltweite Aktien-ETFs']), topf('Krisenschutz', 'Schwankt, schützt in Krisen', 3, ['Direktbank', 1e5, 'Gold'])];
-  const depot = { toepfe: tt, gebuehr: 0.7, fluss: [[1, 14e3, 1], [2, 4e4, 7]].map(([i, betrag, wann]) => ({ id: neuId(), von: tt[i].id, nach: tt[0].id, betrag, wann })) };
+  const topf = (name, zins, kurs, farbe, ...teile) => ({ id: neuId(), name, zins, kurs, farbe, teile: teile.map(([bank, summe, worin]) => ({ id: neuId(), bank, summe, worin })) });
+  const tt = [topf('Topf 1: Sicherheit', 2, 0, 0, ['Hausbank', 2e5, 'Tagesgeld']), topf('Topf 2: Stabilität', 3.25, 0, 1, ['Hausbank', 5e5, 'Staatsanleihen, gestaffelt über 1–10 Jahre']), topf('Topf 3: Wachstum', 2, 4.5, 2, ['Hausbank', 3e5, 'Aktien-ETFs mit Dividenden'], ['Direktbank', 4e5, 'Weltweite Aktien-ETFs']), topf('Krisenschutz', 0, 4, 3, ['Direktbank', 1e5, 'Gold'])];
+  const depot = { toepfe: tt, gebuehr: 0.7, fluss: [] };
   const personen = ['Ich', 'Mama und Papa', 'Meine Schwester'].map((name) => ({ id: neuId(), name }));
   const inv = (name, summe, monat, i) => ({ id: neuId(), name, summe, monat, fuer: personen[i].id, geteilt: [], toepfe: [], fluss: [], gebuehr: 0 });
   const tag = (titel, ...l) => ({ titel, punkte: l.map(([text, kosten = 0, notiz = '']) => ({ id: neuId(), text, kosten, notiz, dateien: [] })) });
