@@ -9,11 +9,10 @@ const naechsteFarbe = (l) => FARBEN.find((f) => !l.some((x) => x.farbe === f)) |
 const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 const WTAG = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 const SEITEN = [
-  ['uebersicht', 'Start', 'M4 11 12 4l8 7v9h-5v-6H9v6H4Z'],
+  ['uebersicht', 'Dashboard', 'M4 11 12 4l8 7v9h-5v-6H9v6H4Z'],
   ['konten', 'Konten', 'M3 10l9-6 9 6ZM6 10v7M10 10v7M14 10v7M18 10v7M3 20h18'],
   ['immobilien', 'Immobilien', 'M4 20V8l7-4v16M11 9h9v11M3 20h18M7 10v0M7 14v0M15 13v0M15 16v0'],
   ['investitionen', 'Investitionen', 'M4 19h16M6 16v-4M11 16V9M16 16V5M4 8l5-4 3 2 6-4'],
-  ['traeume', 'Träume', 'M12 20c-5-4-8-7-8-10.500a4.300 4.300 0 0 1 8-2 4.300 4.300 0 0 1 8 2c0 3.500-3 6.500-8 10.500Z'],
   ['autos', 'Autos', 'M4 16v-4l2-5h12l2 5v4ZM4 12h16M7 16v2M17 16v2'],
   ['reisen', 'Reisen', 'M5 6h14v14H5ZM5 10h14M9 3v5M15 3v5'],
   ['ausgaben', 'Alltagsausgaben', 'M5 8h14l1 12H4ZM9 11V7a3 3 0 0 1 6 0v4'],
@@ -32,10 +31,6 @@ const eur = (n) => punkt(n) + ' €';
 const summe = (a) => a.reduce((x, y) => x + y, 0);
 /* Diese drei braucht schon pruefen() beim Laden. */
 const topfSumme = (t) => summe(t.teile.map((a) => a.summe));
-/* Fünf Punkte im Menü. Die anderen Seiten liegen als Reiter darunter. */
-const MENUE = ['uebersicht', 'konten', 'investitionen', 'traeume', 'ausgaben'];
-const GRUPPEN = [['traeume', [['traeume', 'Alle'], ['immobilien', 'Immobilien'], ['autos', 'Autos'], ['reisen', 'Reisen'], ['karte', 'Karte']]], ['ausgaben', [['ausgaben', 'Alltag'], ['schulden', 'Schulden']]]];
-const gruppe = (k) => GRUPPEN.find(([, l]) => l.some(([n]) => n === k));
 const KONTOARTEN = ['Girokonto', 'Tagesgeld', 'Festgeld', 'Sparkonto', 'Gemeinschaftskonto', 'Anderes Konto'];
 const ARTEN = { aktien: 'Aktien', anleihen: 'Anleihen', gold: 'Gold', geld: 'Geldmarkt, Tagesgeld' };
 /* Die Art erkennt die Seite am Text, man kann sie im Topf ändern. */
@@ -709,8 +704,8 @@ kontoFenster.addEventListener('click', (e) => { if (e.target === kontoFenster) k
 
 /* ---------- Ein Plus für alles ---------- */
 const eintragFenster = document.createElement('dialog'); eintragFenster.id = 'eintragfenster'; eintragFenster.setAttribute('aria-label', 'Eintragen'); document.body.append(eintragFenster);
-function eintragenAuf(nur) {
-  const l = [['konto', 'Konto', 'konten'], ['investitionen', 'Investment', 'investitionen'], ['immobilien', 'Immobilie', 'immobilien'], ['autos', 'Auto', 'autos'], ['reisen', 'Reise', 'reisen'], ['ausgaben', 'Ausgabe', 'ausgaben']].filter((y) => !nur || ['immobilien', 'autos', 'reisen'].includes(y[0]));
+function eintragenAuf() {
+  const l = [['konto', 'Konto', 'konten'], ['investitionen', 'Investment', 'investitionen'], ['immobilien', 'Immobilie', 'immobilien'], ['autos', 'Auto', 'autos'], ['reisen', 'Reise', 'reisen'], ['ausgaben', 'Ausgabe', 'ausgaben']];
   eintragFenster.innerHTML = `<div class="fkopf"><h2>Was möchtest du eintragen?</h2><button type="button" class="x" data-tat="eintragenzu" aria-label="Schließen">×</button></div><div class="wahl">${l.map(([k, n, b]) => `<button type="button" class="b-${b}" data-tat="eintrag" data-k="${k}">${icon(SEITEN.find((y) => y[0] === b)[2])}${n}</button>`).join('')}</div>`;
   eintragFenster.showModal();
 }
@@ -732,19 +727,14 @@ const P = {
     if (leer) return kopf('My Finances', '') + `<section class="leer"><h2>Wie groß ist dein Traumbudget?</h2><form id="startform" class="knoepfe"><input id="startbudget" class="wert" inputmode="numeric" placeholder="10.000.000" aria-label="Traumbudget in Euro" style="width:220px"><button class="voll">Los geht es</button></form>${knopf('beispiele', 'Lieber erst Beispiele ansehen')}</section>` + kontenKacheln();
     const z = zukunft();
     return kopf('My Finances', '', knopf('eintragen', 'Eintragen', 'voll plus')) +
-      `<section>${reihe('So fließt euer Geld', '<span class="mut klein">jeden Monat</span>')}${familienFluss()}</section>
-<div class="finanzen${z ? '' : ' allein'}"><section>${reihe('Mein Budget', `<label class="budget"><span>Gesamt in Euro</span><input id="budget" class="wert" inputmode="numeric" value="${b.gesamt ? punkt(b.gesamt) : ''}" placeholder="0"></label>`)}<div class="zwei mitte"><div><div id="kreis">${kreis(b)}</div><p id="frei" role="status">${freiText(b)}</p></div><div id="legende">${legende(b)}</div></div></section>${z}</div>
+      `<div class="finanzen${z ? '' : ' allein'}"><section>${reihe('Mein Budget', `<label class="budget"><span>Gesamt in Euro</span><input id="budget" class="wert" inputmode="numeric" value="${b.gesamt ? punkt(b.gesamt) : ''}" placeholder="0"></label>`)}<div class="zwei mitte"><div><div id="kreis">${kreis(b)}</div><p id="frei" role="status">${freiText(b)}</p></div><div id="legende">${legende(b)}</div></div></section>${z}</div>
+<section class="fluesse">${reihe('Investments', '<span class="mut klein">jeden Monat</span>')}${familienFluss()}</section>
 ${kontenKacheln()}`;
   },
   konten() {
     const l = banken();
     return kopf('Konten', '', knopf('kontoneu', 'Konto hinzufügen', 'voll')) + (l.length ? guthaben(l) + `<div class="kbanken">${l.map((b) => `<section><div class="kbk">${bankZeichen(b)}<h2>${esc(b.name)}</h2><b>${eur(b.summe)}</b></div>${b.l.map((x) => `<button type="button" class="kz" data-tat="konto" data-id="${x.id}"><span>${x.art}${x.zweck.trim() ? `<small>${esc(x.zweck)}</small>` : ''}</span><b>${eur(x.stand)}</b></button>${woher(x, true)}`).join('')}${b.l[0].bank.trim() ? knopf('kontoneu', `+ Konto bei ${esc(b.name)}`, 'kneu', `data-bank="${esc(b.name)}"`) : ''}</section>`).join('')}</div>`
       : '<section class="leer"><p>Trag dein erstes Konto ein, zum Beispiel dein Girokonto, mit Bank und Kontostand. Investitionen bleiben davon getrennt.</p></section>');
-  },
-  traeume() {
-    const k = (art, x) => { const u = bildUrl(x.bild), wo = art === 'autos' ? S.autoleute.find((p) => p.id === x.fuer)?.name : [x.ort, x.stadt].filter(Boolean).join(', '); return `<button type="button" class="traum" data-tat="aendern" data-art="${art}" data-id="${x.id}">${u ? `<img src="${esc(u)}" alt="">` : `<span class="leerbild">${icon(SEITEN.find((y) => y[0] === art)[2])}</span>`}<b>${esc(x.name)}</b><span class="tz"><span>${esc(wo || x.status || '')}</span>${x.preis ? `<span class="zahl">${eur(x.preis)}</span>` : ''}</span></button>`; };
-    const b = teile(), l = [...[...S.immobilien].sort((a, c) => c.preis - a.preis).map((x) => k('immobilien', x)), ...S.autos.map((x) => k('autos', x))];
-    return kopf('Träume', '', knopf('eintragen', 'Traum hinzufügen', 'voll plus', 'data-nur="traum"')) + `<div class="traeume">${l.join('')}${S.reisen.length ? '' : `<button type="button" class="traum neu" data-tat="neu" data-art="reisen">${icon(SEITEN.find((y) => y[0] === 'reisen')[2])}<b>Erste Reise planen</b>${b.frei > 0 ? `<span class="mut">Noch ${eur(b.frei)} frei</span>` : ''}</button>`}</div>` + (S.reisen.length ? reiseListe(naechste()) : '');
   },
   immobilien: () => ding('immobilien', 'Immobilien', 'Immobilie eintragen', (n) => n === 1 ? '1 Adresse' : `${n} Adressen`, 'Trag dein erstes Traumhaus ein, mit Bild, Stadt und Preis.'),
   autos: () => ding('autos', 'Autos', 'Auto eintragen', (n) => n === 1 ? '1 Auto' : `${n} Autos`, 'Trag dein erstes Traumauto ein, mit Bild und Preis.'),
@@ -882,9 +872,8 @@ function fuss() {
 }
 function malen() {
   document.body.dataset.seite = V.seite;
-  const g0 = gruppe(V.seite), akt = g0 ? g0[0] : V.seite;
-  $('#menue').innerHTML = MENUE.map((k) => { const [, t, d] = SEITEN.find((y) => y[0] === k); return `<a href="#${k}" class="b-${k}" ${akt === k ? 'aria-current="page"' : ''}>${icon(d)}<span>${{ investitionen: 'Invest<s>itionen</s>' }[k] || { ausgaben: 'Ausgaben' }[k] || t}</span></a>`; }).join('');
-  $('#seite').innerHTML = P[V.seite](); if (g0) $('.kopf').insertAdjacentHTML('afterend', `<div class="reiter" role="navigation" aria-label="${g0[0] === 'traeume' ? 'Träume' : 'Ausgaben'}">${g0[1].map(([k, t]) => `<a href="#${k}"${k === V.seite ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</div>`); fuss(); karteMalen();
+  $('#menue').innerHTML = SEITEN.map(([k, t, d]) => `<a href="#${k}" class="b-${k}" ${V.seite === k ? 'aria-current="page"' : ''}>${icon(d)}<span>${{ investitionen: 'Invest<s>itionen</s>', ausgaben: '<s>Alltags</s><b>ausgaben</b>' }[k] || t}</span></a>`).join(''); const m = $('#menue'), a = $('[aria-current]', m); if (a && m.scrollWidth > m.clientWidth) m.scrollLeft = a.offsetLeft - (m.clientWidth - a.offsetWidth) / 2;
+  $('#seite').innerHTML = P[V.seite](); fuss(); karteMalen();
   const g = $('.weltkarte.gross'); if (g) karteBedienen(g);
 }
 function wechsel() {
@@ -939,7 +928,7 @@ const T = {
   zukunft: (d) => { V.jahre = +d.n; $('#zukunft').outerHTML = zukunft(); $(`[data-tat=zukunft][data-n="${d.n}"]`).focus({ preventScroll: true }); },
   flussart: (d) => { V.flussart = d.k; flussNeu(invOffen()); $(`[data-tat=flussart][data-k="${d.k}"]`).focus({ preventScroll: true }); },
   uebernehmen: () => { const x = invOffen(); x.monat = V.probe.monat; V.probe = null; sichern(); malen(); melde(`Entnahme ist jetzt ${eur(x.monat)} im Monat.`); },
-  eintragen: (d) => eintragenAuf(d.nur), eintragenzu: () => eintragFenster.close(),
+  eintragen: eintragenAuf, eintragenzu: () => eintragFenster.close(),
   eintrag: (d) => { eintragFenster.close(); if (d.k === 'konto') T.kontoneu({}); else if (d.k === 'investitionen' || d.k === 'ausgaben') { V.person = S.personen.some((p) => p.id === V.person) ? V.person : S.personen[0].id; gehe(d.k); T.kachel({ art: d.k, fuer: V.person }); } else T.neu({ art: d.k }); },
   topf: (d) => { const x = invOffen(); fensterAuf({ x, t: x.toepfe.find((t) => t.id === d.id) }, '#q-name'); },
   topfneu: () => { const x = invOffen(), n = TOPFFARBEN.findIndex((_, i) => !x.toepfe.some((t) => t.farbe === i)), t = { id: neuId(), name: '', zins: 0, kurs: 0, ziel: '', art: '', farbe: n < 0 ? x.toepfe.length % TOPFFARBEN.length : n, teile: [{ id: neuId(), bank: '', summe: 0, worin: '' }] }; x.toepfe.push(t); fensterAuf({ x, t }, '#q-name'); },
