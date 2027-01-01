@@ -10,6 +10,7 @@ const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'A
 const WTAG = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 const SEITEN = [
   ['uebersicht', 'Dashboard', 'M4 11 12 4l8 7v9h-5v-6H9v6H4Z'],
+  ['konten', 'Konten', 'M3 10l9-6 9 6ZM6 10v7M10 10v7M14 10v7M18 10v7M3 20h18'],
   ['immobilien', 'Immobilien', 'M4 20V8l7-4v16M11 9h9v11M3 20h18M7 10v0M7 14v0M15 13v0M15 16v0'],
   ['investitionen', 'Investitionen', 'M4 19h16M6 16v-4M11 16V9M16 16V5M4 8l5-4 3 2 6-4'],
   ['autos', 'Autos', 'M4 16v-4l2-5h12l2 5v4ZM4 12h16M7 16v2M17 16v2'],
@@ -30,6 +31,7 @@ const eur = (n) => punkt(n) + ' €';
 const summe = (a) => a.reduce((x, y) => x + y, 0);
 /* Diese drei braucht schon pruefen() beim Laden. */
 const topfSumme = (t) => summe(t.teile.map((a) => a.summe));
+const KONTOARTEN = ['Girokonto', 'Tagesgeld', 'Festgeld', 'Sparkonto', 'Gemeinschaftskonto', 'Anderes Konto'];
 const ARTEN = { aktien: 'Aktien', anleihen: 'Anleihen', gold: 'Gold', geld: 'Geldmarkt, Tagesgeld' };
 /* Die Art erkennt die Seite am Text, man kann sie im Topf ändern. */
 function artVon(t) {
@@ -53,7 +55,7 @@ function zeitraum(r) {
 }
 /* ---------- Speichern ---------- */
 const start = () => ({
-  v: 1, beispiel: false, gesichert: '', budget: 0, immobilien: [], autos: [], autoleute: [{ id: neuId(), name: 'Ich' }], personen: [{ id: neuId(), name: 'Ich' }], investitionen: [], schulden: [], ausgaben: [], reisen: []
+  v: 1, beispiel: false, gesichert: '', budget: 0, immobilien: [], autos: [], autoleute: [{ id: neuId(), name: 'Ich' }], personen: [{ id: neuId(), name: 'Ich' }], investitionen: [], schulden: [], ausgaben: [], reisen: [], konten: []
 });
 /* Nimmt nur bekannte Felder mit dem richtigen Typ an, auch aus Sicherungsdateien. */
 function pruefen(o) {
@@ -93,6 +95,7 @@ function pruefen(o) {
     personen: arr(o.personen).map((x) => ({ id: id(x.id), name: txt(x.name) })),
     autoleute: arr(o.autoleute).map((x) => ({ id: id(x.id), name: txt(x.name) })),
     schulden: arr(o.schulden).map((x) => ({ id: id(x.id), name: txt(x.name), summe: num(x.summe), bezahlt: num(x.bezahlt) })),
+    konten: arr(o.konten).map((x) => ({ id: id(x.id), bank: txt(x.bank), art: KONTOARTEN.includes(x.art) ? x.art : KONTOARTEN[0], stand: num(x.stand), zweck: txt(x.zweck) })),
     ausgaben: arr(o.ausgaben).map((x) => ({ id: id(x.id), name: txt(x.name), summe: num(x.summe), an: txt(x.an) })),
     reisen: arr(o.reisen).map((x, i) => ({
       id: id(x.id), stadt: txt(x.stadt), land: txt(x.land), kosten: num(x.kosten), farbe: farbe(x.farbe, i), mit: txt(x.mit), von: tag(x.von), bis: tag(x.bis), ...ort(x),
@@ -585,6 +588,39 @@ function gesicht(n) {
   return `<i class="gesicht" aria-hidden="true" style="--c:${FARBEN[i % FARBEN.length]}">${esc([...n][0].toLocaleUpperCase('de'))}</i>`;
 }
 
+/* ---------- Konten: Guthaben je Bank. Zählt bewusst nicht ins Traumbudget und nicht in den Kreis. ---------- */
+const BANKFARBEN = [['#2f5fb3', '#e3ecfb'], ['#a8324a', '#fbe6ea'], ['#b2541b', '#fdebdd'], ['#1f7657', '#ddf3ea'], ['#6a4bb5', '#ece6fa'], ['#1b6f80', '#dcf1f5']];
+const bankName = (n) => n.trim() || 'Ohne Bank';
+function banken() {
+  const m = new Map();
+  S.konten.forEach((x) => { const k = klein(bankName(x.bank)); if (!m.has(k)) { const [b, h] = BANKFARBEN[m.size % BANKFARBEN.length]; m.set(k, { name: bankName(x.bank), stil: `--b:${b};--h:${h}`, l: [] }); } m.get(k).l.push(x); });
+  return [...m.values()].map((b) => ({ ...b, summe: summe(b.l.map((x) => x.stand)) }));
+}
+const bankZeichen = (b) => `<span class="kl" style="${b.stil}" aria-hidden="true">${esc([...b.name][0].toLocaleUpperCase('de'))}</span>`;
+function guthaben(l) {
+  const ganz = summe(l.map((b) => b.summe)), n = S.konten.length, voll = l.filter((b) => b.summe), teil = (b) => { const p = b.summe / ganz * 100; return p < 1 ? 'unter 1' : Math.round(p); };
+  return `<section class="kges"><div><span class="mut">Guthaben zusammen</span><strong>${eur(ganz)}</strong><span class="mut">${n === 1 ? '1 Konto' : `${n} Konten`} bei ${l.length === 1 ? '1 Bank' : `${l.length} Banken`}, ohne Investitionen</span></div>${voll.length > 1 ? `<div class="kst"><div class="kbar" aria-hidden="true">${voll.map((b) => `<i style="${b.stil};flex:${b.summe}"></i>`).join('')}</div><div class="kleg">${voll.map((b) => `<span style="${b.stil}">${esc(b.name)} ${teil(b)} %</span>`).join('')}</div></div>` : ''}</section>`;
+}
+const kontenKacheln = () => S.konten.length ? `<section>${reihe('Meine Konten', '<a class="link" href="#konten">Alle ansehen</a>')}<div class="kdash">${banken().flatMap((b) => b.l.map((x) => `<button type="button" data-tat="konto" data-id="${x.id}">${bankZeichen(b)}<small>${esc(b.name)}, ${x.art}</small><b>${eur(x.stand)}</b></button>`)).join('')}</div></section>` : '';
+let K0 = null; /* { x, frage } */
+const kontoFenster = document.createElement('dialog'); kontoFenster.id = 'kontofenster'; kontoFenster.setAttribute('aria-label', 'Konto'); document.body.append(kontoFenster);
+function kontoMalen() {
+  const { x, neu, frage } = K0, namen = new Map([...S.konten.filter((y) => y !== x).map((y) => y.bank), ...S.investitionen.flatMap((y) => y.toepfe.flatMap((t) => t.teile.map((a) => a.bank)))].map((n) => n.trim()).filter(Boolean).reverse().map((n) => [klein(n), n]));
+  kontoFenster.innerHTML = `<div class="fkopf"><h2>${neu ? 'Neues Konto' : 'Konto ändern'}</h2><button type="button" class="x" data-tat="kontozu" aria-label="Schließen">×</button></div>
+${feld('k-bank', 'Bank', x.bank, 'data-k="bank" maxlength="60" list="kbanken" placeholder="z. B. Deutsche Bank"')}<datalist id="kbanken">${[...namen.values()].map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
+<div class="zweier"><div class="feld"><label for="k-art">Kontoart</label><select id="k-art" data-k="art">${KONTOARTEN.map((n) => `<option${n === x.art ? ' selected' : ''}>${n}</option>`).join('')}</select></div>${euroFeld('k-stand', 'Kontostand', x.stand, 'data-k="stand"')}</div>
+${feld('k-zweck', 'Wofür (freiwillig)', x.zweck, 'data-k="zweck" maxlength="120" placeholder="z. B. Alltag und Miete"')}
+<div class="reihe" style="margin:0">${knopf('kontozu', 'Fertig', 'voll')}${frage ? knopf('kontoweg', 'Wirklich löschen?', 'link weg') : knopf('kontofrage', 'Löschen')}</div>`;
+}
+function kontoAuf(x, neu, fokus) { K0 = { x, neu }; kontoMalen(); kontoFenster.showModal(); $(fokus).focus(); }
+kontoFenster.addEventListener('close', () => {
+  const { x } = K0; K0 = null;
+  if (!x.bank.trim() && !x.stand && !x.zweck.trim()) S.konten = S.konten.filter((y) => y !== x);
+  sichern(); malen(); $(`[data-tat="konto"][data-id="${x.id}"]`)?.focus({ preventScroll: true });
+});
+kontoFenster.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'k-stand') { e.preventDefault(); kontoFenster.close(); } });
+kontoFenster.addEventListener('click', (e) => { if (e.target === kontoFenster) kontoFenster.close(); });
+
 /* ---------- Schulden: ganze Schuld und wie viel davon abbezahlt ist ---------- */
 const getilgt = (x) => Math.min(x.bezahlt, x.summe), anteil = (a, b) => b ? Math.floor(a / b * 100) : 0;
 function schuldSumme() {
@@ -598,13 +634,19 @@ const schuldStand = (x) => `${balken(anteil(getilgt(x), x.summe))}<p class="stan
 const P = {
   uebersicht() {
     const b = teile(), leer = !b.basis && !S.reisen.length;
-    if (leer) return kopf('My Finances', '') + `<section class="leer"><h2>Wie groß ist dein Traumbudget?</h2><form id="startform" class="knoepfe"><input id="startbudget" class="wert" inputmode="numeric" placeholder="10.000.000" aria-label="Traumbudget in Euro" style="width:220px"><button class="voll">Los geht es</button></form>${knopf('beispiele', 'Lieber erst Beispiele ansehen')}</section>`;
+    if (leer) return kopf('My Finances', '') + `<section class="leer"><h2>Wie groß ist dein Traumbudget?</h2><form id="startform" class="knoepfe"><input id="startbudget" class="wert" inputmode="numeric" placeholder="10.000.000" aria-label="Traumbudget in Euro" style="width:220px"><button class="voll">Los geht es</button></form>${knopf('beispiele', 'Lieber erst Beispiele ansehen')}</section>` + kontenKacheln();
     return kopf('My Finances', '') +
       `<div class="finanzen"><section>${reihe('Mein Budget', `<label class="budget"><span>Gesamt in Euro</span><input id="budget" class="wert" inputmode="numeric" value="${b.gesamt ? punkt(b.gesamt) : ''}" placeholder="0"></label>`)}<div class="zwei mitte"><div><div id="kreis">${kreis(b)}</div><p id="frei" role="status">${freiText(b)}</p></div><div id="legende">${legende(b)}</div></div></section>
 <section>${reihe('Monthly Income', '<a class="link" href="#investitionen">Investitionen</a>')}<div class="einnahmen">${einnahmenListe()}</div></section></div>
+${kontenKacheln()}
 <section>${reihe('Meine Immobilien', '<a class="link" href="#immobilien">Alle ansehen</a>')}${S.immobilien.length ? karten('immobilien', S.immobilien.slice(0, 4), 'vier') : '<p class="mut">Noch keine Immobilie eingetragen.</p>'}</section>
 <div class="halb"><section>${reihe('Wo alles steht', '<a class="link" href="#karte">Karte öffnen</a>')}${kartenBox(false)}</section>
 <section>${reihe('Meine Reisen', '<a class="link" href="#reisen">Kalender öffnen</a>')}${S.reisen.length ? reiseListe(naechste().slice(0, 3)) : '<p class="mut">Noch keine Reise geplant.</p>'}</section></div>`;
+  },
+  konten() {
+    const l = banken();
+    return kopf('Konten', '', knopf('kontoneu', 'Konto hinzufügen', 'voll')) + (l.length ? guthaben(l) + `<div class="kbanken">${l.map((b) => `<section><div class="kbk">${bankZeichen(b)}<h2>${esc(b.name)}</h2><b>${eur(b.summe)}</b></div>${b.l.map((x) => `<button type="button" class="kz" data-tat="konto" data-id="${x.id}"><span>${x.art}${x.zweck.trim() ? `<small>${esc(x.zweck)}</small>` : ''}</span><b>${eur(x.stand)}</b></button>`).join('')}${b.l[0].bank.trim() ? knopf('kontoneu', `+ Konto bei ${esc(b.name)}`, 'kneu', `data-bank="${esc(b.name)}"`) : ''}</section>`).join('')}</div>`
+      : '<section class="leer"><p>Trag dein erstes Konto ein, zum Beispiel dein Girokonto, mit Bank und Kontostand. Investitionen bleiben davon getrennt.</p></section>');
   },
   immobilien: () => ding('immobilien', 'Immobilien', 'Immobilie eintragen', (n) => n === 1 ? '1 Adresse' : `${n} Adressen`, 'Trag dein erstes Traumhaus ein, mit Bild, Stadt und Preis.'),
   autos: () => ding('autos', 'Autos', 'Auto eintragen', (n) => n === 1 ? '1 Auto' : `${n} Autos`, 'Trag dein erstes Traumauto ein, mit Bild und Preis.'),
@@ -742,14 +784,14 @@ function fuss() {
 }
 function malen() {
   document.body.dataset.seite = V.seite;
-  $('#menue').innerHTML = SEITEN.map(([k, t, d]) => `<a href="#${k}" class="b-${k}" ${V.seite === k ? 'aria-current="page"' : ''}>${icon(d)}<span>${{ investitionen: 'Invest<s>itionen</s>', ausgaben: '<s>Alltags</s><b>ausgaben</b>' }[k] || t}</span></a>`).join('');
+  $('#menue').innerHTML = SEITEN.map(([k, t, d]) => `<a href="#${k}" class="b-${k}" ${V.seite === k ? 'aria-current="page"' : ''}>${icon(d)}<span>${{ investitionen: 'Invest<s>itionen</s>', ausgaben: '<s>Alltags</s><b>ausgaben</b>' }[k] || t}</span></a>`).join(''); const m = $('#menue'), a = $('[aria-current]', m); if (a && m.scrollWidth > m.clientWidth) m.scrollLeft = a.offsetLeft - (m.clientWidth - a.offsetWidth) / 2;
   $('#seite').innerHTML = P[V.seite](); fuss(); karteMalen();
   const g = $('.weltkarte.gross'); if (g) karteBedienen(g);
 }
 function wechsel() {
   hinzuLesen();
   const [k, i = null] = location.hash.slice(1).split('/'), n = SEITEN.some((s) => s[0] === k) ? k : 'uebersicht';
-  if (n !== V.seite || i !== V.inv) { if (topfFenster.open) topfFenster.close(); V.inv = i; formZu(); V.frage = V.setzen = V.sicht = V.autoNeu = null; V.jahr = V.monat = null; V.seite = n; malen(); window.scrollTo({ top: 0, behavior: 'instant' }); $('h1').focus({ preventScroll: true }); }
+  if (n !== V.seite || i !== V.inv) { if (topfFenster.open) topfFenster.close(); if (kontoFenster.open) kontoFenster.close(); V.inv = i; formZu(); V.frage = V.setzen = V.sicht = V.autoNeu = null; V.jahr = V.monat = null; V.seite = n; malen(); window.scrollTo({ top: 0, behavior: 'instant' }); $('h1').focus({ preventScroll: true }); }
   hinzuZeigen();
 }
 function gehe(k) { if (V.seite === k) malen(); else { history.pushState(null, '', '#' + k); wechsel(); } }
@@ -799,6 +841,10 @@ const T = {
   teilweg: (d) => { Q0.t.teile.splice(+d.nr, 1); sichern(); fensterMalen(); },
   fluss: (d) => { const x = invOffen(); fensterAuf({ x, f: x.fluss.find((f) => f.id === d.id) }, '#q-betrag'); },
   flussneu: () => { const x = invOffen(), f = { id: neuId(), von: x.toepfe[1].id, nach: x.toepfe[0].id, betrag: 0, wann: 0 }; x.fluss.push(f); fensterAuf({ x, f }, '#q-betrag'); },
+  konto: (d) => kontoAuf(finde('konten:' + d.id), false, '#k-stand'),
+  kontoneu: (d) => { const x = { id: neuId(), bank: d.bank || '', art: KONTOARTEN[0], stand: 0, zweck: '' }; S.konten.push(x); kontoAuf(x, true, d.bank ? '#k-stand' : '#k-bank'); },
+  kontozu: () => kontoFenster.close(), kontofrage: () => { K0.frage = true; kontoMalen(); $('[data-tat=kontoweg]').focus(); },
+  kontoweg: () => { const { x } = K0; S.konten = S.konten.filter((y) => y !== x); kontoFenster.close(); melde('Gelöscht.'); },
   fensterzu: () => topfFenster.close(), qfrage: () => { Q0.frage = true; fensterMalen(); $('[data-tat=qweg]').focus(); },
   qweg: () => { const { x, t, f } = Q0; if (t) topfWeg(x, t); else x.fluss = x.fluss.filter((y) => y !== f); topfFenster.close(); melde('Gelöscht.'); },
   summesetzen: () => { const x = invOffen(); x.summe = summe(x.toepfe.map(topfSumme)); sichern(); malen(); },
@@ -822,6 +868,7 @@ function hervor(el) { const m = $('#mitte'); if (!m) return; const x = el.closes
 document.addEventListener('input', (e) => {
   const el = e.target, d = el.dataset;
   if (d.auto) { const x = finde('autos:' + d.auto); if (el.value === '+') V.autoNeu = x.id; else { x.fuer = el.value; sichern(); } malen(); $(`[data-auto="${x.id}"],[data-autoneu="${x.id}"]`)?.focus({ preventScroll: true }); return; }
+  if (d.k && K0) { K0.x[d.k] = d.k === 'stand' ? zahl(el.value) : el.value; sichern(); return; }
   if (d.q) { if (Q0) fensterEingabe(el); return; }
   if (el.id === 'gebuehr') { const x = invOffen(); x.gebuehr = Math.min(20, Math.max(0, parseFloat(el.value.replace(',', '.')) || 0)); sichern(); $('#inv-gewinn').innerHTML = gewinnText(x); planNeu(x); return; }
   if (d.anteil) { finde('investitionen:' + d.anteil).geteilt.find((g) => g.mit === d.mit).monat = zahl(el.value); sichern(); invNeu(); return; }
@@ -946,6 +993,7 @@ function beispiele() {
     personen, autoleute: personen, investitionen: [{ ...inv('Mein Vermögen', 15e5, 45e2, 0), ...depot }, inv('Mietshaus', 9e5, 32e2, 1), inv('Festgeld', 4e5, 9e2, 2), inv('Startup einer Freundin', 1e5, 0, 0)],
     immobilien: [h('Mein Haus', 'Hamburg', 'Blankenese', 185e4, 'Traum', 'haus-hamburg', 53.55, 9.99), h('Haus meiner Eltern', 'Antalya', 'Lara', 78e4, 'Geplant', 'haus-antalya', 36.91, 30.7), h('Stadtwohnung', 'New York', 'Brooklyn', 115e4, 'Traum', 'wohnung-newyork', 40.71, -74.01), h('Ferienwohnung', 'Lissabon', 'Alfama', 57e4, 'Traum', 'wohnung-lissabon', 38.72, -9.13)],
     autos: [h('Sportwagen', 'Dunkelblau', '', 145e3, 'Traum', 'auto-coupe'), h('Geländewagen', 'Salbeigrün, mit Dachträger', '', 165e3, 'Traum', 'auto-gelaende'), h('Reisebus', 'Blau-weiß, zum Campen', '', 7e4, 'Geplant', 'auto-bus'), h('Kleiner Stadtwagen', 'Ziegelrot mit weißem Dach', '', 4e4, 'Traum', 'auto-klein')].map((x, i) => ({ ...x, fuer: personen[[0, 0, 1, 2][i]].id })),
+    konten: [['Deutsche Bank', 'Girokonto', 32e2, 'Alltag und Miete'], ['Deutsche Bank', 'Tagesgeld', 25e3, 'Notgroschen'], ['UBS', 'Girokonto', 84e2, 'Für die Entnahme'], ['Sparkasse', 'Sparkonto', 4e3, 'Urlaubskasse']].map(([bank, art, stand, zweck]) => ({ id: neuId(), bank, art, stand, zweck })),
     schulden: [['Haus', 24e4, 9e4], ['Auto', 18e3, 18e3]].map(([name, summe, bezahlt]) => ({ id: neuId(), name, summe, bezahlt })),
     ausgaben: [['Führerschein', 35e2, 'Cousin'], ['Gold', 2e4, 'Familie']].map(([name, summe, an]) => ({ id: neuId(), name, summe, an })),
     reisen: [
@@ -959,5 +1007,5 @@ function beispiele() {
 
 window.addEventListener('hashchange', wechsel); window.addEventListener('popstate', wechsel);
 let breit; window.addEventListener('resize', () => { clearTimeout(breit); breit = setTimeout(karteMalen, 80); });
-window.addEventListener('storage', (e) => { if (e.key === KEY && e.newValue && !V.form && !P0 && !Q0 && !H0) { try { S = pruefen(JSON.parse(e.newValue)); ladeBilder().then(malen); } catch (_) { /* andere Version */ } } });
+window.addEventListener('storage', (e) => { if (e.key === KEY && e.newValue && !V.form && !P0 && !Q0 && !H0 && !K0) { try { S = pruefen(JSON.parse(e.newValue)); ladeBilder().then(malen); } catch (_) { /* andere Version */ } } });
 ladeBilder().then(() => { hinzuLesen(); const [k, i = null] = location.hash.slice(1).split('/'); if (SEITEN.some((s) => s[0] === k)) { V.seite = k; V.inv = i; } malen(); hinzuZeigen(); if (kaputt) melde('Deine Daten waren beschädigt. Lade am besten deine letzte Sicherung.', 9000); });
