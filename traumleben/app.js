@@ -191,8 +191,8 @@ function teile() {
   let t = [['Immobilien', summe(S.immobilien.map((x) => x.preis)), 'immobilien'], ['Investitionen', summe(S.investitionen.map((x) => x.summe)), 'investitionen'], ['Autos', summe(S.autos.map((x) => x.preis)), 'autos'], ['Reisen', summe(S.reisen.map(reiseKosten)), 'reisen'], ['Schulden', summe(S.schulden.map(getilgt)), 'schulden'], ['Alltagsausgaben', summe(S.ausgaben.map((x) => x.summe)) + summe(S.shopping.map(vomBudget)), 'ausgaben']]
     .map(([name, wert, ziel]) => ({ name, wert, ziel, farbe: F[ziel] }));
   const weg = summe(t.map((x) => x.wert)), frei = S.budget - weg;
-  /* Was leer ist, fällt weg. Mehrere kleine Posten (unter 2 %) stehen in einer Zeile. */
-  const kl = t.filter((x) => x.wert && x.wert < Math.max(S.budget, weg) * 0.02);
+  /* Was leer ist, fällt weg. Mehrere kleine Posten (unter 2 %) stehen in einer Zeile, Alltagsausgaben mit Shopping aber immer einzeln. */
+  const kl = t.filter((x) => x.wert && !(x.ziel === 'ausgaben' && S.shopping.some(vomBudget)) && x.wert < Math.max(S.budget, weg) * 0.02);
   t = t.filter((x) => x.wert && (kl.length < 2 || !kl.includes(x)));
   if (kl.length > 1) t.push({ name: kl.map((x) => x.name.replace('sausgaben', '')).join(', '), wert: summe(kl.map((x) => x.wert)), ziel: kl[0].ziel, farbe: F.autos });
   t.push({ name: 'Noch frei', wert: Math.max(0, frei), farbe: F.frei, ziel: 'uebersicht' });
@@ -751,11 +751,11 @@ const shopReiter = () => `<div class="schalter sub" role="navigation" aria-label
 const kontoName = (x) => `${kontoArt(x)} ${esc(bankName(x.bank))}${x.fuer ? ` (${esc(wen(jeder().find((p) => p.id === x.fuer)))})` : ''}`;
 const kaufTag = (t) => { const d = datum(t); return `${d.getDate()}. ${MONATE[d.getMonth()]}${d.getFullYear() === new Date().getFullYear() ? '' : ' ' + d.getFullYear()}`; };
 function shopSeite() {
-  const farben = new Map(), b = teile(), zeile = (t, n) => `<div class="srest"><span>${t}</span><b class="zahl">${eur(n)}</b></div>`;
-  const rest = S.konten.filter((k) => S.shopping.some((x) => x.konto === k.id)).map((k) => zeile(`Noch auf ${kontoName(k)}`, k.stand)).join('') + (S.budget && S.shopping.some(vomBudget) ? zeile(b.frei < 0 ? 'Zu viel verplant im Traumbudget' : 'Noch frei im Traumbudget', Math.abs(b.frei)) : '');
+  const farben = new Map(), zeile = (t, n) => `<div class="srest"><span>${t}</span><b class="zahl">${eur(n)}</b></div>`;
+  const rest = S.konten.filter((k) => S.shopping.some((x) => x.konto === k.id)).map((k) => zeile(`Noch auf ${kontoName(k)}`, k.stand)).join('');
   S.shopping.forEach((x) => { const k = klein(x.wo.trim()); if (!farben.has(k)) { const [f, h] = BANKFARBEN[farben.size % BANKFARBEN.length]; farben.set(k, `--b:${f};--h:${h}`); } });
   const l = S.shopping.map((x, i) => [x, i]).sort(([a, i], [c, j]) => c.wann.localeCompare(a.wann) || j - i).map(([x]) => x), n = l.length;
-  return kopf('Alltagsausgaben', '', knopf('kaufneu', 'Einkauf eintragen', 'voll')) + shopReiter() + (n ? `<section class="income"><div><h2>Für Shopping ausgegeben</h2><strong class="zahl">${eur(summe(l.map((x) => x.summe)))}</strong></div><div>${rest}</div></section>
+  return kopf('Alltagsausgaben', '', knopf('kaufneu', 'Einkauf eintragen', 'voll')) + shopReiter() + (n ? `<section class="income"><div><h2>Für Shopping ausgegeben</h2><strong class="zahl">${eur(summe(l.map((x) => x.summe)))}</strong></div>${rest && `<div>${rest}</div>`}</section>
 <section class="shop">${l.map((x) => { const k = finde('konten:' + x.konto), name = x.wo.trim() || 'Ohne Laden'; return `<button type="button" class="kzeile" data-tat="kauf" data-id="${x.id}">${bankZeichen({ name, stil: farben.get(klein(x.wo.trim())) })}<span><b>${esc(name)}</b><small>${[kaufTag(x.wann), esc(x.was.trim()), k && 'vom ' + kontoName(k)].filter(Boolean).join(', ')}</small></span><b class="zahl">${eur(x.summe)}</b></button>`; }).join('')}</section>`
     : '<section class="leer"><p>Trag ein, wo du eingekauft hast und wie viel es war. Der Betrag geht vom Traumbudget oder von dem Konto ab, das du auswählst.</p></section>');
 }
@@ -772,11 +772,11 @@ ${l.length ? `<div class="feld"><label for="e-konto">Wovon bezahlt?</label><sele
 <div class="reihe" style="margin:0">${knopf('kaufzu', 'Fertig', 'voll')}<span id="e-weg">${alt ? knopf('kauffrage', 'Löschen') : ''}</span></div>`;
   kaufRest(); kaufFenster.showModal(); $('#e-wo').focus();
 }
-/* Zeigt beim Eintragen, was danach noch übrig ist: auf dem gewählten Konto oder im Traumbudget. */
+/* Zeigt beim Eintragen, was danach noch auf dem gewählten Konto ist. Das Traumbudget steht nur auf der Startseite. */
 function kaufRest() {
   const e = $('#e-rest'), { alt, x } = E0, k = finde('konten:' + x.konto); if (!e) return;
-  const da = k ? k.stand + (alt?.konto === k.id ? alt.ab : 0) - x.summe : teile().frei + (alt ? vomBudget(alt) : 0) - x.summe;
-  e.textContent = k ? (da < 0 ? `Dort fehlen ${eur(-da)}, der Rest geht vom Traumbudget ab.` : `Danach sind noch ${eur(da)} auf dem Konto. Dein Traumbudget bleibt gleich.`) : x.konto || !S.budget ? '' : da < 0 ? `Damit sind ${eur(-da)} zu viel verplant.` : `Danach sind noch ${eur(da)} im Traumbudget frei.`;
+  const da = k ? k.stand + (alt?.konto === k.id ? alt.ab : 0) - x.summe : 0;
+  e.textContent = !k ? '' : da < 0 ? `Dort fehlen ${eur(-da)}, der Rest geht vom Traumbudget ab.` : `Danach sind noch ${eur(da)} auf dem Konto.`;
 }
 /* Bucht einen Einkauf auf dem Konto zurück oder ab. Ein Konto geht nie unter 0, ab merkt sich den wirklich abgezogenen Betrag. */
 const gutschreiben = (x) => { const k = finde('konten:' + x.konto); if (k) k.stand += x.ab; }, abbuchen = (x) => { const k = finde('konten:' + x.konto); x.ab = k ? Math.min(k.stand, x.summe) : x.konto === '-' ? x.summe : 0; if (k) k.stand -= x.ab; };
