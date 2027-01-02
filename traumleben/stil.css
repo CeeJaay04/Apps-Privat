@@ -273,7 +273,7 @@ section{padding:14px 16px 18px}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 /* Dashboard je Person */
 .pwer{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:4px;margin:-6px -4px;position:relative}.pwer::-webkit-scrollbar{display:none}.pwer>*{flex:none;display:flex;align-items:center;gap:9px;min-height:46px;padding:0 17px 0 7px;border:0;border-radius:23px;background:#fff;color:inherit;font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap;box-shadow:0 1px 2px #1d212412}.pwer>:hover{background:#fafbfc}.pwer .alle{padding-left:17px}.pwer [aria-current]{background:#1d2124;color:#fff}.pwer .neu{background:none;box-shadow:none;border:1.5px dashed var(--rand);color:var(--mut);padding-left:15px}
-.pich{display:flex;align-items:center;gap:16px}.pich .gesicht{width:58px;height:58px;font-size:25px}.pich h1{overflow-wrap:anywhere}
+.pich{display:flex;align-items:center;gap:16px}.pich .gesicht{width:58px;height:58px;font-size:25px}.pich h1{overflow-wrap:anywhere}.pich .x+.x{margin-left:-12px}
 .plab{display:flex;align-items:center;gap:10px;min-height:44px;margin-bottom:6px}.plab h2{flex:1;font-size:15px;font-weight:600;letter-spacing:0;color:var(--mut)}.plab svg,.pleer svg{width:28px;height:28px;padding:5px;border-radius:8px;background:var(--h);color:var(--a);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .pst{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px}.pst>div{display:grid;gap:22px;grid-template-rows:auto 1fr}
 .pfoto{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px}.pleer{display:grid;place-items:center;background:var(--h)}.pleer svg{width:40px;height:40px;background:none}
