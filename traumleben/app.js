@@ -757,7 +757,7 @@ function pFinanzen(p) {
   const l = siehtMan(p), v = summe(l.map((x) => x.summe)); if (!v) return '';
   const g = summe(l.flatMap((x) => x.toepfe.map(gewinn))), w = l.map((x) => x.toepfe.some((t) => topfSumme(t) && erwartet(t)) ? verlauf(x, 20) : Array(21).fill(x.summe)), y = w[0].map((_, i) => summe(w.map((a) => a[i]))), hoch = y[20] > y[0];
   const H = 58, d = y.map((n, i) => `${i ? 'L' : 'M'}${(i / 20 * 298 + 1).toFixed(1)} ${(H - 5 - (n - y[0]) / (y[20] - y[0] || 1) * (H - 10)).toFixed(1)}`).join('');
-  return `<section class="pfein"><div><small>Investiert</small><b class="zahl">${eur(v)}</b></div>${g ? `<div><small>Wächst im Jahr um etwa</small><b class="zahl gruen">+ ${rund(g).slice(2)}</b></div>` : ''}${hoch ? `<div class="ku"><small>In 20 Jahren etwa ${rund(y[20]).slice(2)}</small><svg viewBox="0 0 300 ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}L299 ${H}L1 ${H}Z"/><path class="l" d="${d}"/></svg></div>` : ''}</section>`;
+  return `<section class="pinv">${plab('investitionen', 'Investiert', '<a class="link" href="#investitionen">Ansehen</a>')}<strong class="pgeld zahl">${eur(v)}</strong>${g ? `<p class="mut klein">wächst im Jahr um etwa <b class="zahl gruen">${rund(g).slice(2)}</b></p>` : ''}${hoch ? `<div class="ku"><small>In 20 Jahren etwa ${rund(y[20]).slice(2)}</small><svg viewBox="0 0 300 ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}L299 ${H}L1 ${H}Z"/><path class="l" d="${d}"/></svg></div>` : ''}</section>`;
 }
 let Z0 = null; /* { p, k } beim Zuordnen, { p, neu, frage } beim Namen */
 const leuteFenster = document.createElement('dialog'); leuteFenster.id = 'leutefenster'; leuteFenster.setAttribute('aria-label', 'Person'); document.body.append(leuteFenster);
@@ -784,12 +784,12 @@ leuteFenster.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.tar
 /* ---------- Seiten ---------- */
 const P = {
   person() {
-    const p = alleLeute().find((q) => q.id === V.inv), h = besitz(p, 'immobilien'), a = besitz(p, 'autos'), ko = besitz(p, 'konten'), e = einnahmen(p), m = summe(e.map((x) => x[1])), wahl = (k, da) => knopf('zuordnen', da ? 'Ändern' : 'Auswählen', 'link', `data-k="${k}"`), b = pBanken(p, ko), nur = S.leute.includes(p);
+    const p = alleLeute().find((q) => q.id === V.inv), h = besitz(p, 'immobilien'), a = besitz(p, 'autos'), ko = besitz(p, 'konten'), e = einnahmen(p), m = summe(e.map((x) => x[1])), wahl = (k, da) => knopf('zuordnen', da ? 'Ändern' : 'Auswählen', 'link', `data-k="${k}"`), b = pBanken(p, ko), fin = pFinanzen(p), nur = S.leute.includes(p);
     return `<header class="pich">${gesicht(p.name)}<h1 tabindex="-1">${esc(wen(p))}</h1><button type="button" class="x" data-tat="leutestift" aria-label="Name ändern" title="Name ändern">${icon(STIFT)}</button><button type="button" class="x" data-tat="leutefrage" aria-label="Dashboard löschen" title="Dashboard löschen">${icon(MUELL)}</button></header>${werZeile(p.id)}
 <div class="pst"><section>${plab('immobilien', 'Zuhause', wahl('immobilien', h.length))}${h.length > 1 ? pkacheln(h, 'immobilien') : h.length ? `${pbild(h[0], 'immobilien')}<div class="punt"><span><b>${esc(h[0].name || 'Ohne Namen')}</b><small>${esc([h[0].ort, h[0].stadt].filter(Boolean).join(', '))}</small></span>${h[0].preis ? `<b class="zahl">${eur(h[0].preis)}</b>` : ''}</div>` : '<p class="mut pnix">Noch kein Zuhause ausgewählt.</p>'}</section>
 <div><section>${plab('investitionen', 'Monatliches Einkommen')}<strong class="pgeld zahl${m ? ' gruen' : ''}">${eur(m)}</strong>${m ? `<p class="mut klein">${eur(m * 12)} im Jahr</p>${e.map(([x, n]) => `<div class="pzl"><span>aus ${esc(x.name.trim() || 'Investment').replace(/\//g, '/<wbr>')}${x.fuer !== p.id && !ganzAn(x) ? `<small>von ${esc(wen(person(x.fuer)))}</small>` : ''}</span><b class="zahl">${eur(n)}</b></div>`).join('')}` : `<p class="mut klein">Das Einkommen kommt aus den Investitionen.</p>${nur ? knopf('leuteinv', 'Dort eintragen', 'link') : knopf('zuperson', 'Dort eintragen', 'link', `data-id="${p.id}"`)}`}</section>
 <section>${plab('konten', 'Banken', wahl('konten', ko.length))}${b || '<p class="mut pnix">Noch keine Bank ausgewählt.</p>'}</section></div></div>
-<section>${plab('autos', 'Autos', wahl('autos', a.length))}${a.length > 1 ? pkacheln(a, 'autos') : a.length ? pklein(a[0], 'autos') : '<p class="mut pnix">Noch kein Auto ausgewählt.</p>'}</section>${pFinanzen(p)}`;
+<div class="${fin ? 'pst' : ''}"><section>${plab('autos', 'Autos', wahl('autos', a.length))}${a.length > 1 ? pkacheln(a, 'autos') : a.length ? pklein(a[0], 'autos') : '<p class="mut pnix">Noch kein Auto ausgewählt.</p>'}</section>${fin}</div>`;
   },
   uebersicht() {
     const b = teile(), leer = !b.basis && !S.reisen.length;
