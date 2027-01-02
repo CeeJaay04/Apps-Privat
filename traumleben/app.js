@@ -129,7 +129,8 @@ function pruefen(o) {
   r.autoleute = r.autoleute.filter((p) => faehrt(p) || ich(p));
   if (!r.personen.length) r.personen = start().personen;
   for (const x of r.konten) if (x.von !== '-' && !r.investitionen.some((y) => y.id === x.von)) x.von = '';
-  for (const x of r.shopping) if (!r.konten.some((y) => y.id === x.konto)) x.konto = x.ab ? '-' : ''; /* - heißt: von einem Konto bezahlt, das es nicht mehr gibt */
+  /* Kurz konnte man Einkäufe von einem Konto bezahlen. Jetzt geht alles vom Budget ab, das Konto bekommt sein Geld zurück. */
+  for (const x of r.shopping) { const k = r.konten.find((y) => y.id === x.konto); if (k) k.stand += x.ab; delete x.konto; delete x.ab; }
   for (const x of r.autos) if (!r.autoleute.some((p) => p.id === x.fuer)) x.fuer = '';
   /* Eigenes Dashboard je Person: leute stehen nur dort, profil merkt sich, was jemandem gehört. Ohne Eintrag schlägt die Seite etwas vor. */
   r.leute = arr(o.leute).map((x) => ({ id: id(x.id), name: txt(x.name, 60) })).filter((x) => x.name.trim() && !r.personen.some((p) => p.id === x.id));
@@ -188,11 +189,11 @@ function naechste() { const h = iso(new Date()), k = sortiert().filter((r) => r.
 
 /* ---------- Budget ---------- */
 function teile() {
-  let t = [['Immobilien', summe(S.immobilien.map((x) => x.preis)), 'immobilien'], ['Investitionen', summe(S.investitionen.map((x) => x.summe)), 'investitionen'], ['Autos', summe(S.autos.map((x) => x.preis)), 'autos'], ['Reisen', summe(S.reisen.map(reiseKosten)), 'reisen'], ['Schulden', summe(S.schulden.map(getilgt)), 'schulden'], ['Alltagsausgaben', summe(S.ausgaben.map((x) => x.summe)) + summe(S.shopping.map(vomBudget)), 'ausgaben']]
+  let t = [['Immobilien', summe(S.immobilien.map((x) => x.preis)), 'immobilien'], ['Investitionen', summe(S.investitionen.map((x) => x.summe)), 'investitionen'], ['Autos', summe(S.autos.map((x) => x.preis)), 'autos'], ['Reisen', summe(S.reisen.map(reiseKosten)), 'reisen'], ['Schulden', summe(S.schulden.map(getilgt)), 'schulden'], ['Alltagsausgaben', summe([...S.ausgaben, ...S.shopping].map((x) => x.summe)), 'ausgaben']]
     .map(([name, wert, ziel]) => ({ name, wert, ziel, farbe: F[ziel] }));
   const weg = summe(t.map((x) => x.wert)), frei = S.budget - weg;
   /* Was leer ist, fällt weg. Mehrere kleine Posten (unter 2 %) stehen in einer Zeile, Alltagsausgaben mit Shopping aber immer einzeln. */
-  const kl = t.filter((x) => x.wert && !(x.ziel === 'ausgaben' && S.shopping.some(vomBudget)) && x.wert < Math.max(S.budget, weg) * 0.02);
+  const kl = t.filter((x) => x.wert && !(x.ziel === 'ausgaben' && S.shopping.length) && x.wert < Math.max(S.budget, weg) * 0.02);
   t = t.filter((x) => x.wert && (kl.length < 2 || !kl.includes(x)));
   if (kl.length > 1) t.push({ name: kl.map((x) => x.name.replace('sausgaben', '')).join(', '), wert: summe(kl.map((x) => x.wert)), ziel: kl[0].ziel, farbe: F.autos });
   t.push({ name: 'Noch frei', wert: Math.max(0, frei), farbe: F.frei, ziel: 'uebersicht' });
@@ -745,45 +746,32 @@ function eintragenAuf() {
 }
 eintragFenster.addEventListener('click', (e) => { if (e.target === eintragFenster) eintragFenster.close(); });
 
-/* ---------- Shopping: Unterseite der Alltagsausgaben. Ein Einkauf geht entweder vom Budget oder von einem Konto ab, nie von beiden. ---------- */
-const vomBudget = (x) => Math.max(0, x.summe - x.ab);
+/* ---------- Shopping: Unterseite der Alltagsausgaben. Jeder Einkauf geht auf der Startseite bei den Alltagsausgaben vom Budget ab. ---------- */
 const shopReiter = () => `<div class="schalter sub" role="navigation" aria-label="Alltagsausgaben">${[['', 'Ausgaben'], ['/shopping', 'Shopping']].map(([k, t]) => `<a href="#ausgaben${k}"${(V.inv === 'shopping') === !!k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</div>`;
-const kontoName = (x) => `${kontoArt(x)} ${esc(bankName(x.bank))}${x.fuer ? ` (${esc(wen(jeder().find((p) => p.id === x.fuer)))})` : ''}`;
 const kaufTag = (t) => { const d = datum(t); return `${d.getDate()}. ${MONATE[d.getMonth()]}${d.getFullYear() === new Date().getFullYear() ? '' : ' ' + d.getFullYear()}`; };
 function shopSeite() {
-  const farben = new Map(), zeile = (t, n) => `<div class="srest"><span>${t}</span><b class="zahl">${eur(n)}</b></div>`;
-  const rest = S.konten.filter((k) => S.shopping.some((x) => x.konto === k.id)).map((k) => zeile(`Noch auf ${kontoName(k)}`, k.stand)).join('');
+  const farben = new Map();
   S.shopping.forEach((x) => { const k = klein(x.wo.trim()); if (!farben.has(k)) { const [f, h] = BANKFARBEN[farben.size % BANKFARBEN.length]; farben.set(k, `--b:${f};--h:${h}`); } });
   const l = S.shopping.map((x, i) => [x, i]).sort(([a, i], [c, j]) => c.wann.localeCompare(a.wann) || j - i).map(([x]) => x), n = l.length;
-  return kopf('Alltagsausgaben', '', knopf('kaufneu', 'Einkauf eintragen', 'voll')) + shopReiter() + (n ? `<section class="income"><div><h2>Für Shopping ausgegeben</h2><strong class="zahl">${eur(summe(l.map((x) => x.summe)))}</strong></div>${rest && `<div>${rest}</div>`}</section>
-<section class="shop">${l.map((x) => { const k = finde('konten:' + x.konto), name = x.wo.trim() || 'Ohne Laden'; return `<button type="button" class="kzeile" data-tat="kauf" data-id="${x.id}">${bankZeichen({ name, stil: farben.get(klein(x.wo.trim())) })}<span><b>${esc(name)}</b><small>${[kaufTag(x.wann), esc(x.was.trim()), k && 'vom ' + kontoName(k)].filter(Boolean).join(', ')}</small></span><b class="zahl">${eur(x.summe)}</b></button>`; }).join('')}</section>`
-    : '<section class="leer"><p>Trag ein, wo du eingekauft hast und wie viel es war. Der Betrag geht vom Traumbudget oder von dem Konto ab, das du auswählst.</p></section>');
+  return kopf('Alltagsausgaben', '', knopf('kaufneu', 'Einkauf eintragen', 'voll')) + shopReiter() + (n ? `<section class="income"><div><h2>Für Shopping ausgegeben</h2><strong class="zahl">${eur(summe(l.map((x) => x.summe)))}</strong></div></section>
+<section class="shop">${l.map((x) => { const name = x.wo.trim() || 'Ohne Laden'; return `<button type="button" class="kzeile" data-tat="kauf" data-id="${x.id}">${bankZeichen({ name, stil: farben.get(klein(x.wo.trim())) })}<span><b>${esc(name)}</b><small>${[kaufTag(x.wann), esc(x.was.trim())].filter(Boolean).join(', ')}</small></span><b class="zahl">${eur(x.summe)}</b></button>`; }).join('')}</section>`
+    : '<section class="leer"><p>Trag ein, wo du eingekauft hast und wie viel es war. Der Betrag geht auf dem Dashboard bei den Alltagsausgaben ab.</p></section>');
 }
 const kaufFenster = document.createElement('dialog'); kaufFenster.id = 'kauffenster'; kaufFenster.setAttribute('aria-label', 'Einkauf'); document.body.append(kaufFenster);
 let E0 = null; /* alt: der gespeicherte Einkauf, x: was gerade im Fenster steht */
 function kaufAuf(alt) {
-  const x = alt ? { ...alt } : { id: neuId(), wo: '', summe: 0, wann: iso(new Date()), was: '', konto: '', ab: 0 }; E0 = { alt, x };
-  const l = [...meine(), ...S.konten.filter((y) => y.fuer)], laeden = new Map(S.shopping.map((y) => y.wo.trim()).filter(Boolean).map((n) => [klein(n), n]));
+  const x = alt ? { ...alt } : { id: neuId(), wo: '', summe: 0, wann: iso(new Date()), was: '' }; E0 = { alt, x };
+  const laeden = new Map(S.shopping.map((y) => y.wo.trim()).filter(Boolean).map((n) => [klein(n), n]));
   kaufFenster.innerHTML = `<div class="fkopf"><h2>${alt ? 'Einkauf ändern' : 'Neuer Einkauf'}</h2><button type="button" class="x" data-tat="kaufzu" aria-label="Schließen">×</button></div>
 ${feld('e-wo', 'Wo', x.wo, 'data-e="wo" maxlength="60" list="laeden" placeholder="z. B. Zara"')}<datalist id="laeden">${[...laeden.values()].map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
 <div class="zweier">${euroFeld('e-summe', 'Wie viel', x.summe, 'data-e="summe"')}${feld('e-wann', 'Wann', x.wann, 'type="date" data-e="wann"')}</div>
 ${feld('e-was', 'Was (freiwillig)', x.was, 'data-e="was" maxlength="120" placeholder="z. B. Mantel"')}
-${l.length ? `<div class="feld"><label for="e-konto">Wovon bezahlt?</label><select id="e-konto" data-e="konto"><option value="">Nur vom Traumbudget</option>${x.konto === '-' ? '<option value="-" selected>Gelöschtes Konto</option>' : ''}${l.map((y) => `<option value="${y.id}"${y.id === x.konto ? ' selected' : ''}>${kontoName(y)}</option>`).join('')}</select><p class="mut klein" id="e-rest" aria-live="polite"></p></div>` : ''}
 <div class="reihe" style="margin:0">${knopf('kaufzu', 'Fertig', 'voll')}<span id="e-weg">${alt ? knopf('kauffrage', 'Löschen') : ''}</span></div>`;
-  kaufRest(); kaufFenster.showModal(); $('#e-wo').focus();
+  kaufFenster.showModal(); $('#e-wo').focus();
 }
-/* Zeigt beim Eintragen, was danach noch auf dem gewählten Konto ist. Das Traumbudget steht nur auf der Startseite. */
-function kaufRest() {
-  const e = $('#e-rest'), { alt, x } = E0, k = finde('konten:' + x.konto); if (!e) return;
-  const da = k ? k.stand + (alt?.konto === k.id ? alt.ab : 0) - x.summe : 0;
-  e.textContent = !k ? '' : da < 0 ? `Dort fehlen ${eur(-da)}, der Rest geht vom Traumbudget ab.` : `Danach sind noch ${eur(da)} auf dem Konto.`;
-}
-/* Bucht einen Einkauf auf dem Konto zurück oder ab. Ein Konto geht nie unter 0, ab merkt sich den wirklich abgezogenen Betrag. */
-const gutschreiben = (x) => { const k = finde('konten:' + x.konto); if (k) k.stand += x.ab; }, abbuchen = (x) => { const k = finde('konten:' + x.konto); x.ab = k ? Math.min(k.stand, x.summe) : x.konto === '-' ? x.summe : 0; if (k) k.stand -= x.ab; };
 kaufFenster.addEventListener('close', () => {
   if (!E0) return; const { alt, x } = E0; E0 = null;
   if (alt || x.wo.trim() || x.summe || x.was.trim()) {
-    if (!alt || alt.konto !== x.konto || alt.summe !== x.summe) { if (alt) gutschreiben(alt); abbuchen(x); if (x.konto && x.ab < x.summe) melde(`Auf dem Konto war nicht genug, ${eur(vomBudget(x))} gehen vom Traumbudget ab.`, 6000); }
     if (alt) Object.assign(alt, x); else S.shopping.push(x);
     sichern();
   }
@@ -1093,9 +1081,9 @@ const T = {
   leuteinv: () => { const p = S.leute.find((q) => q.id === V.inv); S.leute = S.leute.filter((q) => q !== p); S.personen.push(p); V.person = p.id; sichern(); gehe('investitionen'); },
   kaufneu: () => kaufAuf(null), kauf: (d) => kaufAuf(finde('shopping:' + d.id)), kaufzu: () => kaufFenster.close(),
   kauffrage: () => { $('#e-weg').innerHTML = knopf('kaufweg', 'Wirklich löschen?', 'link weg'); $('[data-tat=kaufweg]').focus(); },
-  kaufweg: () => { const { alt } = E0, da = finde('konten:' + alt.konto) && alt.ab; E0 = null; gutschreiben(alt); S.shopping = S.shopping.filter((y) => y !== alt); sichern(); kaufFenster.close(); malen(); melde(da ? `Gelöscht. ${eur(da)} sind wieder auf dem Konto.` : 'Gelöscht.'); },
+  kaufweg: () => { const { alt } = E0; E0 = null; S.shopping = S.shopping.filter((y) => y !== alt); sichern(); kaufFenster.close(); malen(); melde('Gelöscht.'); },
   kontozu: () => kontoFenster.close(), kontofrage: () => { K0.frage = true; kontoMalen(); $('[data-tat=kontoweg]').focus(); },
-  kontoweg: () => { const { x } = K0; S.konten = S.konten.filter((y) => y !== x); S.shopping.forEach((y) => { if (y.konto === x.id) y.konto = y.ab ? '-' : ''; }); kontoFenster.close(); melde('Gelöscht.'); },
+  kontoweg: () => { const { x } = K0; S.konten = S.konten.filter((y) => y !== x); kontoFenster.close(); melde('Gelöscht.'); },
   aushier: () => { ausTopf(Q0.x, Q0.t.id); fensterMalen(); $('#q-aus').focus(); },
   fensterzu: () => topfFenster.close(), qfrage: () => { Q0.frage = true; fensterMalen(); $('[data-tat=qweg]').focus(); },
   qweg: () => { const { x, t, f } = Q0; if (t) topfWeg(x, t); else x.fluss = x.fluss.filter((y) => y !== f); topfFenster.close(); melde('Gelöscht.'); },
@@ -1125,7 +1113,7 @@ document.addEventListener('input', (e) => {
   if (d.zu && Z0) { (S.profil[Z0.p.id] ||= {})[Z0.k] = [...leuteFenster.querySelectorAll('[data-zu]:checked')].map((c) => c.dataset.zu); sichern(); return; }
   if (el.id === 'k-herkunft' && K0) { const { x } = K0; x.von = el.checked ? [...vonWahl(x)].sort((a, b) => b.monat - a.monat)[0].id : ''; sichern(); kontoMalen(); $(el.checked ? '#k-von' : '#k-herkunft').focus(); return; }
   if (el.id === 'k-neu' && K0) { K0.name = el.value; return; }
-  if (d.e && E0) { E0.x[d.e] = d.e === 'summe' ? Math.min(1e12, Math.round(parseFloat(el.value.replace(/[^\d,]/g, '').replace(',', '.')) || 0)) : d.e === 'wann' ? el.value || E0.x.wann : el.value; if (d.e === 'summe' || d.e === 'konto') kaufRest(); return; }
+  if (d.e && E0) { E0.x[d.e] = d.e === 'summe' ? Math.min(1e12, Math.round(parseFloat(el.value.replace(/[^\d,]/g, '').replace(',', '.')) || 0)) : d.e === 'wann' ? el.value || E0.x.wann : el.value; return; }
   if (d.k && K0) { const neuP = K0.x.fuer === '+'; K0.x[d.k] = d.k === 'stand' ? zahl(el.value) : el.value; sichern(); if (d.k === 'fuer' && (neuP || el.value === '+')) { kontoMalen(); $(el.value === '+' ? '#k-neu' : '#k-fuer').focus(); } return; }
   if (d.probe) { const x = invOffen(), p = probeWerte(x); p[d.probe] = +el.value; $('#pm').textContent = eur(p.monat); $('#pj').textContent = p.jahre; $('#probebild').innerHTML = probeBild(x); return; }
   if (d.q) { if (Q0) fensterEingabe(el); return; }
